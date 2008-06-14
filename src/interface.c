@@ -1,0 +1,2722 @@
+
+/*
+ *
+ * iok - Virtual onscreen keyboard for Indic Inscript keymaps.
+ * Copyright (C) 2008 Parag Nemade <panemade@gmail.com>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+ *
+ * */
+
+#ifdef HAVE_CONFIG_H
+#  include <config.h>
+#endif
+
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <string.h>
+#include <stdio.h>
+
+#include <gdk/gdkkeysyms.h>
+#include <gtk/gtk.h>
+
+#include "callbacks.h"
+#include "interface.h"
+#include "support.h"
+#include "keys.h"
+#include <assert.h>
+#include <dirent.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <unistd.h>
+#include <wchar.h>
+
+#define GLADE_HOOKUP_OBJECT(component,widget,name) \
+  g_object_set_data_full (G_OBJECT (component), name, \
+    gtk_widget_ref (widget), (GDestroyNotify) gtk_widget_unref)
+
+#define GLADE_HOOKUP_OBJECT_NO_REF(component,widget,name) \
+  g_object_set_data (G_OBJECT (component), name, widget)
+
+
+GtkWidget *IndicMapper;
+GtkWidget *vbox1;
+GtkWidget *hbox1;
+GtkWidget *bt_back_quote;
+GtkWidget *bt_1;
+GtkWidget *bt_2;
+GtkWidget *bt_3;
+GtkWidget *bt_4;
+GtkWidget *bt_5;
+GtkWidget *bt_6;
+GtkWidget *bt_7;
+GtkWidget *bt_8;
+GtkWidget *bt_9;
+GtkWidget *bt_0;
+GtkWidget *bt_dash;
+GtkWidget *bt_equal;
+GtkWidget *backspace_btn;
+GtkWidget *hbox2;
+GtkWidget *tab_btn;
+GtkWidget *bt_q;
+GtkWidget *bt_w;
+GtkWidget *bt_e;
+GtkWidget *bt_r;
+GtkWidget *bt_t;
+GtkWidget *bt_y;
+GtkWidget *bt_u;
+GtkWidget *bt_i;
+GtkWidget *bt_o;
+GtkWidget *bt_p;
+GtkWidget *bt_sq_bra_left;
+GtkWidget *bt_sq_bra_right;
+GtkWidget *bt_win_slash;
+GtkWidget *hbox3;
+GtkWidget *caps_btn;
+GtkWidget *bt_a;
+GtkWidget *bt_s;
+GtkWidget *bt_d;
+GtkWidget *bt_f;
+GtkWidget *bt_g;
+GtkWidget *bt_h;
+GtkWidget *bt_j;
+GtkWidget *bt_k;
+GtkWidget *bt_l;
+GtkWidget *bt_semi_colon;
+GtkWidget *bt_quote;
+GtkWidget *enter_btn;
+GtkWidget *hbox4;
+GtkWidget *l_shift_btn;
+GtkWidget *bt_z;
+GtkWidget *bt_x;
+GtkWidget *bt_c;
+GtkWidget *bt_v;
+GtkWidget *bt_b;
+GtkWidget *bt_n;
+GtkWidget *bt_m;
+GtkWidget *bt_coma;
+GtkWidget *bt_dot;
+GtkWidget *bt_linux_slash;
+GtkWidget *r_shift_btn;
+GtkWidget *hbox9;
+GtkWidget *space_btn;
+GtkWidget *hbox8;
+GtkWidget *bt_about;
+GtkWidget *bt_wrmap;
+GtkWidget *bt_reakey;
+GtkWidget *bt_swapkey;
+GtkWidget *combo_mim;
+GtkWidget *hbox6;
+int mapcnt=0,ii=0,mimcnt=0;
+char lname[20];
+char line[25];
+
+GtkWidget *Swap_Keys;
+GtkWidget *vbox1;
+GtkWidget *hbox2;
+GtkWidget *Keya;
+GtkWidget *keya_entry;
+GtkWidget *hbox3;
+GtkWidget *keyb;
+GtkWidget *keyb_entry;
+GtkWidget *hbox1;
+GtkWidget *btn_swap;
+GtkWidget *btn_cancel_swap;
+
+char *gtxtkeya,*gtxtkeyb;
+wchar_t *gtxtvaluea,*gtxtvalueb;
+
+GtkWidget *Reassign_Key;
+GtkWidget *lbl_rk1;
+GtkWidget *reakeya_entry;
+GtkWidget *lbl_rk2;
+GtkWidget *reakeyb_entry;
+GtkWidget *hbox1;
+GtkWidget *btn_reassign_reakey;
+GtkWidget *btn_cancel_reakey;
+
+GtkWidget *Write_Map;
+GtkWidget *lbl_wrmap1;
+GtkWidget *wrmap_entry;
+GtkWidget *btn_writemap;
+GtkWidget *btn_cancel_wrmap;
+
+GtkWidget *menu_bar;
+GtkWidget *file_menu,*keys_menu,*help_menu,*file_item,*keys_item,*help_item;
+GtkWidget *menu_items,*separator_item,*save_item,*quit_item,*reassign_item,*swap_item,*about_item;
+
+
+typedef struct
+{
+    char keyname[1];
+    wchar_t keyvalue[3];
+} Mappings;
+
+Mappings map[94];
+
+char* srch(char *searchkey)
+{
+    int nitems=mapcnt;
+    int jj=0;
+    for (jj=0;jj<nitems;jj++)
+        if (strcmp(map[jj].keyname,searchkey)==0){
+            if (strcmp(map[jj].keyvalue,"‌")==0)
+                return "ZWNJ";
+            else if (strcmp(map[jj].keyvalue,"‍")==0)
+                return "ZWJ";
+            else
+                return map[jj].keyvalue;
+        }
+    return "";
+}
+
+void clear_mappings()
+{
+    mapcnt=0;
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_back_quote,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_1,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_2,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_3,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_4,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_5,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_6,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_7,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_8,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_9,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_0,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_dash,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_equal,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_q,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_w,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_e,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_r,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_t,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_y,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_u,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_i,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_o,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_p,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_sq_bra_left,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_sq_bra_right,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_win_slash,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_a,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_s,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_d,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_f,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_g,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_h,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_j,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_k,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_l,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_semi_colon,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_quote,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_z,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_x,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_c,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_v,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_b,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_n,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_m,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_coma,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_dot,lname);
+    strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_linux_slash,lname);
+
+}
+
+void load_shift_mappings(int whichkey)
+{
+    if (whichkey)
+    {
+        sprintf(lname,"%s",srch("~"));
+        gtk_button_set_label((GtkButton *)bt_back_quote,lname);
+        sprintf(lname,"%s",srch("!"));
+        gtk_button_set_label((GtkButton *)bt_1,lname);
+        sprintf(lname,"%s",srch("@"));
+        gtk_button_set_label((GtkButton *)bt_2,lname);
+        sprintf(lname,"%s",srch("#"));
+        gtk_button_set_label((GtkButton *)bt_3,lname);
+        sprintf(lname,"%s",srch("$"));
+        gtk_button_set_label((GtkButton *)bt_4,lname);
+        sprintf(lname,"%s",srch("%"));
+        gtk_button_set_label((GtkButton *)bt_5,lname);
+        sprintf(lname,"%s",srch("^"));
+        gtk_button_set_label((GtkButton *)bt_6,lname);
+        sprintf(lname,"%s",srch("&"));
+        gtk_button_set_label((GtkButton *)bt_7,lname);
+        sprintf(lname,"%s",srch("*"));
+        gtk_button_set_label((GtkButton *)bt_8,lname);
+        sprintf(lname,"%s",srch("("));
+        gtk_button_set_label((GtkButton *)bt_9,lname);
+        sprintf(lname,"%s",srch(")"));
+        gtk_button_set_label((GtkButton *)bt_0,lname);
+        sprintf(lname,"%s",srch("_"));
+        gtk_button_set_label((GtkButton *)bt_dash,lname);
+        sprintf(lname,"%s",srch("+"));
+        gtk_button_set_label((GtkButton *)bt_equal,lname);
+    }
+    else
+    {
+        sprintf(lname,"%s",srch("`"));
+        gtk_button_set_label((GtkButton *)bt_back_quote,lname);
+        sprintf(lname,"%s",srch("1"));
+        gtk_button_set_label((GtkButton *)bt_1,lname);
+        sprintf(lname,"%s",srch("2"));
+        gtk_button_set_label((GtkButton *)bt_2,lname);
+        sprintf(lname,"%s",srch("3"));
+        gtk_button_set_label((GtkButton *)bt_3,lname);
+        sprintf(lname,"%s",srch("4"));
+        gtk_button_set_label((GtkButton *)bt_4,lname);
+        sprintf(lname,"%s",srch("5"));
+        gtk_button_set_label((GtkButton *)bt_5,lname);
+        sprintf(lname,"%s",srch("6"));
+        gtk_button_set_label((GtkButton *)bt_6,lname);
+        sprintf(lname,"%s",srch("7"));
+        gtk_button_set_label((GtkButton *)bt_7,lname);
+        sprintf(lname,"%s",srch("8"));
+        gtk_button_set_label((GtkButton *)bt_8,lname);
+        sprintf(lname,"%s",srch("9"));
+        gtk_button_set_label((GtkButton *)bt_9,lname);
+        sprintf(lname,"%s",srch("0"));
+        gtk_button_set_label((GtkButton *)bt_0,lname);
+        sprintf(lname,"%s",srch("-"));
+        gtk_button_set_label((GtkButton *)bt_dash,lname);
+        sprintf(lname,"%s",srch("="));
+        gtk_button_set_label((GtkButton *)bt_equal,lname);
+    }
+    sprintf(lname,"%s",srch("Q"));
+    gtk_button_set_label((GtkButton *)bt_q,lname);
+    sprintf(lname,"%s",srch("W"));
+    gtk_button_set_label((GtkButton *)bt_w,lname);
+    sprintf(lname,"%s",srch("E"));
+    gtk_button_set_label((GtkButton *)bt_e,lname);
+    sprintf(lname,"%s",srch("R"));
+    gtk_button_set_label((GtkButton *)bt_r,lname);
+    sprintf(lname,"%s",srch("T"));
+    gtk_button_set_label((GtkButton *)bt_t,lname);
+    sprintf(lname,"%s",srch("Y"));
+    gtk_button_set_label((GtkButton *)bt_y,lname);
+    sprintf(lname,"%s",srch("U"));
+    gtk_button_set_label((GtkButton *)bt_u,lname);
+    sprintf(lname,"%s",srch("I"));
+    gtk_button_set_label((GtkButton *)bt_i,lname);
+    sprintf(lname,"%s",srch("O"));
+    gtk_button_set_label((GtkButton *)bt_o,lname);
+    sprintf(lname,"%s",srch("P"));
+    gtk_button_set_label((GtkButton *)bt_p,lname);
+    sprintf(lname,"%s",srch("{"));
+    gtk_button_set_label((GtkButton *)bt_sq_bra_left,lname);
+    sprintf(lname,"%s",srch("}"));
+    gtk_button_set_label((GtkButton *)bt_sq_bra_right,lname);
+    sprintf(lname,"%s",srch("|"));
+    gtk_button_set_label((GtkButton *)bt_win_slash,lname);
+    sprintf(lname,"%s",srch("A"));
+    gtk_button_set_label((GtkButton *)bt_a,lname);
+    sprintf(lname,"%s",srch("S"));
+    gtk_button_set_label((GtkButton *)bt_s,lname);
+    sprintf(lname,"%s",srch("D"));
+    gtk_button_set_label((GtkButton *)bt_d,lname);
+    sprintf(lname,"%s",srch("F"));
+    gtk_button_set_label((GtkButton *)bt_f,lname);
+    sprintf(lname,"%s",srch("G"));
+    gtk_button_set_label((GtkButton *)bt_g,lname);
+    sprintf(lname,"%s",srch("H"));
+    gtk_button_set_label((GtkButton *)bt_h,lname);
+    sprintf(lname,"%s",srch("J"));
+    gtk_button_set_label((GtkButton *)bt_j,lname);
+    sprintf(lname,"%s",srch("K"));
+    gtk_button_set_label((GtkButton *)bt_k,lname);
+    sprintf(lname,"%s",srch("L"));
+    gtk_button_set_label((GtkButton *)bt_l,lname);
+    sprintf(lname,"%s",srch(":"));
+    gtk_button_set_label((GtkButton *)bt_semi_colon,lname);
+    sprintf(lname,"%s",srch("\""));
+    gtk_button_set_label((GtkButton *)bt_quote,lname);
+    sprintf(lname,"%s",srch("Z"));
+    gtk_button_set_label((GtkButton *)bt_z,lname);
+    sprintf(lname,"%s",srch("X"));
+    gtk_button_set_label((GtkButton *)bt_x,lname);
+    sprintf(lname,"%s",srch("C"));
+    gtk_button_set_label((GtkButton *)bt_c,lname);
+    sprintf(lname,"%s",srch("V"));
+    gtk_button_set_label((GtkButton *)bt_v,lname);
+    sprintf(lname,"%s",srch("B"));
+    gtk_button_set_label((GtkButton *)bt_b,lname);
+    sprintf(lname,"%s",srch("N"));
+    gtk_button_set_label((GtkButton *)bt_n,lname);
+    sprintf(lname,"%s",srch("M"));
+    gtk_button_set_label((GtkButton *)bt_m,lname);
+    sprintf(lname,"%s",srch("<"));
+    gtk_button_set_label((GtkButton *)bt_coma,lname);
+    sprintf(lname,"%s",srch(">"));
+    gtk_button_set_label((GtkButton *)bt_dot,lname);
+    sprintf(lname,"%s",srch("?"));
+    gtk_button_set_label((GtkButton *)bt_linux_slash,lname);
+
+}
+void load_mappings()
+{
+    sprintf(lname,"%s",srch("`"));
+    gtk_button_set_label((GtkButton *)bt_back_quote,lname);
+    sprintf(lname,"%s",srch("1"));
+    gtk_button_set_label((GtkButton *)bt_1,lname);
+    sprintf(lname,"%s",srch("2"));
+    gtk_button_set_label((GtkButton *)bt_2,lname);
+    sprintf(lname,"%s",srch("3"));
+    gtk_button_set_label((GtkButton *)bt_3,lname);
+    sprintf(lname,"%s",srch("4"));
+    gtk_button_set_label((GtkButton *)bt_4,lname);
+    sprintf(lname,"%s",srch("5"));
+    gtk_button_set_label((GtkButton *)bt_5,lname);
+    sprintf(lname,"%s",srch("6"));
+    gtk_button_set_label((GtkButton *)bt_6,lname);
+    sprintf(lname,"%s",srch("7"));
+    gtk_button_set_label((GtkButton *)bt_7,lname);
+    sprintf(lname,"%s",srch("8"));
+    gtk_button_set_label((GtkButton *)bt_8,lname);
+    sprintf(lname,"%s",srch("9"));
+    gtk_button_set_label((GtkButton *)bt_9,lname);
+    sprintf(lname,"%s",srch("0"));
+    gtk_button_set_label((GtkButton *)bt_0,lname);
+    sprintf(lname,"%s",srch("-"));
+    gtk_button_set_label((GtkButton *)bt_dash,lname);
+    sprintf(lname,"%s",srch("="));
+    gtk_button_set_label((GtkButton *)bt_equal,lname);
+    sprintf(lname,"%s",srch("q"));
+    gtk_button_set_label((GtkButton *)bt_q,lname);
+    sprintf(lname,"%s",srch("w"));
+    gtk_button_set_label((GtkButton *)bt_w,lname);
+    sprintf(lname,"%s",srch("e"));
+    gtk_button_set_label((GtkButton *)bt_e,lname);
+    sprintf(lname,"%s",srch("r"));
+    gtk_button_set_label((GtkButton *)bt_r,lname);
+    sprintf(lname,"%s",srch("t"));
+    gtk_button_set_label((GtkButton *)bt_t,lname);
+    sprintf(lname,"%s",srch("y"));
+    gtk_button_set_label((GtkButton *)bt_y,lname);
+    sprintf(lname,"%s",srch("u"));
+    gtk_button_set_label((GtkButton *)bt_u,lname);
+    sprintf(lname,"%s",srch("i"));
+    gtk_button_set_label((GtkButton *)bt_i,lname);
+    sprintf(lname,"%s",srch("o"));
+    gtk_button_set_label((GtkButton *)bt_o,lname);
+    sprintf(lname,"%s",srch("p"));
+    gtk_button_set_label((GtkButton *)bt_p,lname);
+    sprintf(lname,"%s",srch("["));
+    gtk_button_set_label((GtkButton *)bt_sq_bra_left,lname);
+    sprintf(lname,"%s",srch("]"));
+    gtk_button_set_label((GtkButton *)bt_sq_bra_right,lname);
+    sprintf(lname,"%s",srch("\\"));
+    gtk_button_set_label((GtkButton *)bt_win_slash,lname);
+    sprintf(lname,"%s",srch("a"));
+    gtk_button_set_label((GtkButton *)bt_a,lname);
+    sprintf(lname,"%s",srch("s"));
+    gtk_button_set_label((GtkButton *)bt_s,lname);
+    sprintf(lname,"%s",srch("d"));
+    gtk_button_set_label((GtkButton *)bt_d,lname);
+    sprintf(lname,"%s",srch("f"));
+    gtk_button_set_label((GtkButton *)bt_f,lname);
+    sprintf(lname,"%s",srch("g"));
+    gtk_button_set_label((GtkButton *)bt_g,lname);
+    sprintf(lname,"%s",srch("h"));
+    gtk_button_set_label((GtkButton *)bt_h,lname);
+    sprintf(lname,"%s",srch("j"));
+    gtk_button_set_label((GtkButton *)bt_j,lname);
+    sprintf(lname,"%s",srch("k"));
+    gtk_button_set_label((GtkButton *)bt_k,lname);
+    sprintf(lname,"%s",srch("l"));
+    gtk_button_set_label((GtkButton *)bt_l,lname);
+    sprintf(lname,"%s",srch(";"));
+    gtk_button_set_label((GtkButton *)bt_semi_colon,lname);
+    sprintf(lname,"%s",srch("'"));
+    gtk_button_set_label((GtkButton *)bt_quote,lname);
+    sprintf(lname,"%s",srch("z"));
+    gtk_button_set_label((GtkButton *)bt_z,lname);
+    sprintf(lname,"%s",srch("x"));
+    gtk_button_set_label((GtkButton *)bt_x,lname);
+    sprintf(lname,"%s",srch("c"));
+    gtk_button_set_label((GtkButton *)bt_c,lname);
+    sprintf(lname,"%s",srch("v"));
+    gtk_button_set_label((GtkButton *)bt_v,lname);
+    sprintf(lname,"%s",srch("b"));
+    gtk_button_set_label((GtkButton *)bt_b,lname);
+    sprintf(lname,"%s",srch("n"));
+    gtk_button_set_label((GtkButton *)bt_n,lname);
+    sprintf(lname,"%s",srch("m"));
+    gtk_button_set_label((GtkButton *)bt_m,lname);
+    sprintf(lname,"%s",srch(","));
+    gtk_button_set_label((GtkButton *)bt_coma,lname);
+    sprintf(lname,"%s",srch("."));
+    gtk_button_set_label((GtkButton *)bt_dot,lname);
+    sprintf(lname,"%s",srch("/"));
+    gtk_button_set_label((GtkButton *)bt_linux_slash,lname);
+
+}
+
+void english_shift_mappings(int whichkey)
+{
+    if (whichkey)
+    {
+        strcpy(lname,"~");
+        gtk_button_set_label((GtkButton *)bt_back_quote,lname);
+        strcpy(lname,"!");
+        gtk_button_set_label((GtkButton *)bt_1,lname);
+        strcpy(lname,"@");
+        gtk_button_set_label((GtkButton *)bt_2,lname);
+        strcpy(lname,"#");
+        gtk_button_set_label((GtkButton *)bt_3,lname);
+        strcpy(lname,"$");
+        gtk_button_set_label((GtkButton *)bt_4,lname);
+        strcpy(lname,"%");
+        gtk_button_set_label((GtkButton *)bt_5,lname);
+        strcpy(lname,"^");
+        gtk_button_set_label((GtkButton *)bt_6,lname);
+        strcpy(lname,"&");
+        gtk_button_set_label((GtkButton *)bt_7,lname);
+        strcpy(lname,"*");
+        gtk_button_set_label((GtkButton *)bt_8,lname);
+        strcpy(lname,"(");
+        gtk_button_set_label((GtkButton *)bt_9,lname);
+        strcpy(lname,")");
+        gtk_button_set_label((GtkButton *)bt_0,lname);
+        strcpy(lname,"_");
+        gtk_button_set_label((GtkButton *)bt_dash,lname);
+        strcpy(lname,"+");
+        gtk_button_set_label((GtkButton *)bt_equal,lname);
+    }
+    else
+    {
+        strcpy(lname,"`");
+        gtk_button_set_label((GtkButton *)bt_back_quote,lname);
+        strcpy(lname,"1");
+        gtk_button_set_label((GtkButton *)bt_1,lname);
+        strcpy(lname,"2");
+        gtk_button_set_label((GtkButton *)bt_2,lname);
+        strcpy(lname,"3");
+        gtk_button_set_label((GtkButton *)bt_3,lname);
+        strcpy(lname,"4");
+        gtk_button_set_label((GtkButton *)bt_4,lname);
+        strcpy(lname,"5");
+        gtk_button_set_label((GtkButton *)bt_5,lname);
+        strcpy(lname,"6");
+        gtk_button_set_label((GtkButton *)bt_6,lname);
+        strcpy(lname,"7");
+        gtk_button_set_label((GtkButton *)bt_7,lname);
+        strcpy(lname,"8");
+        gtk_button_set_label((GtkButton *)bt_8,lname);
+        strcpy(lname,"9");
+        gtk_button_set_label((GtkButton *)bt_9,lname);
+        strcpy(lname,"0");
+        gtk_button_set_label((GtkButton *)bt_0,lname);
+        strcpy(lname,"-");
+        gtk_button_set_label((GtkButton *)bt_dash,lname);
+        strcpy(lname,"=");
+        gtk_button_set_label((GtkButton *)bt_equal,lname);
+    }
+    strcpy(lname,"Q");
+    gtk_button_set_label((GtkButton *)bt_q,lname);
+    strcpy(lname,"W");
+    gtk_button_set_label((GtkButton *)bt_w,lname);
+    strcpy(lname,"E");
+    gtk_button_set_label((GtkButton *)bt_e,lname);
+    strcpy(lname,"R");
+    gtk_button_set_label((GtkButton *)bt_r,lname);
+    strcpy(lname,"T");
+    gtk_button_set_label((GtkButton *)bt_t,lname);
+    strcpy(lname,"Y");
+    gtk_button_set_label((GtkButton *)bt_y,lname);
+    strcpy(lname,"U");
+    gtk_button_set_label((GtkButton *)bt_u,lname);
+    strcpy(lname,"I");
+    gtk_button_set_label((GtkButton *)bt_i,lname);
+    strcpy(lname,"O");
+    gtk_button_set_label((GtkButton *)bt_o,lname);
+    strcpy(lname,"P");
+    gtk_button_set_label((GtkButton *)bt_p,lname);
+    strcpy(lname,"{");
+    gtk_button_set_label((GtkButton *)bt_sq_bra_left,lname);
+    strcpy(lname,"}");
+    gtk_button_set_label((GtkButton *)bt_sq_bra_right,lname);
+    strcpy(lname,"|");
+    gtk_button_set_label((GtkButton *)bt_win_slash,lname);
+    strcpy(lname,"A");
+    gtk_button_set_label((GtkButton *)bt_a,lname);
+    strcpy(lname,"S");
+    gtk_button_set_label((GtkButton *)bt_s,lname);
+    strcpy(lname,"D");
+    gtk_button_set_label((GtkButton *)bt_d,lname);
+    strcpy(lname,"F");
+    gtk_button_set_label((GtkButton *)bt_f,lname);
+    strcpy(lname,"G");
+    gtk_button_set_label((GtkButton *)bt_g,lname);
+    strcpy(lname,"H");
+    gtk_button_set_label((GtkButton *)bt_h,lname);
+    strcpy(lname,"J");
+    gtk_button_set_label((GtkButton *)bt_j,lname);
+    strcpy(lname,"K");
+    gtk_button_set_label((GtkButton *)bt_k,lname);
+    strcpy(lname,"L");
+    gtk_button_set_label((GtkButton *)bt_l,lname);
+    strcpy(lname,":");
+    gtk_button_set_label((GtkButton *)bt_semi_colon,lname);
+    strcpy(lname,"\"");
+    gtk_button_set_label((GtkButton *)bt_quote,lname);
+    strcpy(lname,"Z");
+    gtk_button_set_label((GtkButton *)bt_z,lname);
+    strcpy(lname,"X");
+    gtk_button_set_label((GtkButton *)bt_x,lname);
+    strcpy(lname,"C");
+    gtk_button_set_label((GtkButton *)bt_c,lname);
+    strcpy(lname,"V");
+    gtk_button_set_label((GtkButton *)bt_v,lname);
+    strcpy(lname,"B");
+    gtk_button_set_label((GtkButton *)bt_b,lname);
+    strcpy(lname,"N");
+    gtk_button_set_label((GtkButton *)bt_n,lname);
+    strcpy(lname,"M");
+    gtk_button_set_label((GtkButton *)bt_m,lname);
+    strcpy(lname,"<");
+    gtk_button_set_label((GtkButton *)bt_coma,lname);
+    strcpy(lname,">");
+    gtk_button_set_label((GtkButton *)bt_dot,lname);
+    strcpy(lname,"?");
+    gtk_button_set_label((GtkButton *)bt_linux_slash,lname);
+}
+
+void english_mappings()
+{
+    mapcnt=0;
+    strcpy(lname,"`");
+    gtk_button_set_label((GtkButton *)bt_back_quote,lname);
+    strncpy(map[mapcnt].keyname,"~",1);
+    strcpy(map[mapcnt++].keyvalue,"~");
+    strncpy(map[mapcnt].keyname,"`",1);
+    strcpy(map[mapcnt++].keyvalue,"`");
+
+    strcpy(lname,"1");
+    gtk_button_set_label((GtkButton *)bt_1,lname);
+    strncpy(map[mapcnt].keyname,"!",1);
+    strcpy(map[mapcnt++].keyvalue,"!");
+    strncpy(map[mapcnt].keyname,"1",1);
+    strcpy(map[mapcnt++].keyvalue,"1");
+
+    strcpy(lname,"2");
+    gtk_button_set_label((GtkButton *)bt_2,lname);
+    strncpy(map[mapcnt].keyname,"@",1);
+    strcpy(map[mapcnt++].keyvalue,"@");
+    strncpy(map[mapcnt].keyname,"2",1);
+    strcpy(map[mapcnt++].keyvalue,"2");
+
+    strcpy(lname,"3");
+    gtk_button_set_label((GtkButton *)bt_3,lname);
+    strncpy(map[mapcnt].keyname,"#",1);
+    strcpy(map[mapcnt++].keyvalue,"#");
+    strncpy(map[mapcnt].keyname,"3",1);
+    strcpy(map[mapcnt++].keyvalue,"3");
+
+    strcpy(lname,"4");
+    gtk_button_set_label((GtkButton *)bt_4,lname);
+    strncpy(map[mapcnt].keyname,"$",1);
+    strcpy(map[mapcnt++].keyvalue,"$");
+    strncpy(map[mapcnt].keyname,"4",1);
+    strcpy(map[mapcnt++].keyvalue,"4");
+
+    strcpy(lname,"5");
+    gtk_button_set_label((GtkButton *)bt_5,lname);
+    strncpy(map[mapcnt].keyname,"%",1);
+    strcpy(map[mapcnt++].keyvalue,"%");
+    strncpy(map[mapcnt].keyname,"5",1);
+    strcpy(map[mapcnt++].keyvalue,"5");
+
+    strcpy(lname,"6");
+    gtk_button_set_label((GtkButton *)bt_6,lname);
+    strncpy(map[mapcnt].keyname,"^",1);
+    strcpy(map[mapcnt++].keyvalue,"^");
+    strncpy(map[mapcnt].keyname,"6",1);
+    strcpy(map[mapcnt++].keyvalue,"6");
+
+    strcpy(lname,"7");
+    gtk_button_set_label((GtkButton *)bt_7,lname);
+    strncpy(map[mapcnt].keyname,"&",1);
+    strcpy(map[mapcnt++].keyvalue,"&");
+    strncpy(map[mapcnt].keyname,"7",1);
+    strcpy(map[mapcnt++].keyvalue,"7");
+
+    strcpy(lname,"8");
+    gtk_button_set_label((GtkButton *)bt_8,lname);
+    strncpy(map[mapcnt].keyname,"*",1);
+    strcpy(map[mapcnt++].keyvalue,"*");
+    strncpy(map[mapcnt].keyname,"8",1);
+    strcpy(map[mapcnt++].keyvalue,"8");
+
+    strcpy(lname,"9");
+    gtk_button_set_label((GtkButton *)bt_9,lname);
+    strncpy(map[mapcnt].keyname,"(",1);
+    strcpy(map[mapcnt++].keyvalue,"(");
+    strncpy(map[mapcnt].keyname,"9",1);
+    strcpy(map[mapcnt++].keyvalue,"9");
+
+    strcpy(lname,"0");
+    gtk_button_set_label((GtkButton *)bt_0,lname);
+    strncpy(map[mapcnt].keyname,")",1);
+    strcpy(map[mapcnt++].keyvalue,")");
+    strncpy(map[mapcnt].keyname,"0",1);
+    strcpy(map[mapcnt++].keyvalue,"0");
+
+    strcpy(lname,"-");
+    gtk_button_set_label((GtkButton *)bt_dash,lname);
+    strncpy(map[mapcnt].keyname,"_",1);
+    strcpy(map[mapcnt++].keyvalue,"_");
+    strncpy(map[mapcnt].keyname,"-",1);
+    strcpy(map[mapcnt++].keyvalue,"-");
+
+    strcpy(lname,"=");
+    gtk_button_set_label((GtkButton *)bt_equal,lname);
+    strncpy(map[mapcnt].keyname,"+",1);
+    strcpy(map[mapcnt++].keyvalue,"+");
+    strncpy(map[mapcnt].keyname,"=",1);
+    strcpy(map[mapcnt++].keyvalue,"=");
+
+    strcpy(lname,"q");
+    gtk_button_set_label((GtkButton *)bt_q,lname);
+    strncpy(map[mapcnt].keyname,"Q",1);
+    strcpy(map[mapcnt++].keyvalue,"Q");
+    strncpy(map[mapcnt].keyname,"q",1);
+    strcpy(map[mapcnt++].keyvalue,"q");
+
+    strcpy(lname,"w");
+    gtk_button_set_label((GtkButton *)bt_w,lname);
+    strncpy(map[mapcnt].keyname,"W",1);
+    strcpy(map[mapcnt++].keyvalue,"W");
+    strncpy(map[mapcnt].keyname,"w",1);
+    strcpy(map[mapcnt++].keyvalue,"w");
+
+    strcpy(lname,"e");
+    gtk_button_set_label((GtkButton *)bt_e,lname);
+    strncpy(map[mapcnt].keyname,"E",1);
+    strcpy(map[mapcnt++].keyvalue,"E");
+    strncpy(map[mapcnt].keyname,"e",1);
+    strcpy(map[mapcnt++].keyvalue,"e");
+
+    strcpy(lname,"r");
+    gtk_button_set_label((GtkButton *)bt_r,lname);
+    strncpy(map[mapcnt].keyname,"R",1);
+    strcpy(map[mapcnt++].keyvalue,"R");
+    strncpy(map[mapcnt].keyname,"r",1);
+    strcpy(map[mapcnt++].keyvalue,"r");
+
+    strcpy(lname,"t");
+    gtk_button_set_label((GtkButton *)bt_t,lname);
+    strncpy(map[mapcnt].keyname,"T",1);
+    strcpy(map[mapcnt++].keyvalue,"T");
+    strncpy(map[mapcnt].keyname,"t",1);
+    strcpy(map[mapcnt++].keyvalue,"t");
+
+    strcpy(lname,"y");
+    gtk_button_set_label((GtkButton *)bt_y,lname);
+    strncpy(map[mapcnt].keyname,"Y",1);
+    strcpy(map[mapcnt++].keyvalue,"Y");
+    strncpy(map[mapcnt].keyname,"y",1);
+    strcpy(map[mapcnt++].keyvalue,"y");
+
+    strcpy(lname,"u");
+    gtk_button_set_label((GtkButton *)bt_u,lname);
+    strncpy(map[mapcnt].keyname,"U",1);
+    strcpy(map[mapcnt++].keyvalue,"U");
+    strncpy(map[mapcnt].keyname,"u",1);
+    strcpy(map[mapcnt++].keyvalue,"u");
+
+    strcpy(lname,"i");
+    gtk_button_set_label((GtkButton *)bt_i,lname);
+    strncpy(map[mapcnt].keyname,"I",1);
+    strcpy(map[mapcnt++].keyvalue,"I");
+    strncpy(map[mapcnt].keyname,"i",1);
+    strcpy(map[mapcnt++].keyvalue,"i");
+
+    strcpy(lname,"o");
+    gtk_button_set_label((GtkButton *)bt_o,lname);
+    strncpy(map[mapcnt].keyname,"O",1);
+    strcpy(map[mapcnt++].keyvalue,"O");
+    strncpy(map[mapcnt].keyname,"o",1);
+    strcpy(map[mapcnt++].keyvalue,"o");
+
+    strcpy(lname,"p");
+    gtk_button_set_label((GtkButton *)bt_p,lname);
+    strncpy(map[mapcnt].keyname,"P",1);
+    strcpy(map[mapcnt++].keyvalue,"P");
+    strncpy(map[mapcnt].keyname,"p",1);
+    strcpy(map[mapcnt++].keyvalue,"p");
+
+    strcpy(lname,"[");
+    gtk_button_set_label((GtkButton *)bt_sq_bra_left,lname);
+    strncpy(map[mapcnt].keyname,"{",1);
+    strcpy(map[mapcnt++].keyvalue,"{");
+    strncpy(map[mapcnt].keyname,"[",1);
+    strcpy(map[mapcnt++].keyvalue,"[");
+
+    strcpy(lname,"]");
+    gtk_button_set_label((GtkButton *)bt_sq_bra_right,lname);
+    strncpy(map[mapcnt].keyname,"}",1);
+    strcpy(map[mapcnt++].keyvalue,"}");
+    strncpy(map[mapcnt].keyname,"]",1);
+    strcpy(map[mapcnt++].keyvalue,"]");
+
+    strcpy(lname,"\\");
+    gtk_button_set_label((GtkButton *)bt_win_slash,lname);
+    strncpy(map[mapcnt].keyname,"|",1);
+    strcpy(map[mapcnt++].keyvalue,"|");
+    strncpy(map[mapcnt].keyname,"\\",1);
+    strcpy(map[mapcnt++].keyvalue,"\\");
+
+    strcpy(lname,"a");
+    gtk_button_set_label((GtkButton *)bt_a,lname);
+    strncpy(map[mapcnt].keyname,"A",1);
+    strcpy(map[mapcnt++].keyvalue,"A");
+    strncpy(map[mapcnt].keyname,"a",1);
+    strcpy(map[mapcnt++].keyvalue,"a");
+
+    strcpy(lname,"s");
+    gtk_button_set_label((GtkButton *)bt_s,lname);
+    strncpy(map[mapcnt].keyname,"S",1);
+    strcpy(map[mapcnt++].keyvalue,"S");
+    strncpy(map[mapcnt].keyname,"s",1);
+    strcpy(map[mapcnt++].keyvalue,"s");
+
+    strcpy(lname,"d");
+    gtk_button_set_label((GtkButton *)bt_d,lname);
+    strncpy(map[mapcnt].keyname,"D",1);
+    strcpy(map[mapcnt++].keyvalue,"D");
+    strncpy(map[mapcnt].keyname,"d",1);
+    strcpy(map[mapcnt++].keyvalue,"d");
+
+    strcpy(lname,"f");
+    gtk_button_set_label((GtkButton *)bt_f,lname);
+    strncpy(map[mapcnt].keyname,"F",1);
+    strcpy(map[mapcnt++].keyvalue,"F");
+    strncpy(map[mapcnt].keyname,"f",1);
+    strcpy(map[mapcnt++].keyvalue,"f");
+
+    strcpy(lname,"g");
+    gtk_button_set_label((GtkButton *)bt_g,lname);
+    strncpy(map[mapcnt].keyname,"G",1);
+    strcpy(map[mapcnt++].keyvalue,"G");
+    strncpy(map[mapcnt].keyname,"g",1);
+    strcpy(map[mapcnt++].keyvalue,"g");
+
+    strcpy(lname,"h");
+    gtk_button_set_label((GtkButton *)bt_h,lname);
+    strncpy(map[mapcnt].keyname,"H",1);
+    strcpy(map[mapcnt++].keyvalue,"H");
+    strncpy(map[mapcnt].keyname,"h",1);
+    strcpy(map[mapcnt++].keyvalue,"h");
+
+    strcpy(lname,"j");
+    gtk_button_set_label((GtkButton *)bt_j,lname);
+    strncpy(map[mapcnt].keyname,"J",1);
+    strcpy(map[mapcnt++].keyvalue,"J");
+    strncpy(map[mapcnt].keyname,"j",1);
+    strcpy(map[mapcnt++].keyvalue,"j");
+
+    strcpy(lname,"k");
+    gtk_button_set_label((GtkButton *)bt_k,lname);
+    strncpy(map[mapcnt].keyname,"K",1);
+    strcpy(map[mapcnt++].keyvalue,"K");
+    strncpy(map[mapcnt].keyname,"k",1);
+    strcpy(map[mapcnt++].keyvalue,"k");
+
+    strcpy(lname,"l");
+    gtk_button_set_label((GtkButton *)bt_l,lname);
+    strncpy(map[mapcnt].keyname,"L",1);
+    strcpy(map[mapcnt++].keyvalue,"L");
+    strncpy(map[mapcnt].keyname,"l",1);
+    strcpy(map[mapcnt++].keyvalue,"l");
+
+    strcpy(lname,";");
+    gtk_button_set_label((GtkButton *)bt_semi_colon,lname);
+    strncpy(map[mapcnt].keyname,":",1);
+    strcpy(map[mapcnt++].keyvalue,":");
+    strncpy(map[mapcnt].keyname,";",1);
+    strcpy(map[mapcnt++].keyvalue,";");
+
+    strcpy(lname,"'");
+    gtk_button_set_label((GtkButton *)bt_quote,lname);
+    strncpy(map[mapcnt].keyname,"\"",1);
+    strcpy(map[mapcnt++].keyvalue,"\"");
+    strncpy(map[mapcnt].keyname,"'",1);
+    strcpy(map[mapcnt++].keyvalue,"'");
+
+    strcpy(lname,"z");
+    gtk_button_set_label((GtkButton *)bt_z,lname);
+    strncpy(map[mapcnt].keyname,"Z",1);
+    strcpy(map[mapcnt++].keyvalue,"Z");
+    strncpy(map[mapcnt].keyname,"z",1);
+    strcpy(map[mapcnt++].keyvalue,"z");
+
+    strcpy(lname,"x");
+    gtk_button_set_label((GtkButton *)bt_x,lname);
+    strncpy(map[mapcnt].keyname,"X",1);
+    strcpy(map[mapcnt++].keyvalue,"X");
+    strncpy(map[mapcnt].keyname,"x",1);
+    strcpy(map[mapcnt++].keyvalue,"x");
+
+    strcpy(lname,"c");
+    gtk_button_set_label((GtkButton *)bt_c,lname);
+    strncpy(map[mapcnt].keyname,"C",1);
+    strcpy(map[mapcnt++].keyvalue,"C");
+    strncpy(map[mapcnt].keyname,"c",1);
+    strcpy(map[mapcnt++].keyvalue,"c");
+
+    strcpy(lname,"v");
+    gtk_button_set_label((GtkButton *)bt_v,lname);
+    strncpy(map[mapcnt].keyname,"V",1);
+    strcpy(map[mapcnt++].keyvalue,"V");
+    strncpy(map[mapcnt].keyname,"v",1);
+    strcpy(map[mapcnt++].keyvalue,"v");
+
+    strcpy(lname,"b");
+    gtk_button_set_label((GtkButton *)bt_b,lname);
+    strncpy(map[mapcnt].keyname,"B",1);
+    strcpy(map[mapcnt++].keyvalue,"B");
+    strncpy(map[mapcnt].keyname,"b",1);
+    strcpy(map[mapcnt++].keyvalue,"b");
+
+    strcpy(lname,"n");
+    gtk_button_set_label((GtkButton *)bt_n,lname);
+    strncpy(map[mapcnt].keyname,"N",1);
+    strcpy(map[mapcnt++].keyvalue,"N");
+    strncpy(map[mapcnt].keyname,"n",1);
+    strcpy(map[mapcnt++].keyvalue,"n");
+
+    strcpy(lname,"m");
+    gtk_button_set_label((GtkButton *)bt_m,lname);
+    strncpy(map[mapcnt].keyname,"M",1);
+    strcpy(map[mapcnt++].keyvalue,"M");
+    strncpy(map[mapcnt].keyname,"m",1);
+    strcpy(map[mapcnt++].keyvalue,"m");
+
+    strcpy(lname,",");
+    gtk_button_set_label((GtkButton *)bt_coma,lname);
+    strncpy(map[mapcnt].keyname,"<",1);
+    strcpy(map[mapcnt++].keyvalue,"<");
+    strncpy(map[mapcnt].keyname,",",1);
+    strcpy(map[mapcnt++].keyvalue,",");
+
+    strcpy(lname,".");
+    gtk_button_set_label((GtkButton *)bt_dot,lname);
+    strncpy(map[mapcnt].keyname,">",1);
+    strcpy(map[mapcnt++].keyvalue,">");
+    strncpy(map[mapcnt].keyname,".",1);
+    strcpy(map[mapcnt++].keyvalue,".");
+
+    strcpy(lname,"/");
+    gtk_button_set_label((GtkButton *)bt_linux_slash,lname);
+    strncpy(map[mapcnt].keyname,"?",1);
+    strcpy(map[mapcnt++].keyvalue,"?");
+    strncpy(map[mapcnt].keyname,"/",1);
+    strcpy(map[mapcnt++].keyvalue,"/");
+}
+
+
+void get_mappings(char *mfile)
+{
+
+    FILE *fp;
+    char line[80];
+    char mfile_path[80],hfile_path[80];
+    char *home_dir;
+    const char delims[] = "\" ()";
+    char *result = NULL,*res1=NULL;
+    int linelen=0,tokcnt=0;
+    char *ptr;
+    mapcnt=0;
+
+    home_dir=getenv("HOME");
+    strcpy(hfile_path,home_dir);
+    strcat(hfile_path,"/.m17n/");
+    strncat(hfile_path,mfile,strlen(mfile));
+    strcat(hfile_path,".mim");
+
+    strcpy(mfile_path,"/usr/share/m17n/");
+    strncat(mfile_path,mfile,strlen(mfile));
+    strcat(mfile_path,".mim");
+    struct stat buf;
+    if ( stat ( mfile_path, &buf ) == 0 )
+        fp = fopen(mfile_path, "r");
+    else if ( stat ( hfile_path, &buf ) == 0 )
+        fp = fopen(hfile_path, "r");
+    else
+        exit(0);
+    while (fgets(line,80,fp) != NULL)
+    {
+        linelen=strlen(line);
+        line[linelen-1]='\0';
+        if (strstr(line,"(\"")!= NULL && strstr(line,"delete")==NULL)
+        {
+            tokcnt=0;
+            if (strstr(line,"(\"(\"")!=NULL){
+                char delim1[]="\" )";
+                strncpy(map[mapcnt].keyname,"(",1);
+                res1=strtok( line, delim1 );
+                if (res1[0]=='?'&& strlen(res1)!=1){
+                    ptr=strchr(res1,'?');
+                    *ptr++='\0';
+                    strcpy(map[mapcnt].keyvalue,ptr);
+                }
+                else{
+                    strcpy(map[mapcnt].keyvalue,res1);
+                }
+                mapcnt++;
+
+            }
+            if (strstr(line,"(\")\"")!=NULL){
+                char delim1[]="\" (";
+                strncpy(map[mapcnt].keyname,")",1);
+                res1=strtok( line, delim1 );
+                if (res1[0]=='?'&& strlen(res1)!=1){
+                    ptr=strchr(res1,'?');
+                    *ptr++='\0';
+                    strcpy(map[mapcnt].keyvalue,ptr);
+                }
+                else{
+                    strcpy(map[mapcnt].keyvalue,res1);
+                }
+                mapcnt++;
+            }
+
+            if (strstr(line,"(\"\\\"")!=NULL){
+                char delim1[]="\\\" ()";
+                strncpy(map[mapcnt].keyname,"\"",1);
+                res1=strtok( line, delim1 );
+
+                if (res1[0]=='?'&& strlen(res1)!=1){
+                    ptr=strchr(res1,'?');
+                    *ptr++='\0';
+                    strcpy(map[mapcnt].keyvalue,ptr);
+                }
+                else{
+                    strcpy(map[mapcnt].keyvalue,res1);
+                }
+                mapcnt++;
+
+            }
+
+            if (strstr(line,"(\"\\\\\"")!=NULL){
+                char delim1[]="\"\\ ()";
+                strncpy(map[mapcnt].keyname,"\\",1);
+                res1=strtok( line, delim1 );
+
+                if (res1==NULL){
+                    strcpy(map[mapcnt].keyvalue,"\\");
+                }else if (res1[0]=='?'&& strlen(res1)!=1){
+                    ptr=strchr(res1,'?');
+                    *ptr++='\0';
+                    strcpy(map[mapcnt].keyvalue,ptr);
+                }
+                else if (res1[0]=='?'&& strlen(res1)==1){
+                    strcpy(map[mapcnt].keyvalue,"\\");
+                }else {
+                    strcpy(map[mapcnt].keyvalue,res1);
+                }
+                mapcnt++;
+
+            }
+
+            result = strtok( line, delims );
+
+            while ( result != NULL && tokcnt<2 ) {
+                if (strstr(result," (")!=NULL || strstr(result,"\\")!=NULL)
+                    result = strtok( NULL, delims );
+                else{
+
+                    if (tokcnt == 0){
+                        if (strlen(result)>1)
+                            tokcnt=2;
+                        else
+                            strncpy(map[mapcnt].keyname,result,1);
+                    }
+                    if (tokcnt == 1){
+                        if (result[0]=='?'&& strlen(result)!=1){
+                            ptr=strchr(result,'?');
+                            *ptr++='\0';
+                            strcpy(map[mapcnt].keyvalue,ptr);
+                        }
+                        else if (result[0]=='\\'){
+                            ptr=strchr(result,'?');
+                            *ptr++='\0';
+                            strcpy(map[mapcnt].keyvalue,ptr);
+                        }
+                        else{
+                            strcpy(map[mapcnt].keyvalue,result);
+                        }
+                        mapcnt++;
+                    }
+                    tokcnt++;
+                }
+                result = strtok( NULL, delims );
+            }
+        }
+    }
+    load_mappings();
+    close(fp);
+}
+
+void add_mimfilelist()
+{
+    char* std_dir_path;
+    char* home_dir;
+    char custom_dir_path[256];
+    char mimfile[PATH_MAX+1];
+    int mimlen=0;
+    struct dirent **namelist;
+    int n,cnt=0;
+
+    mimcnt=0;
+    std_dir_path ="/usr/share/m17n/";
+
+    gtk_combo_box_insert_text ((GtkComboBox *)combo_mim,0, "English");
+    gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,0);
+
+    n = scandir(std_dir_path, &namelist, 0, alphasort);
+    if (n < 0)
+        perror("scandir");
+    else
+    {
+        while (cnt<n)
+        {
+            mimlen=strlen(namelist[cnt]->d_name);
+            if ((mimlen>=6) && (strstr(namelist[cnt]->d_name,".mim")!=NULL) && (namelist[cnt]->d_name[mimlen-1]=='m') && (strstr(namelist[cnt]->d_name,"inscript")!=NULL))
+            {
+                strncpy(mimfile,namelist[cnt]->d_name,mimlen-4);
+                mimfile[mimlen-4]='\0';
+                gtk_combo_box_append_text ((GtkComboBox *)combo_mim, mimfile);
+                mimcnt++;
+            }
+            free(namelist[cnt++]);
+        }
+        free(namelist);
+    }
+
+    cnt=0;
+    home_dir=getenv("HOME");
+    strcpy(custom_dir_path,home_dir);
+    strcat(custom_dir_path,"/.m17n/");
+
+    n = scandir(custom_dir_path, &namelist, 0, alphasort);
+    if (n < 0)
+        perror("scandir");
+    else
+    {
+        while (cnt<n)
+        {
+            mimlen=strlen(namelist[cnt]->d_name);
+            if ((mimlen>=6) && (strstr(namelist[cnt]->d_name,".mim")!=NULL) && (namelist[cnt]->d_name[mimlen-1]=='m') && (strstr(namelist[cnt]->d_name,"inscript")!=NULL))
+            {
+                strncpy(mimfile,namelist[cnt]->d_name,mimlen-4);
+                mimfile[mimlen-4]='\0';
+                gtk_combo_box_append_text ((GtkComboBox *)combo_mim, mimfile);
+                mimcnt++;
+            }
+            free(namelist[cnt++]);
+        }
+        free(namelist);
+    }
+
+}
+
+void clear_mimfilelist()
+{
+
+    for ( ii=0;ii<mimcnt;ii++)
+        gtk_combo_box_remove_text((GtkComboBox *)combo_mim,ii);
+    printf("REmoved");
+    add_mimfilelist();
+}
+
+static void on_combo_mim_changed( GtkWidget *widget,
+                                  GtkWidget *combo_mim )
+{
+    gchar *current_mim;
+
+    current_mim= gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
+    clear_mappings();
+    if (strcmp(current_mim,"English")!=0)
+        get_mappings(current_mim);
+    else
+        english_mappings();
+}
+
+char * display_key_value(char *key)
+{
+    int c, n, len;
+    wchar_t *wp;
+    char p[MB_CUR_MAX+1];
+    char unichar[5];
+    char *entry_text;
+
+    entry_text=srch(key);
+    n = strlen(entry_text) * sizeof(wchar_t);
+    wp = (wchar_t *)malloc(n);
+    len = mbstowcs(wp, entry_text, n);
+    for (c=0; c<len; c++) {
+        int x;
+        x = wctomb(p, wp[c]);
+        if (x>0) p[x]=0;
+        sprintf(unichar, "%04X", wp[c]);
+
+        key_event_send_char(strtol(unichar, 0, 16));
+    }
+    return srch(key);
+
+}
+
+static void on_l_shift_btn_clicked( GtkWidget *widget,
+                                    gpointer   data )
+{
+    gchar *current_mim;
+
+    current_mim= gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
+    if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn))
+    {
+        if (strcmp(current_mim,"English")!=0 )
+            load_shift_mappings(1);
+        else
+            english_shift_mappings(1);
+    }
+    else
+    {
+        if (!gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn) )
+        {
+            if (strcmp(current_mim,"English")!=0 )
+                load_mappings();
+            else
+                english_mappings();
+        }
+        if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn))
+        {
+            if (strcmp(current_mim,"English")!=0 )
+                load_shift_mappings(0);
+            else
+                english_shift_mappings(0);
+        }
+    }
+}
+
+static void on_r_shift_btn_clicked( GtkWidget *widget,
+                                    gpointer   data )
+{
+    gchar *current_mim;
+
+    current_mim= gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
+    if (gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+    {
+        if (strcmp(current_mim,"English")!=0 )
+            load_shift_mappings(1);
+        else
+            english_shift_mappings(1);
+    }
+    else
+    {
+        if (!gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn))
+        {
+            if (strcmp(current_mim,"English")!=0 )
+                load_mappings();
+            else
+                english_mappings();
+        }
+        if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn))
+        {
+            if (strcmp(current_mim,"English")!=0 )
+                load_shift_mappings(0);
+            else
+                english_shift_mappings(0);
+        }
+    }
+}
+static void on_caps_btn_clicked( GtkWidget *widget,
+                                 gpointer   data )
+{
+    gchar *current_mim;
+
+    current_mim= gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
+// clear_mappings();
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn))
+    {
+        if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn)|| gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        {
+            if (strcmp(current_mim,"English")!=0 )
+                load_shift_mappings(1);
+            else
+                english_shift_mappings(1);
+        }
+        else
+        {
+            if (strcmp(current_mim,"English")!=0 )
+                load_shift_mappings(0);
+            else
+                english_shift_mappings(0);
+        }
+    }
+    else
+    {
+        if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn)|| gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        {
+            if (strcmp(current_mim,"English")!=0 )
+                load_shift_mappings(1);
+            else
+                english_shift_mappings(1);
+        }
+        else
+        {
+            if (strcmp(current_mim,"English")!=0 )
+                load_mappings();
+            else
+                english_mappings();
+        }
+
+    }
+
+}
+static void on_bt_back_quote_clicked( GtkWidget *widget,
+                                      gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("~");
+    else
+        display_key_value("`");
+}
+static void on_bt_1_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("!");
+    else
+        display_key_value("1");
+}
+static void on_bt_2_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("@");
+    else
+        display_key_value("2");
+}
+static void on_bt_3_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("#");
+    else
+        display_key_value("3");
+}
+static void on_bt_4_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("$");
+    else
+        display_key_value("4");
+}
+static void on_bt_5_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("%");
+    else
+        display_key_value("5");
+}
+static void on_bt_6_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("^");
+    else
+        display_key_value("6");
+}
+static void on_bt_7_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("&");
+    else
+        display_key_value("7");
+}
+static void on_bt_8_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("*");
+    else
+        display_key_value("8");
+}
+static void on_bt_9_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("(");
+    else
+        display_key_value("9");
+}
+static void on_bt_0_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value(")");
+    else
+        display_key_value("0");
+}
+static void on_bt_dash_clicked( GtkWidget *widget,
+                                gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("_");
+    else
+        display_key_value("-");
+}
+static void on_bt_equal_clicked( GtkWidget *widget,
+                                 gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("+");
+    else
+        display_key_value("=");
+}
+
+static void on_bt_q_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("Q");
+    else
+        display_key_value("q");
+}
+
+static void on_bt_w_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("W");
+    else
+        display_key_value("w");
+}
+
+static void on_bt_e_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("E");
+    else
+        display_key_value("e");
+}
+
+static void on_bt_r_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("R");
+    else
+        display_key_value("r");
+}
+static void on_bt_t_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("T");
+    else
+        display_key_value("t");
+}
+static void on_bt_y_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("Y");
+    else
+        display_key_value("y");
+}
+static void on_bt_u_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("U");
+    else
+        display_key_value("u");
+}
+static void on_bt_i_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("I");
+    else
+        display_key_value("i");
+}
+static void on_bt_o_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("O");
+    else
+        display_key_value("o");
+}
+static void on_bt_p_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("P");
+    else
+        display_key_value("p");
+}
+static void on_bt_sq_bra_left_clicked( GtkWidget *widget,
+                                       gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("{");
+    else
+        display_key_value("[");
+}
+
+static void on_bt_sq_bra_right_clicked( GtkWidget *widget,
+                                        gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("}");
+    else
+        display_key_value("]");
+}
+
+static void on_bt_win_slash_clicked( GtkWidget *widget,
+                                     gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("|");
+    else
+        display_key_value("\\");
+}
+
+static void on_bt_a_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("A");
+    else
+        display_key_value("a");
+}
+static void on_bt_s_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("S");
+    else
+        display_key_value("s");
+}
+static void on_bt_d_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("D");
+    else
+        display_key_value("d");
+}
+static void on_bt_f_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("F");
+    else
+        display_key_value("f");
+}
+static void on_bt_g_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("G");
+    else
+        display_key_value("g");
+}
+static void on_bt_h_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("H");
+    else
+        display_key_value("h");
+}
+static void on_bt_j_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("J");
+    else
+        display_key_value("j");
+}
+static void on_bt_k_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("K");
+    else
+        display_key_value("k");
+}
+static void on_bt_l_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("L");
+    else
+        display_key_value("l");
+}
+static void on_bt_semi_colon_clicked( GtkWidget *widget,
+                                      gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value(":");
+    else
+        display_key_value(";");
+}
+static void on_bt_quote_clicked( GtkWidget *widget,
+                                 gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("\"");
+    else
+        display_key_value("'");
+}
+static void on_bt_z_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("Z");
+    else
+        display_key_value("z");
+}
+static void on_bt_x_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("X");
+    else
+        display_key_value("x");
+}
+static void on_bt_c_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("C");
+    else
+        display_key_value("c");
+}
+static void on_bt_v_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("V");
+    else
+        display_key_value("v");
+}
+static void on_bt_b_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("B");
+    else
+        display_key_value("b");
+}
+static void on_bt_n_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("N");
+    else
+        display_key_value("n");
+}
+static void on_bt_m_clicked( GtkWidget *widget,
+                             gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("m");
+    else
+        display_key_value("m");
+}
+static void on_bt_coma_clicked( GtkWidget *widget,
+                                gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("<");
+    else
+        display_key_value(",");
+}
+static void on_bt_dot_clicked( GtkWidget *widget,
+                               gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value(">");
+    else
+        display_key_value(".");
+}
+static void on_bt_linux_slash_clicked( GtkWidget *widget,
+                                       gpointer   data )
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        display_key_value("?");
+    else
+        display_key_value("/");
+}
+
+static void on_enter_btn_clicked( GtkWidget *widget,
+                                  gpointer   data )
+{
+    key_event_send_enter();
+}
+
+static void on_backspace_btn_clicked( GtkWidget *widget,
+                                      gpointer   data )
+{
+    key_event_send_backspace();
+}
+
+static void on_tab_btn_clicked( GtkWidget *widget,
+                                gpointer   data )
+{
+    key_event_send_tab();
+}
+
+static void on_space_btn_clicked( GtkWidget *widget,
+                                  gpointer   data )
+{
+    key_event_send_space();
+}
+
+static void on_bt_about_clicked( GtkWidget *widget,
+                                 gpointer   data )
+{
+    GtkWidget *about_IndicMapper;
+    about_IndicMapper = create_IndicMapper_aboutdialog ();
+    gtk_widget_show (about_IndicMapper);
+
+}
+static void on_btn_reassign_reakey_clicked( GtkWidget *widget,
+        gpointer   data )
+{
+    gtxtkeya=(char *)gtk_entry_get_text(GTK_ENTRY(reakeya_entry));
+    gtxtkeyb=(char *)gtk_entry_get_text(GTK_ENTRY(reakeyb_entry));
+    gtxtvaluea=srch(gtxtkeya);
+    gtxtvalueb=srch(gtxtkeyb);
+
+    for (ii=0;ii<mapcnt;ii++){
+        if (strcmp(map[ii].keyname,gtxtkeyb)==0)
+            strcpy(map[ii].keyvalue,gtxtvaluea);
+    }
+    load_mappings(mapcnt);
+    gtk_widget_hide(Reassign_Key);
+
+}
+
+
+static void on_btn_cancel_reakey_clicked( GtkWidget *widget,
+        gpointer   data )
+{
+    gtk_widget_hide(Reassign_Key);
+}
+
+
+static void on_bt_reakey_clicked( GtkWidget *widget,
+                                  gpointer   data )
+{
+
+    Reassign_Key = gtk_window_new (GTK_WINDOW_TOPLEVEL);
+    gtk_window_set_title (GTK_WINDOW (Reassign_Key), _("ReassingKey"));
+    g_signal_connect (G_OBJECT (Reassign_Key), "destroy",
+                      G_CALLBACK (gtk_main_quit),
+                      NULL);
+
+    vbox1 = gtk_vbox_new (FALSE, 0);
+    gtk_widget_show (vbox1);
+    gtk_container_add (GTK_CONTAINER (Reassign_Key), vbox1);
+
+    hbox2 = gtk_hbox_new (FALSE, 0);
+    gtk_widget_show (hbox2);
+    gtk_box_pack_start (GTK_BOX (vbox1), hbox2, TRUE, TRUE, 0);
+
+    lbl_rk1 = gtk_label_new (_("Reassign Keyvalue of Key"));
+    gtk_widget_show (lbl_rk1);
+    gtk_box_pack_start (GTK_BOX (hbox2), lbl_rk1, FALSE, FALSE, 0);
+
+    reakeya_entry = gtk_entry_new ();
+    gtk_widget_show (reakeya_entry);
+    gtk_box_pack_start (GTK_BOX (hbox2), reakeya_entry, TRUE, TRUE, 0);
+    gtk_entry_set_max_length (GTK_ENTRY (reakeya_entry), 1);
+    gtk_entry_set_invisible_char (GTK_ENTRY (reakeya_entry), 8226);
+    gtk_entry_set_width_chars (GTK_ENTRY (reakeya_entry), 5);
+
+    lbl_rk2 = gtk_label_new (_("to another Key"));
+    gtk_widget_show (lbl_rk2);
+    gtk_box_pack_start (GTK_BOX (hbox2), lbl_rk2, FALSE, FALSE, 0);
+
+    reakeyb_entry = gtk_entry_new ();
+    gtk_widget_show (reakeyb_entry);
+    gtk_box_pack_start (GTK_BOX (hbox2), reakeyb_entry, TRUE, TRUE, 0);
+    gtk_entry_set_max_length (GTK_ENTRY (reakeyb_entry), 1);
+    gtk_entry_set_invisible_char (GTK_ENTRY (reakeyb_entry), 8226);
+    gtk_entry_set_width_chars (GTK_ENTRY (reakeyb_entry), 5);
+
+    hbox1 = gtk_hbox_new (FALSE, 0);
+    gtk_widget_show (hbox1);
+    gtk_box_pack_start (GTK_BOX (vbox1), hbox1, TRUE, TRUE, 0);
+
+    btn_reassign_reakey = gtk_button_new_with_mnemonic (_("Reassign"));
+    gtk_widget_show (btn_reassign_reakey);
+    gtk_box_pack_start (GTK_BOX (hbox1), btn_reassign_reakey, FALSE, FALSE, 0);
+
+    btn_cancel_reakey = gtk_button_new_with_mnemonic (_("Cancel"));
+    gtk_widget_show (btn_cancel_reakey);
+    gtk_box_pack_start (GTK_BOX (hbox1), btn_cancel_reakey, FALSE, FALSE, 0);
+
+
+    g_signal_connect (G_OBJECT (btn_cancel_reakey), "clicked",
+                      G_CALLBACK (on_btn_cancel_reakey_clicked),
+                      (gpointer) btn_cancel_reakey);
+
+    g_signal_connect (G_OBJECT (btn_reassign_reakey), "clicked",
+                      G_CALLBACK (on_btn_reassign_reakey_clicked),
+                      (gpointer) btn_reassign_reakey);
+
+    gtk_widget_show(Reassign_Key);
+
+}
+
+static void on_btn_cancel_swap_clicked( GtkWidget *widget,
+                                        gpointer   data )
+{
+    gtk_widget_hide(Swap_Keys);
+}
+
+
+static void on_btn_swap_clicked( GtkWidget *widget,
+                                 gpointer   data )
+{
+    wchar_t *tmpkey;
+    gtxtkeya=(char *)gtk_entry_get_text(GTK_ENTRY(keya_entry));
+    gtxtkeyb=(char *)gtk_entry_get_text(GTK_ENTRY(keyb_entry));
+    gtxtvaluea=srch(gtxtkeya);
+    gtxtvalueb=srch(gtxtkeyb);
+
+    tmpkey=(char *) malloc((sizeof(char) * strlen(gtxtvaluea))+1);
+    strcpy(tmpkey,gtxtvaluea);
+    for (ii=0;ii<mapcnt;ii++){
+        if (strcmp(map[ii].keyname,gtxtkeya)==0)
+            strcpy(map[ii].keyvalue,gtxtvalueb);
+        if (strcmp(map[ii].keyname,gtxtkeyb)==0)
+            strcpy(map[ii].keyvalue,tmpkey);
+    }
+    load_mappings(mapcnt);
+    gtk_widget_hide(Swap_Keys);
+}
+
+static void on_bt_swapkey_clicked( GtkWidget *widget,
+                                   gpointer   data )
+{
+    Swap_Keys = gtk_window_new (GTK_WINDOW_TOPLEVEL);
+    gtk_window_set_title (GTK_WINDOW (Swap_Keys), _("swap_window"));
+    g_signal_connect (G_OBJECT (Swap_Keys), "destroy",
+                      G_CALLBACK (gtk_main_quit),
+                      NULL);
+
+    vbox1 = gtk_vbox_new (FALSE, 0);
+    gtk_widget_show (vbox1);
+    gtk_container_add (GTK_CONTAINER (Swap_Keys), vbox1);
+
+    hbox2 = gtk_hbox_new (FALSE, 0);
+    gtk_widget_show (hbox2);
+    gtk_box_pack_start (GTK_BOX (vbox1), hbox2, TRUE, TRUE, 0);
+
+    Keya = gtk_label_new (_("Key 1"));
+    gtk_widget_show (Keya);
+    gtk_box_pack_start (GTK_BOX (hbox2), Keya, TRUE, TRUE, 0);
+
+    keya_entry = gtk_entry_new ();
+    gtk_widget_show (keya_entry);
+    gtk_box_pack_start (GTK_BOX (hbox2), keya_entry, TRUE, TRUE, 0);
+    gtk_entry_set_max_length (GTK_ENTRY (keya_entry), 1);
+    gtk_entry_set_invisible_char (GTK_ENTRY (keya_entry), 8226);
+
+    hbox3 = gtk_hbox_new (FALSE, 0);
+    gtk_widget_show (hbox3);
+    gtk_box_pack_start (GTK_BOX (vbox1), hbox3, TRUE, TRUE, 0);
+
+    keyb = gtk_label_new (_("Key 2"));
+    gtk_widget_show (keyb);
+    gtk_box_pack_start (GTK_BOX (hbox3), keyb, TRUE, TRUE, 0);
+
+    keyb_entry = gtk_entry_new ();
+    gtk_widget_show (keyb_entry);
+    gtk_box_pack_start (GTK_BOX (hbox3), keyb_entry, TRUE, TRUE, 0);
+    gtk_entry_set_max_length (GTK_ENTRY (keyb_entry), 1);
+    gtk_entry_set_invisible_char (GTK_ENTRY (keyb_entry), 8226);
+
+    hbox1 = gtk_hbox_new (FALSE, 0);
+    gtk_widget_show (hbox1);
+    gtk_box_pack_start (GTK_BOX (vbox1), hbox1, TRUE, TRUE, 0);
+
+    btn_swap = gtk_button_new_with_mnemonic (_("Swap"));
+    gtk_widget_show (btn_swap);
+    gtk_box_pack_start (GTK_BOX (hbox1), btn_swap, FALSE, TRUE, 0);
+
+    btn_cancel_swap = gtk_button_new_with_mnemonic (_("Cancel"));
+    gtk_widget_show (btn_cancel_swap);
+    gtk_box_pack_start (GTK_BOX (hbox1), btn_cancel_swap, FALSE, FALSE, 0);
+
+
+    g_signal_connect (G_OBJECT (btn_cancel_swap), "clicked",
+                      G_CALLBACK (on_btn_cancel_swap_clicked),
+                      (gpointer) btn_cancel_swap);
+
+    g_signal_connect (G_OBJECT (btn_swap), "clicked",
+                      G_CALLBACK (on_btn_swap_clicked),
+                      (gpointer) btn_swap);
+
+    gtk_widget_show(Swap_Keys);
+
+}
+
+static void on_btn_cancel_wrmap_clicked( GtkWidget *widget,
+        gpointer   data )
+{
+    gtk_widget_hide(Write_Map);
+}
+
+
+static void on_btn_writemap_clicked( GtkWidget *widget,
+                                     gpointer   data )
+{
+    char *current_mim,*lc,imname[256];
+    FILE *fpm;
+    char *home_dir;
+    char *filenameprefix;
+    char nfilepath[80],hdirpath[80];
+    struct stat buf;
+    int ret=0;
+
+    home_dir=getenv("HOME");
+
+    current_mim = (char *)gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
+    filenameprefix = (char *)gtk_entry_get_text(GTK_ENTRY(wrmap_entry));
+    lc=(char *) malloc(3 * sizeof(char));
+    strncpy(lc,current_mim,2);
+    lc[2]='\0';
+
+    sprintf(imname,"(input-method %s %s-inscript)\n\n",lc,filenameprefix);
+    strcpy(hdirpath,home_dir);
+    strcat(hdirpath,"/.m17n/");
+
+    if ( stat (hdirpath , &buf ) != 0 )
+    {
+        printf("directory %s does not exists",hdirpath);
+        ret=mkdir(hdirpath,0755);
+        if (ret!=0)
+            exit(0);
+
+    }
+
+    sprintf(nfilepath,"%s/.m17n/%s-%s-inscript.mim",home_dir,lc,filenameprefix);
+    nfilepath[strlen(nfilepath)]='\0';
+    fpm = fopen(nfilepath, "w+");
+
+    fputs(imname,fpm);
+    fputs("(description \"This is custom keyboard layout created by iok application.\")\n\n",fpm);
+    if (strstr(current_mim,"as")!=NULL)
+        fputs("(title \"ক\")\n",fpm);
+    if (strstr(current_mim,"bn")!=NULL)
+        fputs("(title \"ক\")\n",fpm);
+    if (strstr(current_mim,"gu")!=NULL)
+        fputs("(title \"ક\")\n",fpm);
+    if (strstr(current_mim,"hi")!=NULL)
+        fputs("(title \"क\")\n",fpm);
+    if (strstr(current_mim,"mr")!=NULL)
+        fputs("(title \"क\")\n",fpm);
+    if (strstr(current_mim,"kn")!=NULL)
+        fputs("(title \"ಕ\")\n",fpm);
+    if (strstr(current_mim,"ml")!=NULL)
+        fputs("(title \"ക\")\n",fpm);
+    if (strstr(current_mim,"or")!=NULL)
+        fputs("(title \"କ\")\n",fpm);
+    if (strstr(current_mim,"ta")!=NULL)
+        fputs("(title \"க\")\n",fpm);
+    if (strstr(current_mim,"te")!=NULL)
+        fputs("(title \"క\")\n",fpm);
+
+    fputs("(map\n",fpm);
+    fputs(" (trans\n",fpm);
+
+    for (ii=0;ii<mapcnt;ii++){
+        if (strcmp(map[ii].keyname,"\"")==0 && strcmp(map[ii].keyvalue,"\"")!=0){
+            printf("  (\"\\%s\" \"%s\")\n", map[ii].keyname,map[ii].keyvalue);
+            sprintf(line, "  (\"\\%s\" \"%s\")\n", map[ii].keyname,map[ii].keyvalue);
+        }
+        else if (strcmp(map[ii].keyname,"\"")==0 && strcmp(map[ii].keyvalue,"\"")==0){
+            printf("  (\"\\%s\" \"\\%s\")\n", map[ii].keyname,map[ii].keyvalue);
+            sprintf(line, "  (\"\\%s\" \"\\%s\")\n", map[ii].keyname,map[ii].keyvalue);
+        }
+        else if (strcmp(map[ii].keyname,"\\")==0 && strcmp(map[ii].keyvalue,"\\")!=0 ){
+            printf("  (\"\\%s\" \"%s\")\n", map[ii].keyname,map[ii].keyvalue);
+            sprintf(line, "  (\"\\%s\" \"%s\")\n", map[ii].keyname,map[ii].keyvalue);
+        }
+        else if (strcmp(map[ii].keyname,"\\")==0 && strcmp(map[ii].keyvalue,"\\")==0 ){
+            printf("  (\"\\%s\" \"\\%s\")\n", map[ii].keyname,map[ii].keyvalue);
+            sprintf(line, "  (\"\\%s\" \"\\%s\")\n", map[ii].keyname,map[ii].keyvalue);
+        }
+        else {
+            printf("  (\"%s\" \"%s\")\n", map[ii].keyname,map[ii].keyvalue);
+            sprintf(line, "  (\"%s\" \"%s\")\n", map[ii].keyname,map[ii].keyvalue);
+        }
+        fputs(line,fpm);
+    }
+    fputs(" ))\n",fpm);
+    fputs("\n",fpm);
+    fputs("(state\n",fpm);
+    fputs("  (init\n",fpm);
+    fputs("    (trans)))\n",fpm);
+    fclose(fpm);
+//clear_mimfilelist();
+    gtk_widget_hide(Write_Map);
+
+}
+
+static void on_bt_wrmap_clicked( GtkWidget *widget,
+                                 gpointer   data )
+{
+
+    Write_Map = gtk_window_new (GTK_WINDOW_TOPLEVEL);
+    gtk_window_set_title (GTK_WINDOW (Write_Map), _("WriteMap"));
+    g_signal_connect (G_OBJECT (Write_Map), "destroy",
+                      G_CALLBACK (gtk_main_quit),
+                      NULL);
+
+    vbox1 = gtk_vbox_new (FALSE, 0);
+    gtk_widget_show (vbox1);
+    gtk_container_add (GTK_CONTAINER (Write_Map), vbox1);
+
+    hbox2 = gtk_hbox_new (FALSE, 0);
+    gtk_widget_show (hbox2);
+    gtk_box_pack_start (GTK_BOX (vbox1), hbox2, TRUE, TRUE, 0);
+
+    lbl_wrmap1 = gtk_label_new (_("Reassign Keyvalue of Key"));
+    gtk_widget_show (lbl_wrmap1);
+    gtk_box_pack_start (GTK_BOX (hbox2), lbl_wrmap1, FALSE, FALSE, 0);
+
+    wrmap_entry = gtk_entry_new ();
+    gtk_widget_show (wrmap_entry);
+    gtk_box_pack_start (GTK_BOX (hbox2), wrmap_entry, TRUE, TRUE, 0);
+    gtk_entry_set_max_length (GTK_ENTRY (wrmap_entry), 15);
+    gtk_entry_set_invisible_char (GTK_ENTRY (wrmap_entry), 8226);
+    gtk_entry_set_width_chars (GTK_ENTRY (wrmap_entry), 5);
+
+    hbox1 = gtk_hbox_new (FALSE, 0);
+    gtk_widget_show (hbox1);
+    gtk_box_pack_start (GTK_BOX (vbox1), hbox1, TRUE, TRUE, 0);
+
+    btn_writemap = gtk_button_new_with_mnemonic (_("Write Keymap File"));
+    gtk_widget_show (btn_writemap);
+    gtk_box_pack_start (GTK_BOX (hbox1), btn_writemap, FALSE, FALSE, 0);
+
+    btn_cancel_wrmap = gtk_button_new_with_mnemonic (_("Cancel"));
+    gtk_widget_show (btn_cancel_wrmap);
+    gtk_box_pack_start (GTK_BOX (hbox1), btn_cancel_wrmap, FALSE, FALSE, 0);
+
+
+    g_signal_connect (G_OBJECT (btn_cancel_wrmap), "clicked",
+                      G_CALLBACK (on_btn_cancel_wrmap_clicked),
+                      (gpointer) btn_cancel_wrmap);
+
+    g_signal_connect (G_OBJECT (btn_writemap), "clicked",
+                      G_CALLBACK (on_btn_writemap_clicked),
+                      (gpointer) btn_writemap);
+
+    gtk_widget_show(Write_Map);
+
+}
+
+
+GtkWidget*
+create_IndicMapper (char *mapname)
+{
+    IndicMapper = gtk_window_new (GTK_WINDOW_TOPLEVEL);
+    gtk_window_set_title (GTK_WINDOW (IndicMapper), "iok - Indic Onscreen Keyboard");
+    gtk_window_set_position (GTK_WINDOW (IndicMapper), GTK_WIN_POS_CENTER);
+    gtk_window_set_default_size (GTK_WINDOW (IndicMapper), 1000, -1);
+    gtk_window_set_accept_focus(GTK_WINDOW(IndicMapper), FALSE);
+    gtk_window_set_resizable (GTK_WINDOW (IndicMapper), FALSE);
+
+    g_signal_connect (G_OBJECT (IndicMapper), "destroy",
+                      G_CALLBACK (gtk_main_quit),
+                      NULL);
+
+    vbox1 = gtk_vbox_new (FALSE, 0);
+    gtk_widget_show (vbox1);
+    gtk_container_add (GTK_CONTAINER (IndicMapper), vbox1);
+    gtk_container_set_border_width (GTK_CONTAINER (vbox1), 3);
+
+    hbox6 = gtk_hbox_new (FALSE, 5);
+    gtk_widget_show (hbox6);
+    gtk_box_pack_start (GTK_BOX (vbox1), hbox6, TRUE, TRUE, 0);
+    gtk_container_set_border_width (GTK_CONTAINER (hbox6), 2);
+
+
+    file_menu = gtk_menu_new ();    /* Don't need to show menus */
+
+    /* Create the menu items */
+    save_item = gtk_menu_item_new_with_label ("Save");
+    separator_item = gtk_separator_menu_item_new ();
+    quit_item = gtk_menu_item_new_with_label ("Quit");
+
+    /* Add them to the menu */
+    gtk_menu_shell_append (GTK_MENU_SHELL (file_menu), save_item);
+    gtk_menu_shell_append (GTK_MENU_SHELL (file_menu), separator_item);
+    gtk_menu_shell_append (GTK_MENU_SHELL (file_menu), quit_item);
+
+    /* Attach the callback functions to the activate signal */
+    g_signal_connect_swapped (G_OBJECT (save_item), "activate",
+                              G_CALLBACK (on_bt_wrmap_clicked),
+                              (gpointer) save_item);
+
+    /* We can attach the Quit menu item to our exit function */
+    g_signal_connect_swapped (G_OBJECT (quit_item), "activate",
+                              G_CALLBACK (gtk_main_quit),
+                              (gpointer) quit_item);
+
+    /* We do need to show menu items */
+    gtk_widget_show (save_item);
+    gtk_widget_show (separator_item);
+    gtk_widget_show (quit_item);
+
+    keys_menu = gtk_menu_new ();    /* Don't need to show menus */
+
+    /* Create the menu items */
+    reassign_item = gtk_menu_item_new_with_label ("Reassign");
+    swap_item = gtk_menu_item_new_with_label ("Swap");
+
+    /* Add them to the menu */
+    gtk_menu_shell_append (GTK_MENU_SHELL (keys_menu), reassign_item);
+    gtk_menu_shell_append (GTK_MENU_SHELL (keys_menu), swap_item);
+
+    /* Attach the callback functions to the activate signal */
+    g_signal_connect_swapped (G_OBJECT (reassign_item), "activate",
+                              G_CALLBACK (on_bt_reakey_clicked),
+                              (gpointer) reassign_item);
+    g_signal_connect_swapped (G_OBJECT (swap_item), "activate",
+                              G_CALLBACK (on_bt_swapkey_clicked),
+                              (gpointer) swap_item);
+
+    gtk_widget_show (reassign_item);
+    gtk_widget_show (swap_item);
+
+    help_menu = gtk_menu_new ();    /* Don't need to show menus */
+
+    /* Create the menu items */
+    about_item = gtk_menu_item_new_with_label ("About");
+
+    /* Add them to the menu */
+    gtk_menu_shell_append (GTK_MENU_SHELL (help_menu), about_item);
+
+    /* Attach the callback functions to the activate signal */
+    g_signal_connect_swapped (G_OBJECT (about_item), "activate",
+                              G_CALLBACK (on_bt_about_clicked),
+                              (gpointer) about_item);
+
+    gtk_widget_show (about_item);
+
+    menu_bar = gtk_menu_bar_new ();
+    gtk_box_pack_start (GTK_BOX (hbox6), menu_bar, TRUE, TRUE, 0);
+    gtk_widget_show (menu_bar);
+
+    file_item = gtk_menu_item_new_with_label ("File");
+    gtk_menu_item_set_submenu (GTK_MENU_ITEM (file_item), file_menu);
+    gtk_menu_bar_append (GTK_MENU_BAR (menu_bar), file_item);
+    keys_item = gtk_menu_item_new_with_label ("Keys");
+    gtk_menu_item_set_submenu (GTK_MENU_ITEM (keys_item), keys_menu);
+    gtk_menu_bar_append (GTK_MENU_BAR (menu_bar), keys_item);
+    help_item = gtk_menu_item_new_with_label ("Help");
+    gtk_menu_item_set_submenu (GTK_MENU_ITEM (help_item), help_menu);
+    gtk_menu_bar_append (GTK_MENU_BAR (menu_bar), help_item);
+
+    gtk_widget_show (file_item);
+    gtk_widget_show (keys_item);
+    gtk_widget_show (help_item);
+
+    hbox1 = gtk_hbox_new (FALSE, 5);
+    gtk_widget_show (hbox1);
+    gtk_box_pack_start (GTK_BOX (vbox1), hbox1, TRUE, TRUE, 0);
+    gtk_container_set_border_width (GTK_CONTAINER (hbox1), 2);
+
+    bt_back_quote = gtk_button_new_with_mnemonic (_("~\n`"));
+    gtk_widget_show (bt_back_quote);
+    gtk_box_pack_start (GTK_BOX (hbox1), bt_back_quote, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_back_quote, GTK_CAN_FOCUS);
+
+    bt_1 = gtk_button_new_with_mnemonic (_("!\n1"));
+    gtk_widget_show (bt_1);
+    gtk_box_pack_start (GTK_BOX (hbox1), bt_1, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_1, GTK_CAN_FOCUS);
+
+    bt_2 = gtk_button_new_with_mnemonic (_("@\n2"));
+    gtk_widget_show (bt_2);
+    gtk_box_pack_start (GTK_BOX (hbox1), bt_2, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_2, GTK_CAN_FOCUS);
+
+    bt_3 = gtk_button_new_with_mnemonic (_("#\n3"));
+    gtk_widget_show (bt_3);
+    gtk_box_pack_start (GTK_BOX (hbox1), bt_3, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_3, GTK_CAN_FOCUS);
+
+    bt_4 = gtk_button_new_with_mnemonic (_("$\n4"));
+    gtk_widget_show (bt_4);
+    gtk_box_pack_start (GTK_BOX (hbox1), bt_4, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_4, GTK_CAN_FOCUS);
+
+    bt_5 = gtk_button_new_with_mnemonic (_("%\n5"));
+    gtk_widget_show (bt_5);
+    gtk_box_pack_start (GTK_BOX (hbox1), bt_5, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_5, GTK_CAN_FOCUS);
+
+    bt_6 = gtk_button_new_with_mnemonic (_("^\n6"));
+    gtk_widget_show (bt_6);
+    gtk_box_pack_start (GTK_BOX (hbox1), bt_6, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_6, GTK_CAN_FOCUS);
+
+    bt_7 = gtk_button_new_with_mnemonic (_("&\n7"));
+    gtk_widget_show (bt_7);
+    gtk_box_pack_start (GTK_BOX (hbox1), bt_7, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_7, GTK_CAN_FOCUS);
+
+    bt_8 = gtk_button_new_with_mnemonic (_("*\n8"));
+    gtk_widget_show (bt_8);
+    gtk_box_pack_start (GTK_BOX (hbox1), bt_8, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_8, GTK_CAN_FOCUS);
+
+    bt_9 = gtk_button_new_with_mnemonic (_("(\n9"));
+    gtk_widget_show (bt_9);
+    gtk_box_pack_start (GTK_BOX (hbox1), bt_9, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_9, GTK_CAN_FOCUS);
+
+    bt_0 = gtk_button_new_with_mnemonic (_(")\n0"));
+    gtk_widget_show (bt_0);
+    gtk_box_pack_start (GTK_BOX (hbox1), bt_0, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_0, GTK_CAN_FOCUS);
+
+    bt_dash = gtk_button_new_with_mnemonic (_("_\n-"));
+    gtk_widget_show (bt_dash);
+    gtk_box_pack_start (GTK_BOX (hbox1), bt_dash, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_dash, GTK_CAN_FOCUS);
+
+    bt_equal = gtk_button_new_with_mnemonic (_("+\n="));
+    gtk_widget_show (bt_equal);
+    gtk_box_pack_start (GTK_BOX (hbox1), bt_equal, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_equal, GTK_CAN_FOCUS);
+
+    backspace_btn = gtk_button_new_with_mnemonic (_("Backspace"));
+    gtk_widget_show (backspace_btn);
+    gtk_box_pack_start (GTK_BOX (hbox1), backspace_btn, TRUE, TRUE, 0);
+
+    hbox2 = gtk_hbox_new (FALSE, 5);
+    gtk_widget_show (hbox2);
+    gtk_box_pack_start (GTK_BOX (vbox1), hbox2, TRUE, TRUE, 0);
+    gtk_container_set_border_width (GTK_CONTAINER (hbox2), 2);
+
+    tab_btn = gtk_button_new_with_mnemonic (_(" Tab "));
+    gtk_widget_show (tab_btn);
+    gtk_box_pack_start (GTK_BOX (hbox2), tab_btn, TRUE, TRUE, 0);
+
+    bt_q = gtk_button_new_with_mnemonic (_("Q\nq"));
+    gtk_widget_show (bt_q);
+    gtk_box_pack_start (GTK_BOX (hbox2), bt_q, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_q, GTK_CAN_FOCUS);
+
+    bt_w = gtk_button_new_with_mnemonic (_("W\nw"));
+    gtk_widget_show (bt_w);
+    gtk_box_pack_start (GTK_BOX (hbox2), bt_w, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_w, GTK_CAN_FOCUS);
+
+    bt_e = gtk_button_new_with_mnemonic (_("E\ne"));
+    gtk_widget_show (bt_e);
+    gtk_box_pack_start (GTK_BOX (hbox2), bt_e, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_e, GTK_CAN_FOCUS);
+
+    bt_r = gtk_button_new_with_mnemonic (_("R\nr"));
+    gtk_widget_show (bt_r);
+    gtk_box_pack_start (GTK_BOX (hbox2), bt_r, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_r, GTK_CAN_FOCUS);
+
+    bt_t = gtk_button_new_with_mnemonic (_("T\nt"));
+    gtk_widget_show (bt_t);
+    gtk_box_pack_start (GTK_BOX (hbox2), bt_t, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_t, GTK_CAN_FOCUS);
+
+    bt_y = gtk_button_new_with_mnemonic (_("Y\ny"));
+    gtk_widget_show (bt_y);
+    gtk_box_pack_start (GTK_BOX (hbox2), bt_y, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_y, GTK_CAN_FOCUS);
+
+    bt_u = gtk_button_new_with_mnemonic (_("U\nu"));
+    gtk_widget_show (bt_u);
+    gtk_box_pack_start (GTK_BOX (hbox2), bt_u, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_u, GTK_CAN_FOCUS);
+
+    bt_i = gtk_button_new_with_mnemonic (_("I\ni"));
+    gtk_widget_show (bt_i);
+    gtk_box_pack_start (GTK_BOX (hbox2), bt_i, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_i, GTK_CAN_FOCUS);
+
+    bt_o = gtk_button_new_with_mnemonic (_("O\no"));
+    gtk_widget_show (bt_o);
+    gtk_box_pack_start (GTK_BOX (hbox2), bt_o, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_o, GTK_CAN_FOCUS);
+
+    bt_p = gtk_button_new_with_mnemonic (_("P\np"));
+    gtk_widget_show (bt_p);
+    gtk_box_pack_start (GTK_BOX (hbox2), bt_p, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_p, GTK_CAN_FOCUS);
+
+    bt_sq_bra_left = gtk_button_new_with_mnemonic (_("{\n["));
+    gtk_widget_show (bt_sq_bra_left);
+    gtk_box_pack_start (GTK_BOX (hbox2), bt_sq_bra_left, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_sq_bra_left, GTK_CAN_FOCUS);
+
+    bt_sq_bra_right = gtk_button_new_with_mnemonic (_("}\n]"));
+    gtk_widget_show (bt_sq_bra_right);
+    gtk_box_pack_start (GTK_BOX (hbox2), bt_sq_bra_right, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_sq_bra_right, GTK_CAN_FOCUS);
+
+    bt_win_slash = gtk_button_new_with_mnemonic (_("|\n\\"));
+    gtk_widget_show (bt_win_slash);
+    gtk_box_pack_start (GTK_BOX (hbox2), bt_win_slash, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_win_slash, GTK_CAN_FOCUS);
+
+    hbox3 = gtk_hbox_new (FALSE, 5);
+    gtk_widget_show (hbox3);
+    gtk_box_pack_start (GTK_BOX (vbox1), hbox3, TRUE, TRUE, 0);
+    gtk_container_set_border_width (GTK_CONTAINER (hbox3), 2);
+
+    caps_btn = gtk_toggle_button_new_with_mnemonic (_(" Caps "));
+    gtk_widget_show (caps_btn);
+    gtk_box_pack_start (GTK_BOX (hbox3), caps_btn, TRUE, TRUE, 0);
+
+    bt_a = gtk_button_new_with_mnemonic (_("A\na"));
+    gtk_widget_show (bt_a);
+    gtk_box_pack_start (GTK_BOX (hbox3), bt_a, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_a, GTK_CAN_FOCUS);
+
+    bt_s = gtk_button_new_with_mnemonic (_("S\ns"));
+    gtk_widget_show (bt_s);
+    gtk_box_pack_start (GTK_BOX (hbox3), bt_s, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_s, GTK_CAN_FOCUS);
+
+    bt_d = gtk_button_new_with_mnemonic (_("D\nd"));
+    gtk_widget_show (bt_d);
+    gtk_box_pack_start (GTK_BOX (hbox3), bt_d, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_d, GTK_CAN_FOCUS);
+
+    bt_f = gtk_button_new_with_mnemonic (_("F\nf"));
+    gtk_widget_show (bt_f);
+    gtk_box_pack_start (GTK_BOX (hbox3), bt_f, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_f, GTK_CAN_FOCUS);
+
+    bt_g = gtk_button_new_with_mnemonic (_("G\ng"));
+    gtk_widget_show (bt_g);
+    gtk_box_pack_start (GTK_BOX (hbox3), bt_g, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_g, GTK_CAN_FOCUS);
+
+    bt_h = gtk_button_new_with_mnemonic (_("H\nh"));
+    gtk_widget_show (bt_h);
+    gtk_box_pack_start (GTK_BOX (hbox3), bt_h, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_h, GTK_CAN_FOCUS);
+
+    bt_j = gtk_button_new_with_mnemonic (_("J\nj"));
+    gtk_widget_show (bt_j);
+    gtk_box_pack_start (GTK_BOX (hbox3), bt_j, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_j, GTK_CAN_FOCUS);
+
+    bt_k = gtk_button_new_with_mnemonic (_("K\nk"));
+    gtk_widget_show (bt_k);
+    gtk_box_pack_start (GTK_BOX (hbox3), bt_k, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_k, GTK_CAN_FOCUS);
+
+    bt_l = gtk_button_new_with_mnemonic (_("L\nl"));
+    gtk_widget_show (bt_l);
+    gtk_box_pack_start (GTK_BOX (hbox3), bt_l, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_l, GTK_CAN_FOCUS);
+
+    bt_semi_colon = gtk_button_new_with_mnemonic (_(":\n;"));
+    gtk_widget_show (bt_semi_colon);
+    gtk_box_pack_start (GTK_BOX (hbox3), bt_semi_colon, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_semi_colon, GTK_CAN_FOCUS);
+
+    bt_quote = gtk_button_new_with_mnemonic (_("\"\n'"));
+    gtk_widget_show (bt_quote);
+    gtk_box_pack_start (GTK_BOX (hbox3), bt_quote, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_quote, GTK_CAN_FOCUS);
+
+    enter_btn = gtk_button_new_with_mnemonic (_(" Enter "));
+    gtk_widget_show (enter_btn);
+    gtk_box_pack_start (GTK_BOX (hbox3), enter_btn, TRUE, TRUE, 0);
+
+    hbox4 = gtk_hbox_new (FALSE, 5);
+    gtk_widget_show (hbox4);
+    gtk_box_pack_start (GTK_BOX (vbox1), hbox4, TRUE, TRUE, 0);
+    gtk_container_set_border_width (GTK_CONTAINER (hbox4), 2);
+
+    l_shift_btn = gtk_toggle_button_new_with_mnemonic (_(" Shift"));
+    gtk_widget_show (l_shift_btn);
+    gtk_box_pack_start (GTK_BOX (hbox4), l_shift_btn, TRUE, TRUE, 0);
+
+    bt_z = gtk_button_new_with_mnemonic (_("Z\nz"));
+    gtk_widget_show (bt_z);
+    gtk_box_pack_start (GTK_BOX (hbox4), bt_z, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_z, GTK_CAN_FOCUS);
+
+    bt_x = gtk_button_new_with_mnemonic (_("X\nx"));
+    gtk_widget_show (bt_x);
+    gtk_box_pack_start (GTK_BOX (hbox4), bt_x, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_x, GTK_CAN_FOCUS);
+
+    bt_c = gtk_button_new_with_mnemonic (_("C\nc"));
+    gtk_widget_show (bt_c);
+    gtk_box_pack_start (GTK_BOX (hbox4), bt_c, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_c, GTK_CAN_FOCUS);
+
+    bt_v = gtk_button_new_with_mnemonic (_("V\nv"));
+    gtk_widget_show (bt_v);
+    gtk_box_pack_start (GTK_BOX (hbox4), bt_v, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_v, GTK_CAN_FOCUS);
+
+    bt_b = gtk_button_new_with_mnemonic (_("B\nb"));
+    gtk_widget_show (bt_b);
+    gtk_box_pack_start (GTK_BOX (hbox4), bt_b, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_b, GTK_CAN_FOCUS);
+
+    bt_n = gtk_button_new_with_mnemonic (_("N\nn"));
+    gtk_widget_show (bt_n);
+    gtk_box_pack_start (GTK_BOX (hbox4), bt_n, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_n, GTK_CAN_FOCUS);
+
+    bt_m = gtk_button_new_with_mnemonic (_("M\nm"));
+    gtk_widget_show (bt_m);
+    gtk_box_pack_start (GTK_BOX (hbox4), bt_m, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_m, GTK_CAN_FOCUS);
+
+    bt_coma = gtk_button_new_with_mnemonic (_("<\n,"));
+    gtk_widget_show (bt_coma);
+    gtk_box_pack_start (GTK_BOX (hbox4), bt_coma, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_coma, GTK_CAN_FOCUS);
+
+    bt_dot = gtk_button_new_with_mnemonic (_(">\n."));
+    gtk_widget_show (bt_dot);
+    gtk_box_pack_start (GTK_BOX (hbox4), bt_dot, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_dot, GTK_CAN_FOCUS);
+
+    bt_linux_slash = gtk_button_new_with_mnemonic (_("?\n/"));
+    gtk_widget_show (bt_linux_slash);
+    gtk_box_pack_start (GTK_BOX (hbox4), bt_linux_slash, TRUE, TRUE, 0);
+    GTK_WIDGET_UNSET_FLAGS (bt_linux_slash, GTK_CAN_FOCUS);
+
+    r_shift_btn = gtk_toggle_button_new_with_mnemonic (_(" Shift"));
+    gtk_widget_show (r_shift_btn);
+    gtk_box_pack_start (GTK_BOX (hbox4), r_shift_btn, TRUE, TRUE, 0);
+
+    hbox9 = gtk_hbox_new (FALSE, 0);
+    gtk_widget_show (hbox9);
+    gtk_box_pack_start (GTK_BOX (vbox1), hbox9, TRUE, TRUE, 0);
+
+    space_btn = gtk_button_new_with_mnemonic (_("Space"));
+    gtk_widget_show (space_btn);
+    gtk_box_pack_start (GTK_BOX (hbox9), space_btn, TRUE, TRUE, 0);
+    gtk_widget_set_size_request (space_btn, 350, -1);
+
+    hbox8 = gtk_hbox_new (FALSE, 5);
+    gtk_widget_show (hbox8);
+    gtk_box_pack_start (GTK_BOX (vbox1), hbox8, TRUE, TRUE, 0);
+    gtk_container_set_border_width (GTK_CONTAINER (hbox8), 2);
+
+    combo_mim = gtk_combo_box_new_text ();
+    gtk_box_pack_start (GTK_BOX (hbox8), combo_mim, TRUE, TRUE, 0);
+    g_signal_connect (G_OBJECT (combo_mim), "changed",
+                      G_CALLBACK (on_combo_mim_changed),
+                      (gpointer) combo_mim);
+    add_mimfilelist();
+    gtk_widget_show (combo_mim);
+
+    if (mapname != NULL)
+        get_mappings(mapname);
+    else
+        english_mappings();
+    g_signal_connect (G_OBJECT (bt_back_quote), "clicked",
+                      G_CALLBACK (on_bt_back_quote_clicked), (gpointer) bt_back_quote);
+    g_signal_connect (G_OBJECT (bt_1), "clicked",
+                      G_CALLBACK (on_bt_1_clicked), (gpointer) bt_1);
+    g_signal_connect (G_OBJECT (bt_2), "clicked",
+                      G_CALLBACK (on_bt_2_clicked), (gpointer) bt_2);
+    g_signal_connect (G_OBJECT (bt_3), "clicked",
+                      G_CALLBACK (on_bt_3_clicked), (gpointer) bt_3);
+    g_signal_connect (G_OBJECT (bt_4), "clicked",
+                      G_CALLBACK (on_bt_4_clicked), (gpointer) bt_4);
+    g_signal_connect (G_OBJECT (bt_5), "clicked",
+                      G_CALLBACK (on_bt_5_clicked), (gpointer) bt_5);
+    g_signal_connect (G_OBJECT (bt_6), "clicked",
+                      G_CALLBACK (on_bt_6_clicked), (gpointer) bt_6);
+    g_signal_connect (G_OBJECT (bt_7), "clicked",
+                      G_CALLBACK (on_bt_7_clicked), (gpointer) bt_7);
+    g_signal_connect (G_OBJECT (bt_8), "clicked",
+                      G_CALLBACK (on_bt_8_clicked), (gpointer) bt_8);
+    g_signal_connect (G_OBJECT (bt_9), "clicked",
+                      G_CALLBACK (on_bt_9_clicked), (gpointer) bt_9);
+    g_signal_connect (G_OBJECT (bt_0), "clicked",
+                      G_CALLBACK (on_bt_0_clicked), (gpointer) bt_0);
+    g_signal_connect (G_OBJECT (bt_dash), "clicked",
+                      G_CALLBACK (on_bt_dash_clicked), (gpointer) bt_dash);
+    g_signal_connect (G_OBJECT (bt_equal), "clicked",
+                      G_CALLBACK (on_bt_equal_clicked), (gpointer) bt_equal);
+
+    g_signal_connect (G_OBJECT (bt_q), "clicked",
+                      G_CALLBACK (on_bt_q_clicked), (gpointer) bt_q);
+    g_signal_connect (G_OBJECT (bt_w), "clicked",
+                      G_CALLBACK (on_bt_w_clicked), (gpointer) bt_w);
+    g_signal_connect (G_OBJECT (bt_e), "clicked",
+                      G_CALLBACK (on_bt_e_clicked), (gpointer) bt_e);
+    g_signal_connect (G_OBJECT (bt_r), "clicked",
+                      G_CALLBACK (on_bt_r_clicked), (gpointer) bt_r);
+    g_signal_connect (G_OBJECT (bt_t), "clicked",
+                      G_CALLBACK (on_bt_t_clicked), (gpointer) bt_t);
+    g_signal_connect (G_OBJECT (bt_y), "clicked",
+                      G_CALLBACK (on_bt_y_clicked), (gpointer) bt_y);
+    g_signal_connect (G_OBJECT (bt_u), "clicked",
+                      G_CALLBACK (on_bt_u_clicked), (gpointer) bt_u);
+    g_signal_connect (G_OBJECT (bt_i), "clicked",
+                      G_CALLBACK (on_bt_i_clicked), (gpointer) bt_i);
+    g_signal_connect (G_OBJECT (bt_o), "clicked",
+                      G_CALLBACK (on_bt_o_clicked), (gpointer) bt_o);
+    g_signal_connect (G_OBJECT (bt_p), "clicked",
+                      G_CALLBACK (on_bt_p_clicked), (gpointer) bt_p);
+    g_signal_connect (G_OBJECT (bt_sq_bra_left), "clicked",
+                      G_CALLBACK (on_bt_sq_bra_left_clicked), (gpointer) bt_sq_bra_left);
+    g_signal_connect (G_OBJECT (bt_sq_bra_right), "clicked",
+                      G_CALLBACK (on_bt_sq_bra_right_clicked), (gpointer) bt_sq_bra_right);
+    g_signal_connect (G_OBJECT (bt_win_slash), "clicked",
+                      G_CALLBACK (on_bt_win_slash_clicked), (gpointer) bt_win_slash);
+
+    g_signal_connect (G_OBJECT (bt_a), "clicked",
+                      G_CALLBACK (on_bt_a_clicked), (gpointer) bt_a);
+    g_signal_connect (G_OBJECT (bt_s), "clicked",
+                      G_CALLBACK (on_bt_s_clicked), (gpointer) bt_s);
+    g_signal_connect (G_OBJECT (bt_d), "clicked",
+                      G_CALLBACK (on_bt_d_clicked), (gpointer) bt_d);
+    g_signal_connect (G_OBJECT (bt_f), "clicked",
+                      G_CALLBACK (on_bt_f_clicked), (gpointer) bt_f);
+    g_signal_connect (G_OBJECT (bt_g), "clicked",
+                      G_CALLBACK (on_bt_g_clicked), (gpointer) bt_g);
+    g_signal_connect (G_OBJECT (bt_h), "clicked",
+                      G_CALLBACK (on_bt_h_clicked), (gpointer) bt_h);
+    g_signal_connect (G_OBJECT (bt_j), "clicked",
+                      G_CALLBACK (on_bt_j_clicked), (gpointer) bt_j);
+    g_signal_connect (G_OBJECT (bt_k), "clicked",
+                      G_CALLBACK (on_bt_k_clicked), (gpointer) bt_k);
+    g_signal_connect (G_OBJECT (bt_l), "clicked",
+                      G_CALLBACK (on_bt_l_clicked), (gpointer) bt_l);
+    g_signal_connect (G_OBJECT (bt_semi_colon), "clicked",
+                      G_CALLBACK (on_bt_semi_colon_clicked), (gpointer) bt_semi_colon);
+    g_signal_connect (G_OBJECT (bt_quote), "clicked",
+                      G_CALLBACK (on_bt_quote_clicked), (gpointer) bt_quote);
+
+
+    g_signal_connect (G_OBJECT (bt_z), "clicked",
+                      G_CALLBACK (on_bt_z_clicked), (gpointer) bt_z);
+    g_signal_connect (G_OBJECT (bt_x), "clicked",
+                      G_CALLBACK (on_bt_x_clicked), (gpointer) bt_x);
+    g_signal_connect (G_OBJECT (bt_c), "clicked",
+                      G_CALLBACK (on_bt_c_clicked), (gpointer) bt_c);
+    g_signal_connect (G_OBJECT (bt_v), "clicked",
+                      G_CALLBACK (on_bt_v_clicked), (gpointer) bt_v);
+    g_signal_connect (G_OBJECT (bt_b), "clicked",
+                      G_CALLBACK (on_bt_b_clicked), (gpointer) bt_b);
+    g_signal_connect (G_OBJECT (bt_n), "clicked",
+                      G_CALLBACK (on_bt_n_clicked), (gpointer) bt_n);
+    g_signal_connect (G_OBJECT (bt_m), "clicked",
+                      G_CALLBACK (on_bt_m_clicked), (gpointer) bt_m);
+    g_signal_connect (G_OBJECT (bt_coma), "clicked",
+                      G_CALLBACK (on_bt_coma_clicked), (gpointer) bt_coma);
+    g_signal_connect (G_OBJECT (bt_dot), "clicked",
+                      G_CALLBACK (on_bt_dot_clicked), (gpointer) bt_dot);
+    g_signal_connect (G_OBJECT (bt_linux_slash), "clicked",
+                      G_CALLBACK (on_bt_linux_slash_clicked), (gpointer) bt_linux_slash);
+    g_signal_connect (G_OBJECT (caps_btn), "toggled",
+                      G_CALLBACK (on_caps_btn_clicked), (gpointer) caps_btn);
+    g_signal_connect (G_OBJECT (l_shift_btn), "toggled",
+                      G_CALLBACK (on_l_shift_btn_clicked), (gpointer) l_shift_btn);
+    g_signal_connect (G_OBJECT (r_shift_btn), "toggled",
+                      G_CALLBACK (on_r_shift_btn_clicked), (gpointer) r_shift_btn);
+    g_signal_connect (G_OBJECT (enter_btn), "clicked",
+                      G_CALLBACK (on_enter_btn_clicked), (gpointer) enter_btn);
+    g_signal_connect (G_OBJECT (backspace_btn), "clicked",
+                      G_CALLBACK (on_backspace_btn_clicked), (gpointer) backspace_btn);
+    g_signal_connect (G_OBJECT (tab_btn), "clicked",
+                      G_CALLBACK (on_tab_btn_clicked), (gpointer) tab_btn);
+    g_signal_connect (G_OBJECT (space_btn), "clicked",
+                      G_CALLBACK (on_space_btn_clicked), (gpointer) space_btn);
+
+
+    /* Store pointers to all widgets, for use by lookup_widget(). */
+    GLADE_HOOKUP_OBJECT_NO_REF (IndicMapper, IndicMapper, "IndicMapper");
+    GLADE_HOOKUP_OBJECT (IndicMapper, vbox1, "vbox1");
+    GLADE_HOOKUP_OBJECT (IndicMapper, hbox1, "hbox1");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_back_quote, "bt_back_quote");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_1, "bt_1");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_2, "bt_2");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_3, "bt_3");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_4, "bt_4");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_5, "bt_5");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_6, "bt_6");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_7, "bt_7");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_8, "bt_8");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_9, "bt_9");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_0, "bt_0");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_dash, "bt_dash");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_equal, "bt_equal");
+    GLADE_HOOKUP_OBJECT (IndicMapper, backspace_btn, "backspace_btn");
+    GLADE_HOOKUP_OBJECT (IndicMapper, hbox2, "hbox2");
+    GLADE_HOOKUP_OBJECT (IndicMapper, tab_btn, "tab_btn");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_q, "bt_q");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_w, "bt_w");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_e, "bt_e");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_r, "bt_r");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_t, "bt_t");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_y, "bt_y");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_u, "bt_u");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_i, "bt_i");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_o, "bt_o");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_p, "bt_p");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_sq_bra_left, "bt_sq_bra_left");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_sq_bra_right, "bt_sq_bra_right");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_win_slash, "bt_win_slash");
+    GLADE_HOOKUP_OBJECT (IndicMapper, hbox3, "hbox3");
+    GLADE_HOOKUP_OBJECT (IndicMapper, caps_btn, "caps_btn");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_a, "bt_a");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_s, "bt_s");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_d, "bt_d");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_f, "bt_f");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_g, "bt_g");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_h, "bt_h");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_j, "bt_j");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_k, "bt_k");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_l, "bt_l");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_semi_colon, "bt_semi_colon");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_quote, "bt_quote");
+    GLADE_HOOKUP_OBJECT (IndicMapper, enter_btn, "enter_btn");
+    GLADE_HOOKUP_OBJECT (IndicMapper, hbox4, "hbox4");
+    GLADE_HOOKUP_OBJECT (IndicMapper, l_shift_btn, "l_shift_btn");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_z, "bt_z");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_x, "bt_x");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_c, "bt_c");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_v, "bt_v");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_b, "bt_b");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_n, "bt_n");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_m, "bt_m");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_coma, "bt_coma");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_dot, "bt_dot");
+    GLADE_HOOKUP_OBJECT (IndicMapper, bt_linux_slash, "bt_linux_slash");
+    GLADE_HOOKUP_OBJECT (IndicMapper, r_shift_btn, "r_shift_btn");
+    GLADE_HOOKUP_OBJECT (IndicMapper, hbox9, "hbox9");
+    GLADE_HOOKUP_OBJECT (IndicMapper, space_btn, "space_btn");
+    GLADE_HOOKUP_OBJECT (IndicMapper, hbox8, "hbox8");
+    GLADE_HOOKUP_OBJECT (IndicMapper, combo_mim, "combo_mim");
+
+    return IndicMapper;
+}
+
+
+GtkWidget*
+create_IndicMapper_aboutdialog (void)
+{
+    GtkWidget *IndicMapper_aboutdialog;
+    const gchar *authors[] = {
+        "Parag Nemade <panemade@gmail.com>",
+        NULL
+    };
+    /* TRANSLATORS: Replace this string with your names, one name per line. */
+    gchar *translators = _("translator-credits");
+
+    IndicMapper_aboutdialog = gtk_about_dialog_new ();
+    gtk_container_set_border_width (GTK_CONTAINER (IndicMapper_aboutdialog), 5);
+    gtk_window_set_destroy_with_parent (GTK_WINDOW (IndicMapper_aboutdialog), TRUE);
+    gtk_about_dialog_set_version (GTK_ABOUT_DIALOG (IndicMapper_aboutdialog), VERSION);
+    gtk_about_dialog_set_name (GTK_ABOUT_DIALOG (IndicMapper_aboutdialog), _("iok"));
+    gtk_about_dialog_set_license (GTK_ABOUT_DIALOG (IndicMapper_aboutdialog), _("GPLv2 or later\n"));
+    gtk_about_dialog_set_authors (GTK_ABOUT_DIALOG (IndicMapper_aboutdialog), authors);
+    gtk_about_dialog_set_translator_credits (GTK_ABOUT_DIALOG (IndicMapper_aboutdialog), translators);
+
+    g_signal_connect (IndicMapper_aboutdialog, "response", G_CALLBACK (gtk_widget_destroy), IndicMapper_aboutdialog);
+
+
+    /* Store pointers to all widgets, for use by lookup_widget(). */
+    GLADE_HOOKUP_OBJECT_NO_REF (IndicMapper_aboutdialog, IndicMapper_aboutdialog, "IndicMapper_aboutdialog");
+
+    return IndicMapper_aboutdialog;
+}
+
+

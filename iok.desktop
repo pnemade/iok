@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=iok
+GenericName=Indic Onscreen Keyboard
+Comment=Indic onscreen virtual keyboard for Indic Inscript maps.
+Exec=iok
+Icon=iok.png
+StartupNotify=true
+Terminal=false
+Type=Application
+Categories=GNOME;GTK;Utility;Accessibility;
+

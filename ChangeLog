@@ -1,0 +1,19 @@
+Release 1.0.6
+----------------------
+- Added code to handle various combinations for Caps and left/right Shift keys.
+- Reduced size for iok GUI.
+
+Release 1.0.4
+----------------------
+- Removed button's label text from key pair(key,value) to only value
+- Added Menu interface and removed key swapping and reassiging buttons.
+- Added functionality to write a new cutomized keymap from exiting system keymap
+
+Release 1.0.2
+-------------------------
+- Added English layout functionality
+- Added keys swapping and reassigining buttons
+
+Release 1.0.0
+--------------------------
+- First release.
