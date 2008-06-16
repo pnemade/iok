@@ -2116,6 +2116,10 @@ static void on_bt_opmap_clicked( GtkWidget *widget,
        open_file (filename);
        g_free (filename);
       }
+     else
+      {
+       gtk_widget_destroy (dialog);
+      }
 }
 
 static void on_bt_wrmap_clicked( GtkWidget *widget,
