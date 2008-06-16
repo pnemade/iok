@@ -1214,12 +1214,32 @@ char * display_key_value(char *key)
     wchar_t *wp;
     char p[MB_CUR_MAX+1];
     char unichar[5];
+    char joiner[5];
     char *entry_text;
 
     entry_text=srch(key);
-    n = strlen(entry_text) * sizeof(wchar_t);
-    wp = (wchar_t *)malloc(n);
-    len = mbstowcs(wp, entry_text, n);
+    if(strcmp(entry_text,"ZWNJ")==0)
+        {
+                strcpy(joiner,"‌");
+                n = strlen(joiner) * sizeof(wchar_t);
+                wp = (wchar_t *)malloc(n);
+                len = mbstowcs(wp, joiner, n);
+        }
+    else if(strcmp(entry_text,"ZWJ")==0)
+        {
+                strcpy(joiner,"‍");
+                n = strlen(joiner) * sizeof(wchar_t);
+                wp = (wchar_t *)malloc(n);
+                len = mbstowcs(wp, joiner, n);
+        }
+    else
+        {
+                 n = strlen(entry_text) * sizeof(wchar_t);
+                 wp = (wchar_t *)malloc(n);
+                 len = mbstowcs(wp, entry_text, n);
+
+        }
+
     for (c=0; c<len; c++) {
         int x;
         x = wctomb(p, wp[c]);

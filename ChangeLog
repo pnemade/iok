@@ -2,6 +2,7 @@ Release 1.0.7
 ---------------------
 - Bug Fix for m key button functionality
 - Added feature to open keymap other than keymaps listed in combo box.
+- Added missing code for ZWJ and ZWNJ characters.
 
 Release 1.0.6
 ----------------------
