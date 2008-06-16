@@ -151,6 +151,7 @@ GtkWidget *hbox1;
 GtkWidget *btn_reassign_reakey;
 GtkWidget *btn_cancel_reakey;
 
+GtkWidget *Open_Map;
 GtkWidget *Write_Map;
 GtkWidget *lbl_wrmap1;
 GtkWidget *wrmap_entry;
@@ -159,7 +160,7 @@ GtkWidget *btn_cancel_wrmap;
 
 GtkWidget *menu_bar;
 GtkWidget *file_menu,*keys_menu,*help_menu,*file_item,*keys_item,*help_item;
-GtkWidget *menu_items,*separator_item,*save_item,*quit_item,*reassign_item,*swap_item,*about_item;
+GtkWidget *menu_items,*separator_item,*open_item,*save_item,*quit_item,*reassign_item,*swap_item,*about_item;
 
 
 typedef struct
@@ -1693,7 +1694,7 @@ static void on_bt_m_clicked( GtkWidget *widget,
                              gpointer   data )
 {
     if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
-        display_key_value("m");
+        display_key_value("M");
     else
         display_key_value("m");
 }
@@ -2036,9 +2037,65 @@ static void on_btn_writemap_clicked( GtkWidget *widget,
     fputs("  (init\n",fpm);
     fputs("    (trans)))\n",fpm);
     fclose(fpm);
-//clear_mimfilelist();
     gtk_widget_hide(Write_Map);
 
+}
+
+void open_file(char *mapname)
+{
+   int maplen=0;
+   char omimfile[15];
+   
+   maplen=strlen(mapname); 
+   strncpy(omimfile,mapname,maplen-4);
+   omimfile[maplen-4]='\0';
+   gtk_combo_box_insert_text ((GtkComboBox *)combo_mim,0, omimfile);
+   gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,0);
+
+   clear_mappings();
+   get_mappings(omimfile);
+
+}
+
+static void on_bt_opmap_clicked( GtkWidget *widget,
+                                 gpointer   data )
+{
+    GtkWidget *dialog;
+    GtkWidget *mdialog;
+
+    Open_Map = gtk_window_new (GTK_WINDOW_TOPLEVEL);
+    gtk_window_set_title (GTK_WINDOW (Open_Map), _("OpenMap"));
+    g_signal_connect (G_OBJECT (Open_Map), "destroy",
+                      G_CALLBACK (gtk_main_quit),
+                      NULL);
+
+    dialog = gtk_file_chooser_dialog_new ("Open File",
+				      Open_Map,
+				      GTK_FILE_CHOOSER_ACTION_OPEN,
+				      GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
+				      GTK_STOCK_OPEN, GTK_RESPONSE_ACCEPT,
+				      NULL);
+
+     if (gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_ACCEPT)
+      {
+       char *filename;
+
+       filename = gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog));
+       gtk_widget_destroy (dialog);
+
+       mdialog = gtk_message_dialog_new (Open_Map,
+                                  GTK_DIALOG_DESTROY_WITH_PARENT,
+                                  GTK_MESSAGE_WARNING,
+                                  GTK_BUTTONS_CLOSE,
+                                  NULL);
+       gtk_message_dialog_set_markup (GTK_MESSAGE_DIALOG (mdialog),
+                                  "If this file does not contain 1:1(key:value) pair then this keymap will not work in iok");
+       gtk_dialog_run (GTK_DIALOG (mdialog));
+       gtk_widget_destroy (mdialog);
+
+       open_file (filename);
+       g_free (filename);
+      }
 }
 
 static void on_bt_wrmap_clicked( GtkWidget *widget,
@@ -2124,16 +2181,22 @@ create_IndicMapper (char *mapname)
     file_menu = gtk_menu_new ();    /* Don't need to show menus */
 
     /* Create the menu items */
+    open_item = gtk_menu_item_new_with_label ("Open");
     save_item = gtk_menu_item_new_with_label ("Save");
     separator_item = gtk_separator_menu_item_new ();
     quit_item = gtk_menu_item_new_with_label ("Quit");
 
     /* Add them to the menu */
+    gtk_menu_shell_append (GTK_MENU_SHELL (file_menu), open_item);
     gtk_menu_shell_append (GTK_MENU_SHELL (file_menu), save_item);
     gtk_menu_shell_append (GTK_MENU_SHELL (file_menu), separator_item);
     gtk_menu_shell_append (GTK_MENU_SHELL (file_menu), quit_item);
 
     /* Attach the callback functions to the activate signal */
+    g_signal_connect_swapped (G_OBJECT (open_item), "activate",
+                              G_CALLBACK (on_bt_opmap_clicked),
+                              (gpointer) open_item);
+
     g_signal_connect_swapped (G_OBJECT (save_item), "activate",
                               G_CALLBACK (on_bt_wrmap_clicked),
                               (gpointer) save_item);
@@ -2144,6 +2207,7 @@ create_IndicMapper (char *mapname)
                               (gpointer) quit_item);
 
     /* We do need to show menu items */
+    gtk_widget_show (open_item);
     gtk_widget_show (save_item);
     gtk_widget_show (separator_item);
     gtk_widget_show (quit_item);
