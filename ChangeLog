@@ -1,3 +1,10 @@
+
+20080814
+--------------------------
+- Fixed open_file() function bug.
+- Reformatted some files.
+- removed unnecessary files form svn
+
 Release 1.0.7
 ---------------------
 - Bug Fix for m key button functionality

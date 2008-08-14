@@ -2065,16 +2065,22 @@ void open_file(char *mapname)
 {
    int maplen=0;
    char omimfile[15];
-   
-   maplen=strlen(mapname); 
-   strncpy(omimfile,mapname,maplen-4);
+   char *result=NULL;
+
+   result = strtok(mapname,"/");
+   while ( strcmp(result,"m17n")!=0) {
+       result = strtok( NULL, "/" );
+   }
+
+   result = strtok( NULL, "/" );
+   maplen=strlen(result);
+   strncpy(omimfile,result,maplen-4);
    omimfile[maplen-4]='\0';
    gtk_combo_box_insert_text ((GtkComboBox *)combo_mim,0, omimfile);
    gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,0);
 
    clear_mappings();
    get_mappings(omimfile);
-
 }
 
 static void on_bt_opmap_clicked( GtkWidget *widget,
