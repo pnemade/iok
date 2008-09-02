@@ -1,4 +1,11 @@
 
+Release 1.0.8
+--------------------------
+- Reorganized Menu options. Advanced options are now available
+  under checkbox menu item "Advanced Options"
+- Added toggle button between English and any selected keymap
+  on combo box list.
+
 20080814
 --------------------------
 - Fixed open_file() function bug.
@@ -6,24 +13,24 @@
 - removed unnecessary files form svn
 
 Release 1.0.7
----------------------
+--------------------------
 - Bug Fix for m key button functionality
 - Added feature to open keymap other than keymaps listed in combo box.
 - Added missing code for ZWJ and ZWNJ characters.
 
 Release 1.0.6
-----------------------
+--------------------------
 - Added code to handle various combinations for Caps and left/right Shift keys.
 - Reduced size for iok GUI.
 
 Release 1.0.4
-----------------------
+-------------------------
 - Removed button's label text from key pair(key,value) to only value
 - Added Menu interface and removed key swapping and reassiging buttons.
 - Added functionality to write a new cutomized keymap from exiting system keymap
 
 Release 1.0.2
--------------------------
+--------------------------
 - Added English layout functionality
 - Added keys swapping and reassigining buttons
 
