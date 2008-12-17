@@ -2,9 +2,9 @@
 Version=1.0
 Name=iok
 GenericName=Indic Onscreen Keyboard
-Comment=Indic onscreen virtual keyboard for Indic Inscript maps.
+Comment=Enter Indic characters with a virtual keyboard
 Exec=iok
-Icon=iok.png
+Icon=iok
 StartupNotify=true
 Terminal=false
 Type=Application

@@ -46,6 +46,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <wchar.h>
+#include <libgen.h>
 
 #define GLADE_HOOKUP_OBJECT(component,widget,name) \
   g_object_set_data_full (G_OBJECT (component), name, \
@@ -142,7 +143,7 @@ GtkWidget *btn_cancel_swap;
 
 char *gtxtkeya,*gtxtkeyb,toggle_keymap[25];
 wchar_t *gtxtvaluea,*gtxtvalueb;
-
+char std_map='y';
 GtkWidget *Reassign_Key;
 GtkWidget *lbl_rk1;
 GtkWidget *reakeya_entry;
@@ -171,7 +172,7 @@ typedef struct
     wchar_t keyvalue[3];
 } Mappings;
 
-Mappings map[94];
+Mappings map[95];
 
 char* srch(char *searchkey)
 {
@@ -191,6 +192,13 @@ char* srch(char *searchkey)
 
 void clear_mappings()
 {
+    int clr=0;
+    for(clr=0;clr<94;clr++)
+      {
+       memset(map[clr].keyname,'\0',1);
+       wmemset(map[clr].keyvalue,'\0',3);
+      }
+    
     mapcnt=0;
     strcpy(lname,"");
     gtk_button_set_label((GtkButton *)bt_back_quote,lname);
@@ -985,17 +993,36 @@ void english_mappings()
 void get_mappings(char *mfile)
 {
 
-    FILE *fp;
-    char line[80];
+    FILE *fp,*ifp;
+    char line[80],iline[80];
     char mfile_path[80],hfile_path[80];
     char *home_dir;
     const char delims[] = "\" ()";
     char *result = NULL,*res1=NULL;
-    int linelen=0,tokcnt=0,j=0;
-    char *ptr;
+    int linelen=0,tokcnt=0,j=0,nt=0;
+    char *ptr,local[3],mmfile[12];
     gchar *mimname;
     mapcnt=0;
 
+    if(std_map=='y')
+    {
+    ifp= fopen("/usr/share/iso-codes/iso_639.tab", "r");
+    while(fgets(iline,80,ifp) != NULL)  
+    {
+     if(strstr(iline,mfile)!=NULL) 
+       {
+        char *itoken;
+        itoken = strtok(iline, "\t");
+	itoken = strtok(NULL, "\t");
+        strcpy(local,itoken);
+	itoken = strtok(NULL, "\t");
+        if(strcmp(itoken,"XX")!=0)
+             strcpy(local,itoken);
+        break;
+        }
+    }
+    fclose(ifp);
+    sprintf(mmfile,"%s-inscript",local);
     home_dir=getenv("HOME");
     strcpy(hfile_path,home_dir);
     strcat(hfile_path,"/.m17n/");
@@ -1003,9 +1030,18 @@ void get_mappings(char *mfile)
     strcat(hfile_path,".mim");
 
     strcpy(mfile_path,"/usr/share/m17n/");
+    strncat(mfile_path,mmfile,strlen(mmfile));
+    strcat(mfile_path,".mim");
+    }
+    else {
+    strcpy(mfile_path,"/usr/share/m17n/");
     strncat(mfile_path,mfile,strlen(mfile));
     strcat(mfile_path,".mim");
+    std_map='y';
+    }
+   
     struct stat buf;
+
     if ( stat ( mfile_path, &buf ) == 0 )
         fp = fopen(mfile_path, "r");
     else if ( stat ( hfile_path, &buf ) == 0 )
@@ -1054,8 +1090,12 @@ void get_mappings(char *mfile)
                 char delim1[]="\\\" ()";
                 strncpy(map[mapcnt].keyname,"\"",1);
                 res1=strtok( line, delim1 );
-
-                if (res1[0]=='?'&& strlen(res1)!=1){
+                if(res1 == NULL)
+                 {int nt=0;
+                  strcpy(map[mapcnt].keyvalue,"\"");
+                  mapcnt++;
+                 }
+                 else if (res1[0]=='?'&& strlen(res1)!=1){
                     ptr=strchr(res1,'?');
                     *ptr++='\0';
                     strcpy(map[mapcnt].keyvalue,ptr);
@@ -1088,7 +1128,6 @@ void get_mappings(char *mfile)
             }
 
             result = strtok( line, delims );
-
             while ( result != NULL && tokcnt<2 ) {
                 if (strstr(result," (")!=NULL || strstr(result,"\\")!=NULL)
                     result = strtok( NULL, delims );
@@ -1115,16 +1154,16 @@ void get_mappings(char *mfile)
                         }
                         mapcnt++;
                     }
+
 		    if(tokcnt == 2 && strlen(result)>2){
 			 GtkWidget *mdialog;
-			 printf("result=%s, strlen=%d\n",result,strlen(result));
 			 Open_Map1 = gtk_window_new (GTK_WINDOW_TOPLEVEL);
 			 gtk_window_set_title (GTK_WINDOW (Open_Map1), _("OpenMap"));
 			 g_signal_connect (G_OBJECT (Open_Map1), "destroy",
                       		   		G_CALLBACK (gtk_main_quit),
 				                NULL);
 			
-                         mdialog = gtk_message_dialog_new (Open_Map1,
+                         mdialog = gtk_message_dialog_new (GTK_WINDOW(Open_Map1),
                                   GTK_DIALOG_DESTROY_WITH_PARENT,
                                   GTK_MESSAGE_ERROR,
                                   GTK_BUTTONS_CLOSE,
@@ -1143,9 +1182,13 @@ void get_mappings(char *mfile)
             }
         }
     }
+    gtk_toggle_button_set_active((GtkToggleButton *)l_shift_btn,FALSE);
+    gtk_toggle_button_set_active((GtkToggleButton *)r_shift_btn,FALSE);
+    gtk_toggle_button_set_active((GtkToggleButton *)caps_btn,FALSE);
+
     load_mappings(); 
     NotValidKeymap:
-    close(fp);
+    fclose(fp);
 }
 
 void add_mimfilelist()
@@ -1174,10 +1217,39 @@ void add_mimfilelist()
             mimlen=strlen(namelist[cnt]->d_name);
             if ((mimlen>=6) && (strstr(namelist[cnt]->d_name,".mim")!=NULL) && (namelist[cnt]->d_name[mimlen-1]=='m') && (strstr(namelist[cnt]->d_name,"inscript")!=NULL))
             {
-                strncpy(mimfile,namelist[cnt]->d_name,mimlen-4);
-                mimfile[mimlen-4]='\0';
-                gtk_combo_box_append_text ((GtkComboBox *)combo_mim, mimfile);
+                char mline[80],*token,fpath[256];
+                FILE *mfp;
+                sprintf(fpath,"%s%s",std_dir_path,namelist[cnt]->d_name);
+                mfp = fopen(fpath, "r");
+
+                if (fgets(mline,80,mfp) != NULL)
+                {
+                 char *mlinecpy,*langname;
+                 mlinecpy=(char *)malloc(80*sizeof(char));
+                 langname=(char *)malloc(20*sizeof(char));
+
+                 strcpy(mlinecpy,mline);  
+                 token = strtok(mline, "-; "); 
+               
+                 if(strlen(token)==2)
+                  {
+                   int ccnt=23;
+                   while(mlinecpy[ccnt++]!=' ');
+                     
+                   strncpy(langname,mlinecpy+22,ccnt-23);
+                   langname[ccnt-23]='\0';
+                  } 
+		 if(strlen(token)==3)
+                  {
+                   int ccnt=24;
+                   while(mlinecpy[ccnt++]!=' ');
+
+                   strncpy(langname,mlinecpy+23,ccnt-24);
+                   langname[ccnt-24]='\0';
+                  }
+                gtk_combo_box_append_text ((GtkComboBox *)combo_mim, langname);
                 mimcnt++;
+               }   
             }
             free(namelist[cnt++]);
         }
@@ -1812,7 +1884,7 @@ static void on_keyswitch_btn_clicked( GtkWidget *widget,
      if (strcmp(current_mim,"English")==0 && strcmp(gtk_button_get_label((GtkButton *)keyswitch_btn),"ToEnglish")!=0)
       {
         clear_mappings();
-        get_mappings(gtk_button_get_label((GtkButton *)keyswitch_btn));
+        get_mappings((char *)gtk_button_get_label((GtkButton *)keyswitch_btn));
         
         while(1)
 	{
@@ -2042,13 +2114,11 @@ static void on_btn_cancel_wrmap_clicked( GtkWidget *widget,
 }
 
 
-static void on_btn_writemap_clicked( GtkWidget *widget,
-                                     gpointer   data )
+static void on_btn_writemap_clicked(gchar *filenameprefix)
 {
     char *current_mim,*lc,imname[256];
     FILE *fpm;
     char *home_dir;
-    char *filenameprefix;
     char nfilepath[80],hdirpath[80];
     struct stat buf;
     int ret=0;
@@ -2056,10 +2126,43 @@ static void on_btn_writemap_clicked( GtkWidget *widget,
     home_dir=getenv("HOME");
 
     current_mim = (char *)gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
-    filenameprefix = (char *)gtk_entry_get_text(GTK_ENTRY(wrmap_entry));
+    if(strstr(current_mim,"inscript")==NULL && strcmp(current_mim,"English")!=0)
+    {
+       FILE *ifp;
+       char iline[80];
+       char local[3];
+
+      ifp= fopen("/usr/share/iso-codes/iso_639.tab", "r");
+      while(fgets(iline,80,ifp) != NULL)
+       {
+     	if(strstr(iline,current_mim)!=NULL)
+          {
+        	char *itoken;
+	        itoken = strtok(iline, "\t");
+	        itoken = strtok(NULL, "\t");	
+	        strcpy(local,itoken);
+	        itoken = strtok(NULL, "\t");	
+	        if(strcmp(itoken,"XX")!=0)
+	             strcpy(local,itoken);
+	        break;
+	  }
+       }
+      fclose(ifp);
+      lc=(char *) malloc(3 * sizeof(char));
+      strcpy(lc,local);  
+      printf("lc=%s\n",lc);
+
+    }
+    else
+    {
     lc=(char *) malloc(3 * sizeof(char));
-    strncpy(lc,current_mim,2);
+     if(strcmp(current_mim,"English")==0)
+       strncpy(lc,"en",2);
+     else
+       strncpy(lc,current_mim,2);
+    printf("lc=%s\n",lc);
     lc[2]='\0';
+    }
 
     sprintf(imname,"(input-method %s %s-inscript)\n\n",lc,filenameprefix);
     strcpy(hdirpath,home_dir);
@@ -2103,6 +2206,7 @@ static void on_btn_writemap_clicked( GtkWidget *widget,
 
     fputs("(map\n",fpm);
     fputs(" (trans\n",fpm);
+    fputs("\n",fpm);
 
     for (ii=0;ii<mapcnt;ii++){
         if (strcmp(map[ii].keyname,"\"")==0 && strcmp(map[ii].keyvalue,"\"")!=0){
@@ -2143,6 +2247,7 @@ void open_file(char *mapname)
    char omimfile[15];
    char *result=NULL;
 
+   std_map='n';
    result = strtok(mapname,"/");
    while ( strcmp(result,"m17n")!=0) {
        result = strtok( NULL, "/" );
@@ -2167,12 +2272,18 @@ static void on_bt_opmap_clicked( GtkWidget *widget,
                       G_CALLBACK (gtk_main_quit),
                       NULL);
 
-    dialog = gtk_file_chooser_dialog_new ("Open File",
-				      Open_Map,
+    dialog = gtk_file_chooser_dialog_new ("Open Keymap File",
+				      GTK_WINDOW(Open_Map),
 				      GTK_FILE_CHOOSER_ACTION_OPEN,
 				      GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
 				      GTK_STOCK_OPEN, GTK_RESPONSE_ACCEPT,
 				      NULL);
+   gtk_file_chooser_set_current_folder( GTK_FILE_CHOOSER( dialog ) ,"/usr/share/m17n");
+   GtkFileFilter *filter = gtk_file_filter_new();
+   gtk_file_filter_set_name(filter, "m17n Keymap file (*.mim)");
+   gtk_file_filter_add_pattern(filter, "*.mim");
+   g_object_set_data( G_OBJECT( filter ), "id", GINT_TO_POINTER( 0 ) );
+   gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(dialog), filter);
 
      if (gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_ACCEPT)
       {
@@ -2193,6 +2304,11 @@ static void on_bt_opmap_clicked( GtkWidget *widget,
 static void on_bt_wrmap_clicked( GtkWidget *widget,
                                  gpointer   data )
 {
+    GtkWidget *dialog;
+    char *home_dir;
+    char sdirpath[80];
+    struct stat buf;
+    int ret=0;
 
     Write_Map = gtk_window_new (GTK_WINDOW_TOPLEVEL);
     gtk_window_set_title (GTK_WINDOW (Write_Map), _("WriteMap"));
@@ -2200,67 +2316,48 @@ static void on_bt_wrmap_clicked( GtkWidget *widget,
                       G_CALLBACK (gtk_main_quit),
                       NULL);
 
-    vbox1 = gtk_vbox_new (FALSE, 0);
-    gtk_widget_show (vbox1);
-    gtk_container_add (GTK_CONTAINER (Write_Map), vbox1);
+    home_dir=getenv("HOME");
+    strcpy(sdirpath,home_dir);
+    strcat(sdirpath,"/.m17n/");
 
-    hbox2 = gtk_hbox_new (FALSE, 0);
-    gtk_widget_show (hbox2);
-    gtk_box_pack_start (GTK_BOX (vbox1), hbox2, TRUE, TRUE, 0);
-
-    lbl_wrmap1 = gtk_label_new (_("Keymap name "));
-    gtk_widget_show (lbl_wrmap1);
-    gtk_box_pack_start (GTK_BOX (hbox2), lbl_wrmap1, FALSE, FALSE, 0);
-
-    wrmap_entry = gtk_entry_new ();
-    gtk_widget_show (wrmap_entry);
-    gtk_box_pack_start (GTK_BOX (hbox2), wrmap_entry, TRUE, TRUE, 0);
-    gtk_entry_set_max_length (GTK_ENTRY (wrmap_entry), 15);
-    gtk_entry_set_invisible_char (GTK_ENTRY (wrmap_entry), 8226);
-    gtk_entry_set_width_chars (GTK_ENTRY (wrmap_entry), 5);
-
-    hbox1 = gtk_hbox_new (FALSE, 0);
-    gtk_widget_show (hbox1);
-    gtk_box_pack_start (GTK_BOX (vbox1), hbox1, TRUE, TRUE, 0);
-
-    btn_writemap = gtk_button_new_with_mnemonic (_("Write Keymap File"));
-    gtk_widget_show (btn_writemap);
-    gtk_box_pack_start (GTK_BOX (hbox1), btn_writemap, FALSE, FALSE, 0);
-
-    btn_cancel_wrmap = gtk_button_new_with_mnemonic (_("Cancel"));
-    gtk_widget_show (btn_cancel_wrmap);
-    gtk_box_pack_start (GTK_BOX (hbox1), btn_cancel_wrmap, FALSE, FALSE, 0);
-
-
-    g_signal_connect (G_OBJECT (btn_cancel_wrmap), "clicked",
-                      G_CALLBACK (on_btn_cancel_wrmap_clicked),
-                      (gpointer) btn_cancel_wrmap);
-
-    g_signal_connect (G_OBJECT (btn_writemap), "clicked",
-                      G_CALLBACK (on_btn_writemap_clicked),
-                      (gpointer) btn_writemap);
-
-    gtk_widget_show(Write_Map);
-
-}
-
-static void on_bt_advopt_clicked( GtkWidget *widget,
-                                 gpointer   data )
-{
-  if(gtk_check_menu_item_get_active(advopt_item))
+    if ( stat (sdirpath , &buf ) != 0 )
     {
-      gtk_widget_show(keys_item);
-      gtk_widget_show (save_item);
-      gtk_widget_show (reassign_item);
-      gtk_widget_show (swap_item);
+        printf("directory %s does not exists",sdirpath);
+        ret=mkdir(sdirpath,0755);
+        if (ret!=0)
+            exit(0);
     }
-   else
-    {
-      gtk_widget_hide (save_item);
-      gtk_widget_hide (reassign_item);
-      gtk_widget_hide (swap_item);
-      gtk_widget_hide(keys_item);
-    }
+
+    dialog = gtk_file_chooser_dialog_new ("Write to Keymap File",
+                                      GTK_WINDOW(Open_Map),
+                                      GTK_FILE_CHOOSER_ACTION_SAVE,
+                                      GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
+                                      GTK_STOCK_SAVE, GTK_RESPONSE_ACCEPT,
+                                      NULL);
+
+   gtk_file_chooser_set_current_folder( GTK_FILE_CHOOSER( dialog ) ,sdirpath);
+   GtkFileFilter *filter = gtk_file_filter_new();
+   gtk_file_filter_set_name(filter, "m17n Keymap file (*.mim)");
+   gtk_file_filter_add_pattern(filter, "*.mim");
+   g_object_set_data( G_OBJECT( filter ), "id", GINT_TO_POINTER( 0 ) );
+   gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(dialog), filter);
+
+     if (gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_ACCEPT)
+      {
+       char *filename;
+
+       filename = gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog));
+       gtk_widget_destroy (dialog);
+
+       on_btn_writemap_clicked (basename(filename));
+      g_printf("filename to be written:-%s\n",filename);
+       g_free (filename);
+      }
+     else
+      {
+       gtk_widget_destroy (dialog);
+      }
+
 }
 
 GtkWidget*
@@ -2270,6 +2367,7 @@ create_IndicMapper (char *mapname)
     gtk_window_set_title (GTK_WINDOW (IndicMapper), "iok - Indic Onscreen Keyboard");
     gtk_window_set_position (GTK_WINDOW (IndicMapper), GTK_WIN_POS_CENTER);
     gtk_window_set_default_size (GTK_WINDOW (IndicMapper), 1000, -1);
+    gtk_window_set_decorated(GTK_WINDOW(IndicMapper), TRUE);
     gtk_window_set_accept_focus(GTK_WINDOW(IndicMapper), FALSE);
     gtk_window_set_resizable (GTK_WINDOW (IndicMapper), FALSE);
 
@@ -2292,13 +2390,13 @@ create_IndicMapper (char *mapname)
 
     /* Create the menu items */
     open_item = gtk_menu_item_new_with_label ("Open");
-    advopt_item = gtk_check_menu_item_new_with_label ("Advanced Options");
+    save_item = gtk_menu_item_new_with_label ("Save");
     separator_item = gtk_separator_menu_item_new ();
     quit_item = gtk_menu_item_new_with_label ("Quit");
 
     /* Add them to the menu */
     gtk_menu_shell_append (GTK_MENU_SHELL (file_menu), open_item);
-    gtk_menu_shell_append (GTK_MENU_SHELL (file_menu), advopt_item);
+    gtk_menu_shell_append (GTK_MENU_SHELL (file_menu), save_item);
     gtk_menu_shell_append (GTK_MENU_SHELL (file_menu), separator_item);
     gtk_menu_shell_append (GTK_MENU_SHELL (file_menu), quit_item);
 
@@ -2307,9 +2405,9 @@ create_IndicMapper (char *mapname)
                               G_CALLBACK (on_bt_opmap_clicked),
                               (gpointer) open_item);
 
-    g_signal_connect_swapped (G_OBJECT (advopt_item), "activate",
-                              G_CALLBACK (on_bt_advopt_clicked),
-                              (gpointer) advopt_item);
+    g_signal_connect_swapped (G_OBJECT (save_item), "activate",
+                              G_CALLBACK (on_bt_wrmap_clicked),
+                              (gpointer) save_item);
 
     /* We can attach the Quit menu item to our exit function */
     g_signal_connect_swapped (G_OBJECT (quit_item), "activate",
@@ -2318,32 +2416,30 @@ create_IndicMapper (char *mapname)
 
     /* We do need to show menu items */
     gtk_widget_show (open_item);
-    gtk_widget_show (advopt_item);
+    gtk_widget_show (save_item);
     gtk_widget_show (separator_item);
     gtk_widget_show (quit_item);
 
     keys_menu = gtk_menu_new ();    /* Don't need to show menus */
 
     /* Create the menu items */
-    save_item = gtk_menu_item_new_with_label ("Save keymap");
     reassign_item = gtk_menu_item_new_with_label ("Reassign");
     swap_item = gtk_menu_item_new_with_label ("Swap");
 
     /* Add them to the menu */
-    gtk_menu_shell_append (GTK_MENU_SHELL (keys_menu), save_item);
     gtk_menu_shell_append (GTK_MENU_SHELL (keys_menu), reassign_item);
     gtk_menu_shell_append (GTK_MENU_SHELL (keys_menu), swap_item);
 
     /* Attach the callback functions to the activate signal */
-    g_signal_connect_swapped (G_OBJECT (save_item), "activate",
-                              G_CALLBACK (on_bt_wrmap_clicked),
-                              (gpointer) save_item);
     g_signal_connect_swapped (G_OBJECT (reassign_item), "activate",
                               G_CALLBACK (on_bt_reakey_clicked),
                               (gpointer) reassign_item);
     g_signal_connect_swapped (G_OBJECT (swap_item), "activate",
                               G_CALLBACK (on_bt_swapkey_clicked),
                               (gpointer) swap_item);
+
+    gtk_widget_show (reassign_item);
+    gtk_widget_show (swap_item);
 
     help_menu = gtk_menu_new ();    /* Don't need to show menus */
 
@@ -2364,7 +2460,7 @@ create_IndicMapper (char *mapname)
     gtk_box_pack_start (GTK_BOX (hbox6), menu_bar, TRUE, TRUE, 0);
     gtk_widget_show (menu_bar);
 
-    file_item = gtk_menu_item_new_with_label ("File");
+    file_item = gtk_menu_item_new_with_label ("Keymap");
     gtk_menu_item_set_submenu (GTK_MENU_ITEM (file_item), file_menu);
     gtk_menu_bar_append (GTK_MENU_BAR (menu_bar), file_item);
     keys_item = gtk_menu_item_new_with_label ("Keys");
@@ -2375,6 +2471,7 @@ create_IndicMapper (char *mapname)
     gtk_menu_bar_append (GTK_MENU_BAR (menu_bar), help_item);
 
     gtk_widget_show (file_item);
+    gtk_widget_show (keys_item);
     gtk_widget_show (help_item);
 
     hbox1 = gtk_hbox_new (FALSE, 5);
@@ -2664,19 +2761,13 @@ create_IndicMapper (char *mapname)
     gtk_widget_show (keyswitch_btn);
     gtk_box_pack_start (GTK_BOX (hbox9), keyswitch_btn, TRUE, TRUE, 0);
 
-
     space_btn = gtk_button_new_with_mnemonic (_("Space"));
     gtk_widget_show (space_btn);
     gtk_box_pack_start (GTK_BOX (hbox9), space_btn, TRUE, TRUE, 0);
     gtk_widget_set_size_request (space_btn, 350, -1);
 
-    hbox8 = gtk_hbox_new (FALSE, 5);
-    gtk_widget_show (hbox8);
-    gtk_box_pack_start (GTK_BOX (vbox1), hbox8, TRUE, TRUE, 0);
-    gtk_container_set_border_width (GTK_CONTAINER (hbox8), 2);
-
     combo_mim = gtk_combo_box_new_text ();
-    gtk_box_pack_start (GTK_BOX (hbox8), combo_mim, TRUE, TRUE, 0);
+    gtk_box_pack_start (GTK_BOX (hbox9), combo_mim, TRUE, TRUE, 0);
     g_signal_connect (G_OBJECT (combo_mim), "changed",
                       G_CALLBACK (on_combo_mim_changed),
                       (gpointer) combo_mim);
@@ -2865,7 +2956,6 @@ create_IndicMapper (char *mapname)
     GLADE_HOOKUP_OBJECT (IndicMapper, r_shift_btn, "r_shift_btn");
     GLADE_HOOKUP_OBJECT (IndicMapper, hbox9, "hbox9");
     GLADE_HOOKUP_OBJECT (IndicMapper, space_btn, "space_btn");
-    GLADE_HOOKUP_OBJECT (IndicMapper, hbox8, "hbox8");
     GLADE_HOOKUP_OBJECT (IndicMapper, combo_mim, "combo_mim");
 
     return IndicMapper;

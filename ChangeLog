@@ -1,4 +1,12 @@
 
+Release 1.0.9
+--------------------------
+- Reorganized menubar items.
+- Dropped "Advanced Options" check menuitem.
+- Enhanced Open and Save Keymap menuitems.
+- Combobox now lists language names for standard inscript keymaps 
+  from /usr/share/m17n path.
+
 Release 1.0.8
 --------------------------
 - Reorganized Menu options. Advanced options are now available
