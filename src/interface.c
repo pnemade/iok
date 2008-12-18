@@ -143,7 +143,6 @@ GtkWidget *btn_cancel_swap;
 
 char *gtxtkeya,*gtxtkeyb,toggle_keymap[25];
 wchar_t *gtxtvaluea,*gtxtvalueb;
-char std_map='y';
 GtkWidget *Reassign_Key;
 GtkWidget *lbl_rk1;
 GtkWidget *reakeya_entry;
@@ -1000,12 +999,13 @@ void get_mappings(char *mfile)
     const char delims[] = "\" ()";
     char *result = NULL,*res1=NULL;
     int linelen=0,tokcnt=0,j=0,nt=0;
-    char *ptr,local[3],mmfile[12];
+    char *ptr,local[4],mmfile[15];
     gchar *mimname;
     mapcnt=0;
 
-    if(std_map=='y')
-    {
+    memset(local,'\0',4);
+    memset(mmfile,'\0',15);
+
     ifp= fopen("/usr/share/iso-codes/iso_639.tab", "r");
     while(fgets(iline,80,ifp) != NULL)  
     {
@@ -1023,6 +1023,9 @@ void get_mappings(char *mfile)
     }
     fclose(ifp);
     sprintf(mmfile,"%s-inscript",local);
+
+    if(local[0] == '\0')
+    {
     home_dir=getenv("HOME");
     strcpy(hfile_path,home_dir);
     strcat(hfile_path,"/.m17n/");
@@ -1030,14 +1033,13 @@ void get_mappings(char *mfile)
     strcat(hfile_path,".mim");
 
     strcpy(mfile_path,"/usr/share/m17n/");
-    strncat(mfile_path,mmfile,strlen(mmfile));
+    strncat(mfile_path,mfile,strlen(mfile));
     strcat(mfile_path,".mim");
     }
     else {
     strcpy(mfile_path,"/usr/share/m17n/");
-    strncat(mfile_path,mfile,strlen(mfile));
+    strncat(mfile_path,mmfile,strlen(mmfile));
     strcat(mfile_path,".mim");
-    std_map='y';
     }
    
     struct stat buf;
@@ -2247,7 +2249,6 @@ void open_file(char *mapname)
    char omimfile[15];
    char *result=NULL;
 
-   std_map='n';
    result = strtok(mapname,"/");
    while ( strcmp(result,"m17n")!=0) {
        result = strtok( NULL, "/" );
