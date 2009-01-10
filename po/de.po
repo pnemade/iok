@@ -1,0 +1,492 @@
+# German translation of iok 
+# Copyright (C) 2008 iok
+# This file is distributed under the same license as the iok package.
+# Fabian Affolter <fab@fedoraproject.org>, 2009.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: iok\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2009-01-10 13:34+0000\n"
+"PO-Revision-Date: 2009-01-11 00:32+0100\n"
+"Last-Translator: Fabian Affolter <fab@fedoraproject.org>\n"
+"Language-Team: German <fedora-trans-de@redhat.com>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Poedit-Language: German\n"
+
+#: ../src/interface.c:1163
+#: ../src/interface.c:2271
+#, fuzzy
+msgid "OpenMap"
+msgstr "OpenMap"
+
+#: ../src/interface.c:1958
+#, fuzzy
+msgid "ReassingKey"
+msgstr "NeuzuweisungTaste"
+
+#: ../src/interface.c:1971
+msgid "Reassign Keyvalue of Key"
+msgstr "Neuzuweisung des Tastenwerts der Taste"
+
+#: ../src/interface.c:1982
+msgid "to another Key"
+msgstr "auf eine andere Taste"
+
+#: ../src/interface.c:1997
+msgid "Reassign"
+msgstr "Neuzuweisung"
+
+#: ../src/interface.c:2001
+#: ../src/interface.c:2095
+msgid "Cancel"
+msgstr "Abbruch"
+
+#: ../src/interface.c:2050
+#, fuzzy
+msgid "swap_window"
+msgstr "swap_window"
+
+#: ../src/interface.c:2063
+msgid "Key 1"
+msgstr "Taste 1"
+
+#: ../src/interface.c:2077
+msgid "Key 2"
+msgstr "Taste 2"
+
+#: ../src/interface.c:2091
+msgid "Swap"
+msgstr "Wechsle"
+
+#: ../src/interface.c:2315
+msgid "WriteMap"
+msgstr "SchreibeZuordnung"
+
+#: ../src/interface.c:2483
+msgid ""
+"~\n"
+"`"
+msgstr ""
+"~\n"
+"`"
+
+#: ../src/interface.c:2488
+msgid ""
+"!\n"
+"1"
+msgstr ""
+"!\n"
+"1"
+
+#: ../src/interface.c:2493
+msgid ""
+"@\n"
+"2"
+msgstr ""
+"@\n"
+"2"
+
+#: ../src/interface.c:2498
+msgid ""
+"#\n"
+"3"
+msgstr ""
+"#\n"
+"3"
+
+#: ../src/interface.c:2503
+msgid ""
+"$\n"
+"4"
+msgstr ""
+"$\n"
+"4"
+
+#: ../src/interface.c:2508
+msgid ""
+"%\n"
+"5"
+msgstr ""
+"%\n"
+"5"
+
+#: ../src/interface.c:2513
+msgid ""
+"^\n"
+"6"
+msgstr ""
+"^\n"
+"6"
+
+#: ../src/interface.c:2518
+msgid ""
+"&\n"
+"7"
+msgstr ""
+"&\n"
+"7"
+
+#: ../src/interface.c:2523
+msgid ""
+"*\n"
+"8"
+msgstr ""
+"*\n"
+"8"
+
+#: ../src/interface.c:2528
+msgid ""
+"(\n"
+"9"
+msgstr ""
+"(\n"
+"9"
+
+#: ../src/interface.c:2533
+msgid ""
+")\n"
+"0"
+msgstr ""
+")\n"
+"0"
+
+#: ../src/interface.c:2538
+msgid ""
+"_\n"
+"-"
+msgstr ""
+"_\n"
+"-"
+
+#: ../src/interface.c:2543
+msgid ""
+"+\n"
+"="
+msgstr ""
+"+\n"
+"="
+
+#: ../src/interface.c:2548
+msgid "Backspace"
+msgstr "Rücklauf"
+
+#: ../src/interface.c:2557
+msgid " Tab "
+msgstr " Tabulator "
+
+#: ../src/interface.c:2561
+msgid ""
+"Q\n"
+"q"
+msgstr ""
+"Q\n"
+"q"
+
+#: ../src/interface.c:2566
+msgid ""
+"W\n"
+"w"
+msgstr ""
+"W\n"
+"w"
+
+#: ../src/interface.c:2571
+msgid ""
+"E\n"
+"e"
+msgstr ""
+"E\n"
+"e"
+
+#: ../src/interface.c:2576
+msgid ""
+"R\n"
+"r"
+msgstr ""
+"R\n"
+"r"
+
+#: ../src/interface.c:2581
+msgid ""
+"T\n"
+"t"
+msgstr ""
+"T\n"
+"t"
+
+#: ../src/interface.c:2586
+msgid ""
+"Y\n"
+"y"
+msgstr ""
+"Y\n"
+"y"
+
+#: ../src/interface.c:2591
+msgid ""
+"U\n"
+"u"
+msgstr ""
+"U\n"
+"u"
+
+#: ../src/interface.c:2596
+msgid ""
+"I\n"
+"i"
+msgstr ""
+"I\n"
+"i"
+
+#: ../src/interface.c:2601
+msgid ""
+"O\n"
+"o"
+msgstr ""
+"O\n"
+"o"
+
+#: ../src/interface.c:2606
+msgid ""
+"P\n"
+"p"
+msgstr ""
+"P\n"
+"p"
+
+#: ../src/interface.c:2611
+msgid ""
+"{\n"
+"["
+msgstr ""
+"{\n"
+"["
+
+#: ../src/interface.c:2616
+msgid ""
+"}\n"
+"]"
+msgstr ""
+"}\n"
+"]"
+
+#: ../src/interface.c:2621
+msgid ""
+"|\n"
+"\\"
+msgstr ""
+"|\n"
+"\\"
+
+#: ../src/interface.c:2631
+msgid " Caps "
+msgstr " Feststelltaste"
+
+#: ../src/interface.c:2635
+msgid ""
+"A\n"
+"a"
+msgstr ""
+"A\n"
+"a"
+
+#: ../src/interface.c:2640
+msgid ""
+"S\n"
+"s"
+msgstr ""
+"S\n"
+"s"
+
+#: ../src/interface.c:2645
+msgid ""
+"D\n"
+"d"
+msgstr ""
+"D\n"
+"d"
+
+#: ../src/interface.c:2650
+msgid ""
+"F\n"
+"f"
+msgstr ""
+"F\n"
+"f"
+
+#: ../src/interface.c:2655
+msgid ""
+"G\n"
+"g"
+msgstr ""
+"G\n"
+"g"
+
+#: ../src/interface.c:2660
+msgid ""
+"H\n"
+"h"
+msgstr ""
+"H\n"
+"h"
+
+#: ../src/interface.c:2665
+msgid ""
+"J\n"
+"j"
+msgstr ""
+"J\n"
+"j"
+
+#: ../src/interface.c:2670
+msgid ""
+"K\n"
+"k"
+msgstr ""
+"K\n"
+"k"
+
+#: ../src/interface.c:2675
+msgid ""
+"L\n"
+"l"
+msgstr ""
+"L\n"
+"l"
+
+#: ../src/interface.c:2680
+msgid ""
+":\n"
+";"
+msgstr ""
+":\n"
+";"
+
+#: ../src/interface.c:2685
+msgid ""
+"\"\n"
+"'"
+msgstr ""
+"\"\n"
+"'"
+
+#: ../src/interface.c:2690
+msgid " Enter "
+msgstr " Enter "
+
+#: ../src/interface.c:2699
+#: ../src/interface.c:2753
+msgid " Shift"
+msgstr "Umschalttaste"
+
+#: ../src/interface.c:2703
+msgid ""
+"Z\n"
+"z"
+msgstr ""
+"Z\n"
+"z"
+
+#: ../src/interface.c:2708
+msgid ""
+"X\n"
+"x"
+msgstr ""
+"X\n"
+"x"
+
+#: ../src/interface.c:2713
+msgid ""
+"C\n"
+"c"
+msgstr ""
+"C\n"
+"c"
+
+#: ../src/interface.c:2718
+msgid ""
+"V\n"
+"v"
+msgstr ""
+"V\n"
+"v"
+
+#: ../src/interface.c:2723
+msgid ""
+"B\n"
+"b"
+msgstr ""
+"B\n"
+"b"
+
+#: ../src/interface.c:2728
+msgid ""
+"N\n"
+"n"
+msgstr ""
+"N\n"
+"n"
+
+#: ../src/interface.c:2733
+msgid ""
+"M\n"
+"m"
+msgstr ""
+"M\n"
+"m"
+
+#: ../src/interface.c:2738
+msgid ""
+"<\n"
+","
+msgstr ""
+"<\n"
+","
+
+#: ../src/interface.c:2743
+msgid ""
+">\n"
+"."
+msgstr ""
+">\n"
+"."
+
+#: ../src/interface.c:2748
+msgid ""
+"?\n"
+"/"
+msgstr ""
+"?\n"
+"/"
+
+#: ../src/interface.c:2761
+msgid "ToEnglish"
+msgstr "nach Englisch"
+
+#: ../src/interface.c:2765
+msgid "Space"
+msgstr "Leerschlag"
+
+#. TRANSLATORS: Replace this string with your names, one name per line.
+#: ../src/interface.c:2975
+msgid "translator-credits"
+msgstr "Fabian Affolter <fab@fedoraproject.org>, 2009."
+
+#: ../src/interface.c:2981
+msgid "iok"
+msgstr "iok"
+
+#: ../src/interface.c:2982
+msgid "GPLv2 or later\n"
+msgstr "GPLv2 oder später\n"
+
+#: ../src/support.c:90
+#: ../src/support.c:114
+#, c-format
+msgid "Couldn't find pixmap file: %s"
+msgstr "Konnte pixmap-Datei nicht finden: %s"
+
