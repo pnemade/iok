@@ -58,6 +58,14 @@
 
 GtkWidget *IndicMapper;
 GtkWidget *vbox1;
+GtkWidget *hbox0;
+GtkWidget *table0;
+GtkWidget *table1;
+GtkWidget *table2;
+GtkWidget *table3;
+GtkWidget *table4;
+GtkWidget *table5;
+GtkWidget *table6;
 GtkWidget *hbox1;
 GtkWidget *bt_back_quote;
 GtkWidget *bt_1;
@@ -126,13 +134,15 @@ GtkWidget *bt_swapkey;
 GtkWidget *combo_mim;
 GtkWidget *hbox6;
 int mapcnt=0,ii=0,mimcnt=0;
+char *localename;
 char lname[20];
 char line[25];
 
 GtkWidget *Swap_Keys;
 GtkWidget *vbox1;
 GtkWidget *hbox2;
-GtkWidget *Keya;
+GtkWidget *swap_dialog;
+GtkWidget *keya;
 GtkWidget *keya_entry;
 GtkWidget *hbox3;
 GtkWidget *keyb;
@@ -140,6 +150,8 @@ GtkWidget *keyb_entry;
 GtkWidget *hbox1;
 GtkWidget *btn_swap;
 GtkWidget *btn_cancel_swap;
+GtkWidget *slabel;
+wchar_t *tmpkey;
 
 char *gtxtkeya,*gtxtkeyb,toggle_keymap[25];
 wchar_t *gtxtvaluea,*gtxtvalueb;
@@ -192,12 +204,12 @@ char* srch(char *searchkey)
 void clear_mappings()
 {
     int clr=0;
-    for(clr=0;clr<94;clr++)
-      {
-       memset(map[clr].keyname,'\0',1);
-       wmemset(map[clr].keyvalue,'\0',3);
-      }
-    
+    for (clr=0;clr<94;clr++)
+    {
+        memset(map[clr].keyname,'\0',1);
+        wmemset(map[clr].keyvalue,'\0',3);
+    }
+
     mapcnt=0;
     strcpy(lname,"");
     gtk_button_set_label((GtkButton *)bt_back_quote,lname);
@@ -1006,42 +1018,43 @@ void get_mappings(char *mfile)
     memset(local,'\0',4);
     memset(mmfile,'\0',15);
 
+    /*Langname to keymapname*/
     ifp= fopen("/usr/share/iso-codes/iso_639.tab", "r");
-    while(fgets(iline,80,ifp) != NULL)  
+    while (fgets(iline,80,ifp) != NULL)
     {
-     if(strstr(iline,mfile)!=NULL) 
-       {
-        char *itoken;
-        itoken = strtok(iline, "\t");
-	itoken = strtok(NULL, "\t");
-        strcpy(local,itoken);
-	itoken = strtok(NULL, "\t");
-        if(strcmp(itoken,"XX")!=0)
-             strcpy(local,itoken);
-        break;
+        if (strstr(iline,mfile)!=NULL)
+        {
+            char *itoken;
+            itoken = strtok(iline, "\t");
+            itoken = strtok(NULL, "\t");
+            strcpy(local,itoken);
+            itoken = strtok(NULL, "\t");
+            if (strcmp(itoken,"XX")!=0)
+                strcpy(local,itoken);
+            break;
         }
     }
     fclose(ifp);
     sprintf(mmfile,"%s-inscript",local);
 
-    if(local[0] == '\0')
+    if (local[0] == '\0')
     {
-    home_dir=getenv("HOME");
-    strcpy(hfile_path,home_dir);
-    strcat(hfile_path,"/.m17n/");
-    strncat(hfile_path,mfile,strlen(mfile));
-    strcat(hfile_path,".mim");
+        home_dir=getenv("HOME");
+        strcpy(hfile_path,home_dir);
+        strcat(hfile_path,"/.m17n/");
+        strncat(hfile_path,mfile,strlen(mfile));
+        strcat(hfile_path,".mim");
 
-    strcpy(mfile_path,"/usr/share/m17n/");
-    strncat(mfile_path,mfile,strlen(mfile));
-    strcat(mfile_path,".mim");
+        strcpy(mfile_path,"/usr/share/m17n/");
+        strncat(mfile_path,mfile,strlen(mfile));
+        strcat(mfile_path,".mim");
     }
     else {
-    strcpy(mfile_path,"/usr/share/m17n/");
-    strncat(mfile_path,mmfile,strlen(mmfile));
-    strcat(mfile_path,".mim");
+        strcpy(mfile_path,"/usr/share/m17n/");
+        strncat(mfile_path,mmfile,strlen(mmfile));
+        strcat(mfile_path,".mim");
     }
-   
+
     struct stat buf;
 
     if ( stat ( mfile_path, &buf ) == 0 )
@@ -1092,12 +1105,13 @@ void get_mappings(char *mfile)
                 char delim1[]="\\\" ()";
                 strncpy(map[mapcnt].keyname,"\"",1);
                 res1=strtok( line, delim1 );
-                if(res1 == NULL)
-                 {int nt=0;
-                  strcpy(map[mapcnt].keyvalue,"\"");
-                  mapcnt++;
-                 }
-                 else if (res1[0]=='?'&& strlen(res1)!=1){
+                if (res1 == NULL)
+                {
+                    int nt=0;
+                    strcpy(map[mapcnt].keyvalue,"\"");
+                    mapcnt++;
+                }
+                else if (res1[0]=='?'&& strlen(res1)!=1){
                     ptr=strchr(res1,'?');
                     *ptr++='\0';
                     strcpy(map[mapcnt].keyvalue,ptr);
@@ -1157,27 +1171,27 @@ void get_mappings(char *mfile)
                         mapcnt++;
                     }
 
-		    if(tokcnt == 2 && strlen(result)>2){
-			 GtkWidget *mdialog;
-			 Open_Map1 = gtk_window_new (GTK_WINDOW_TOPLEVEL);
-			 gtk_window_set_title (GTK_WINDOW (Open_Map1), _("OpenMap"));
-			 g_signal_connect (G_OBJECT (Open_Map1), "destroy",
-                      		   		G_CALLBACK (gtk_main_quit),
-				                NULL);
-			
-                         mdialog = gtk_message_dialog_new (GTK_WINDOW(Open_Map1),
-                                  GTK_DIALOG_DESTROY_WITH_PARENT,
-                                  GTK_MESSAGE_ERROR,
-                                  GTK_BUTTONS_CLOSE,
-                                  NULL);
-			gtk_message_dialog_set_markup (GTK_MESSAGE_DIALOG (mdialog),
-                                  "This keymap file does not map uniquely to a keyboard and therefore cannot be displayed correctly");
-		        gtk_dialog_run (GTK_DIALOG (mdialog));
-		        gtk_widget_destroy (mdialog);
-			gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,0);
-		        english_mappings();
-			goto NotValidKeymap;	
-		    }
+                    if (tokcnt == 2 && strlen(result)>2){
+                        GtkWidget *mdialog;
+                        Open_Map1 = gtk_window_new (GTK_WINDOW_TOPLEVEL);
+                        gtk_window_set_title (GTK_WINDOW (Open_Map1), _("OpenMap"));
+                        g_signal_connect (G_OBJECT (Open_Map1), "destroy",
+                                          G_CALLBACK (gtk_main_quit),
+                                          NULL);
+
+                        mdialog = gtk_message_dialog_new (GTK_WINDOW(Open_Map1),
+                                                          GTK_DIALOG_DESTROY_WITH_PARENT,
+                                                          GTK_MESSAGE_ERROR,
+                                                          GTK_BUTTONS_CLOSE,
+                                                          NULL);
+                        gtk_message_dialog_set_markup (GTK_MESSAGE_DIALOG (mdialog),
+                                                       "This keymap file does not map uniquely to a keyboard and therefore cannot be displayed correctly");
+                        gtk_dialog_run (GTK_DIALOG (mdialog));
+                        gtk_widget_destroy (mdialog);
+                        gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,0);
+                        english_mappings();
+                        goto NotValidKeymap;
+                    }
                     tokcnt++;
                 }
                 result = strtok( NULL, delims );
@@ -1188,9 +1202,63 @@ void get_mappings(char *mfile)
     gtk_toggle_button_set_active((GtkToggleButton *)r_shift_btn,FALSE);
     gtk_toggle_button_set_active((GtkToggleButton *)caps_btn,FALSE);
 
-    load_mappings(); 
-    NotValidKeymap:
+    load_mappings();
+NotValidKeymap:
     fclose(fp);
+}
+
+char* set_default_map_name(char *lcode)
+{
+    gint i=0;
+    char filetopen[256];
+    FILE *mfp;
+    char mline[80],*mimname,*token,fpath[256];
+    char *mlinecpy,*langname;
+
+    strcpy(filetopen,"/usr/share/m17n/");
+    strcat(filetopen,lcode);
+    strcat(filetopen,"-inscript.mim");
+    mfp = fopen(filetopen, "r");
+
+    if ( mfp !=0 )
+    {
+        if (fgets(mline,80,mfp) != NULL)
+        {
+            mlinecpy=(char *)malloc(80*sizeof(char));
+            langname=(char *)malloc(20*sizeof(char));
+
+            strcpy(mlinecpy,mline);
+            token = strtok(mline, "-; ");
+
+            if (strlen(token)==2)
+            {
+                int ccnt=23;
+                while (mlinecpy[ccnt++]!=' ');
+
+                strncpy(langname,mlinecpy+22,ccnt-23);
+                langname[ccnt-23]='\0';
+            }
+            if (strlen(token)==3)
+            {
+                int ccnt=24;
+                while (mlinecpy[ccnt++]!=' ');
+
+                strncpy(langname,mlinecpy+23,ccnt-24);
+                langname[ccnt-24]='\0';
+            }
+        }
+        while (1)
+        {
+            gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,i++);
+            mimname=gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
+            if (strcmp(mimname,langname)==0)
+                break;
+        }
+    }
+    else
+    {
+        english_mappings();
+    }
 }
 
 void add_mimfilelist()
@@ -1199,6 +1267,7 @@ void add_mimfilelist()
     char* home_dir;
     char custom_dir_path[256];
     char mimfile[PATH_MAX+1];
+    char *lang_name;
     int mimlen=0;
     struct dirent **namelist;
     int n,cnt=0;
@@ -1226,32 +1295,32 @@ void add_mimfilelist()
 
                 if (fgets(mline,80,mfp) != NULL)
                 {
-                 char *mlinecpy,*langname;
-                 mlinecpy=(char *)malloc(80*sizeof(char));
-                 langname=(char *)malloc(20*sizeof(char));
+                    char *mlinecpy,*langname;
+                    mlinecpy=(char *)malloc(80*sizeof(char));
+                    langname=(char *)malloc(20*sizeof(char));
 
-                 strcpy(mlinecpy,mline);  
-                 token = strtok(mline, "-; "); 
-               
-                 if(strlen(token)==2)
-                  {
-                   int ccnt=23;
-                   while(mlinecpy[ccnt++]!=' ');
-                     
-                   strncpy(langname,mlinecpy+22,ccnt-23);
-                   langname[ccnt-23]='\0';
-                  } 
-		 if(strlen(token)==3)
-                  {
-                   int ccnt=24;
-                   while(mlinecpy[ccnt++]!=' ');
+                    strcpy(mlinecpy,mline);
+                    token = strtok(mline, "-; ");
 
-                   strncpy(langname,mlinecpy+23,ccnt-24);
-                   langname[ccnt-24]='\0';
-                  }
-                gtk_combo_box_append_text ((GtkComboBox *)combo_mim, langname);
-                mimcnt++;
-               }   
+                    if (strlen(token)==2)
+                    {
+                        int ccnt=23;
+                        while (mlinecpy[ccnt++]!=' ');
+
+                        strncpy(langname,mlinecpy+22,ccnt-23);
+                        langname[ccnt-23]='\0';
+                    }
+                    if (strlen(token)==3)
+                    {
+                        int ccnt=24;
+                        while (mlinecpy[ccnt++]!=' ');
+
+                        strncpy(langname,mlinecpy+23,ccnt-24);
+                        langname[ccnt-24]='\0';
+                    }
+                    gtk_combo_box_append_text ((GtkComboBox *)combo_mim, langname);
+                    mimcnt++;
+                }
             }
             free(namelist[cnt++]);
         }
@@ -1317,27 +1386,27 @@ char * display_key_value(char *key)
     char *entry_text;
 
     entry_text=srch(key);
-    if(strcmp(entry_text,"ZWNJ")==0)
-        {
-                strcpy(joiner,"‌");
-                n = strlen(joiner) * sizeof(wchar_t);
-                wp = (wchar_t *)malloc(n);
-                len = mbstowcs(wp, joiner, n);
-        }
-    else if(strcmp(entry_text,"ZWJ")==0)
-        {
-                strcpy(joiner,"‍");
-                n = strlen(joiner) * sizeof(wchar_t);
-                wp = (wchar_t *)malloc(n);
-                len = mbstowcs(wp, joiner, n);
-        }
+    if (strcmp(entry_text,"ZWNJ")==0)
+    {
+        strcpy(joiner,"‌");
+        n = strlen(joiner) * sizeof(wchar_t);
+        wp = (wchar_t *)malloc(n);
+        len = mbstowcs(wp, joiner, n);
+    }
+    else if (strcmp(entry_text,"ZWJ")==0)
+    {
+        strcpy(joiner,"‍");
+        n = strlen(joiner) * sizeof(wchar_t);
+        wp = (wchar_t *)malloc(n);
+        len = mbstowcs(wp, joiner, n);
+    }
     else
-        {
-                 n = strlen(entry_text) * sizeof(wchar_t);
-                 wp = (wchar_t *)malloc(n);
-                 len = mbstowcs(wp, entry_text, n);
+    {
+        n = strlen(entry_text) * sizeof(wchar_t);
+        wp = (wchar_t *)malloc(n);
+        len = mbstowcs(wp, entry_text, n);
 
-        }
+    }
 
     for (c=0; c<len; c++) {
         int x;
@@ -1861,7 +1930,7 @@ static void on_tab_btn_clicked( GtkWidget *widget,
 }
 
 static void on_keyswitch_btn_clicked( GtkWidget *widget,
-                        	      gpointer   data )
+                                      gpointer   data )
 {
     gchar *current_mim,*mimname;
     gint i=0;
@@ -1869,45 +1938,45 @@ static void on_keyswitch_btn_clicked( GtkWidget *widget,
     current_mim= gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
     strcpy(toggle_keymap,current_mim);
     if (strcmp(current_mim,"English")!=0 && strcmp(gtk_button_get_label((GtkButton *)keyswitch_btn),"ToEnglish")==0)
-      {
+    {
         clear_mappings();
         gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,0);
 
         if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
-                english_shift_mappings(1);
-	else	
-	{
-        if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn))
+            english_shift_mappings(1);
+        else
+        {
+            if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn))
                 english_shift_mappings(0);
         }
         gtk_button_set_label((GtkButton *)keyswitch_btn,toggle_keymap);
-      }
+    }
 
-     if (strcmp(current_mim,"English")==0 && strcmp(gtk_button_get_label((GtkButton *)keyswitch_btn),"ToEnglish")!=0)
-      {
+    if (strcmp(current_mim,"English")==0 && strcmp(gtk_button_get_label((GtkButton *)keyswitch_btn),"ToEnglish")!=0)
+    {
         clear_mappings();
         get_mappings((char *)gtk_button_get_label((GtkButton *)keyswitch_btn));
-        
-        while(1)
-	{
-          gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,i++);
-          mimname=gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
-          if(strcmp(mimname,gtk_button_get_label((GtkButton *)keyswitch_btn))==0)
-            break;   
-	}
+
+        while (1)
+        {
+            gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,i++);
+            mimname=gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
+            if (strcmp(mimname,gtk_button_get_label((GtkButton *)keyswitch_btn))==0)
+                break;
+        }
 
         gtk_button_set_label((GtkButton *)keyswitch_btn,"ToEnglish");
         if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn))
             load_shift_mappings(1);
         else
         {
-        if (!gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn) )
+            if (!gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn) )
                 load_mappings();
-        if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn))
-               load_shift_mappings(0);
+            if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn))
+                load_shift_mappings(0);
         }
 
-      }
+    }
 
 }
 
@@ -2015,98 +2084,77 @@ static void on_bt_reakey_clicked( GtkWidget *widget,
 
 }
 
-static void on_btn_cancel_swap_clicked( GtkWidget *widget,
-                                        gpointer   data )
+void
+on_entry1_activate                     (GtkEntry        *entry,
+                                        gpointer         user_data)
 {
-    gtk_widget_hide(Swap_Keys);
+    gtk_widget_grab_focus(keyb_entry);
 }
 
-
-static void on_btn_swap_clicked( GtkWidget *widget,
-                                 gpointer   data )
-{
-    wchar_t *tmpkey;
-    gtxtkeya=(char *)gtk_entry_get_text(GTK_ENTRY(keya_entry));
-    gtxtkeyb=(char *)gtk_entry_get_text(GTK_ENTRY(keyb_entry));
-    gtxtvaluea=srch(gtxtkeya);
-    gtxtvalueb=srch(gtxtkeyb);
-
-    tmpkey=(char *) malloc((sizeof(char) * strlen(gtxtvaluea))+1);
-    strcpy(tmpkey,gtxtvaluea);
-    for (ii=0;ii<mapcnt;ii++){
-        if (strcmp(map[ii].keyname,gtxtkeya)==0)
-            strcpy(map[ii].keyvalue,gtxtvalueb);
-        if (strcmp(map[ii].keyname,gtxtkeyb)==0)
-            strcpy(map[ii].keyvalue,tmpkey);
-    }
-    load_mappings(mapcnt);
-    gtk_widget_hide(Swap_Keys);
-}
 
 static void on_bt_swapkey_clicked( GtkWidget *widget,
                                    gpointer   data )
 {
-    Swap_Keys = gtk_window_new (GTK_WINDOW_TOPLEVEL);
-    gtk_window_set_title (GTK_WINDOW (Swap_Keys), _("swap_window"));
-    g_signal_connect (G_OBJECT (Swap_Keys), "destroy",
-                      G_CALLBACK (gtk_main_quit),
-                      NULL);
 
-    vbox1 = gtk_vbox_new (FALSE, 0);
-    gtk_widget_show (vbox1);
-    gtk_container_add (GTK_CONTAINER (Swap_Keys), vbox1);
+    swap_dialog = gtk_dialog_new_with_buttons("Swap Keys", NULL, 0,
+                  GTK_STOCK_CANCEL,
+                  GTK_RESPONSE_CANCEL,
+                  GTK_STOCK_OK,
+                  GTK_RESPONSE_OK,
+                  NULL);
+    gtk_dialog_set_has_separator(GTK_DIALOG(swap_dialog), FALSE);
+    gtk_dialog_set_default_response(GTK_DIALOG(swap_dialog), GTK_RESPONSE_OK);
 
     hbox2 = gtk_hbox_new (FALSE, 0);
-    gtk_widget_show (hbox2);
-    gtk_box_pack_start (GTK_BOX (vbox1), hbox2, TRUE, TRUE, 0);
+    gtk_container_add(GTK_CONTAINER(GTK_DIALOG(swap_dialog)->vbox), hbox2);
 
-    Keya = gtk_label_new (_("Key 1"));
-    gtk_widget_show (Keya);
-    gtk_box_pack_start (GTK_BOX (hbox2), Keya, TRUE, TRUE, 0);
+    keya = gtk_label_new ("English Key 1");
+    gtk_box_pack_start (GTK_BOX (hbox2), keya, TRUE, TRUE, 0);
 
     keya_entry = gtk_entry_new ();
-    gtk_widget_show (keya_entry);
     gtk_box_pack_start (GTK_BOX (hbox2), keya_entry, TRUE, TRUE, 0);
     gtk_entry_set_max_length (GTK_ENTRY (keya_entry), 1);
-    gtk_entry_set_invisible_char (GTK_ENTRY (keya_entry), 8226);
 
     hbox3 = gtk_hbox_new (FALSE, 0);
-    gtk_widget_show (hbox3);
-    gtk_box_pack_start (GTK_BOX (vbox1), hbox3, TRUE, TRUE, 0);
+    gtk_container_add(GTK_CONTAINER(GTK_DIALOG(swap_dialog)->vbox), hbox3);
 
-    keyb = gtk_label_new (_("Key 2"));
-    gtk_widget_show (keyb);
+    keyb = gtk_label_new ("English Key 2");
     gtk_box_pack_start (GTK_BOX (hbox3), keyb, TRUE, TRUE, 0);
 
     keyb_entry = gtk_entry_new ();
-    gtk_widget_show (keyb_entry);
+    gtk_entry_set_activates_default(GTK_ENTRY(keyb_entry), TRUE);
     gtk_box_pack_start (GTK_BOX (hbox3), keyb_entry, TRUE, TRUE, 0);
     gtk_entry_set_max_length (GTK_ENTRY (keyb_entry), 1);
-    gtk_entry_set_invisible_char (GTK_ENTRY (keyb_entry), 8226);
 
-    hbox1 = gtk_hbox_new (FALSE, 0);
-    gtk_widget_show (hbox1);
-    gtk_box_pack_start (GTK_BOX (vbox1), hbox1, TRUE, TRUE, 0);
+    g_signal_connect ((gpointer) keya_entry, "activate",
+                      G_CALLBACK (on_entry1_activate),
+                      NULL);
 
-    btn_swap = gtk_button_new_with_mnemonic (_("Swap"));
-    gtk_widget_show (btn_swap);
-    gtk_box_pack_start (GTK_BOX (hbox1), btn_swap, FALSE, TRUE, 0);
+    gtk_widget_show_all(swap_dialog);
 
-    btn_cancel_swap = gtk_button_new_with_mnemonic (_("Cancel"));
-    gtk_widget_show (btn_cancel_swap);
-    gtk_box_pack_start (GTK_BOX (hbox1), btn_cancel_swap, FALSE, FALSE, 0);
+    gint result = gtk_dialog_run (GTK_DIALOG (swap_dialog));
+    switch (result)
+    {
+    case GTK_RESPONSE_OK:
+        gtxtkeya=(char *)gtk_entry_get_text(GTK_ENTRY(keya_entry));
+        gtxtkeyb=(char *)gtk_entry_get_text(GTK_ENTRY(keyb_entry));
+        gtxtvaluea=srch(gtxtkeya);
+        gtxtvalueb=srch(gtxtkeyb);
 
-
-    g_signal_connect (G_OBJECT (btn_cancel_swap), "clicked",
-                      G_CALLBACK (on_btn_cancel_swap_clicked),
-                      (gpointer) btn_cancel_swap);
-
-    g_signal_connect (G_OBJECT (btn_swap), "clicked",
-                      G_CALLBACK (on_btn_swap_clicked),
-                      (gpointer) btn_swap);
-
-    gtk_widget_show(Swap_Keys);
-
+        tmpkey=(char *) malloc((sizeof(char) * strlen(gtxtvaluea))+1);
+        strcpy(tmpkey,gtxtvaluea);
+        for (ii=0;ii<mapcnt;ii++){
+            if (strcmp(map[ii].keyname,gtxtkeya)==0)
+                strcpy(map[ii].keyvalue,gtxtvalueb);
+            if (strcmp(map[ii].keyname,gtxtkeyb)==0)
+                strcpy(map[ii].keyvalue,tmpkey);
+        }
+        load_mappings(mapcnt);
+        break;
+    default:
+        break;
+    }
+    gtk_widget_destroy(swap_dialog);
 }
 
 static void on_btn_cancel_wrmap_clicked( GtkWidget *widget,
@@ -2128,42 +2176,44 @@ static void on_btn_writemap_clicked(gchar *filenameprefix)
     home_dir=getenv("HOME");
 
     current_mim = (char *)gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
-    if(strstr(current_mim,"inscript")==NULL && strcmp(current_mim,"English")!=0)
+    if (strstr(current_mim,"inscript")==NULL && strcmp(current_mim,"English")!=0)
     {
-       FILE *ifp;
-       char iline[80];
-       char local[3];
+        FILE *ifp;
+        char iline[80];
+        char local[4];
 
-      ifp= fopen("/usr/share/iso-codes/iso_639.tab", "r");
-      while(fgets(iline,80,ifp) != NULL)
-       {
-     	if(strstr(iline,current_mim)!=NULL)
-          {
-        	char *itoken;
-	        itoken = strtok(iline, "\t");
-	        itoken = strtok(NULL, "\t");	
-	        strcpy(local,itoken);
-	        itoken = strtok(NULL, "\t");	
-	        if(strcmp(itoken,"XX")!=0)
-	             strcpy(local,itoken);
-	        break;
-	  }
-       }
-      fclose(ifp);
-      lc=(char *) malloc(3 * sizeof(char));
-      strcpy(lc,local);  
-      printf("lc=%s\n",lc);
+        ifp= fopen("/usr/share/iso-codes/iso_639.tab", "r");
+        while (fgets(iline,80,ifp) != NULL)
+        {
+            if (strstr(iline,current_mim)!=NULL)
+            {
+                char *itoken;
+                itoken = strtok(iline, "\t");
+                itoken = strtok(NULL, "\t");
+                strcpy(local,itoken);
+                itoken = strtok(NULL, "\t");
+                if (strcmp(itoken,"XX")!=0)
+                    strcpy(local,itoken);
+                break;
+            }
+        }
+        fclose(ifp);
+        lc=(char *) malloc(4 * sizeof(char));
+        memset(lc,'\0',4);
+        strcpy(lc,local);
+        printf("lc=%s\n",lc);
 
     }
     else
     {
-    lc=(char *) malloc(3 * sizeof(char));
-     if(strcmp(current_mim,"English")==0)
-       strncpy(lc,"en",2);
-     else
-       strncpy(lc,current_mim,2);
-    printf("lc=%s\n",lc);
-    lc[2]='\0';
+        lc=(char *) malloc(4 * sizeof(char));
+        memset(lc,'\0',4);
+        if (strcmp(current_mim,"English")==0)
+            strncpy(lc,"en",2);
+        else
+            strncpy(lc,current_mim,2);
+        printf("lc=%s\n",lc);
+        lc[2]='\0';
     }
 
     sprintf(imname,"(input-method %s %s-inscript)\n\n",lc,filenameprefix);
@@ -2245,21 +2295,21 @@ static void on_btn_writemap_clicked(gchar *filenameprefix)
 
 void open_file(char *mapname)
 {
-   int maplen=0;
-   char omimfile[15];
-   char *result=NULL;
+    int maplen=0;
+    char omimfile[15];
+    char *result=NULL;
 
-   result = strtok(mapname,"/");
-   while ( strcmp(result,"m17n")!=0) {
-       result = strtok( NULL, "/" );
-   }
+    result = strtok(mapname,"/");
+    while ( strcmp(result,"m17n")!=0) {
+        result = strtok( NULL, "/" );
+    }
 
-   result = strtok( NULL, "/" );
-   maplen=strlen(result);
-   strncpy(omimfile,result,maplen-4);
-   omimfile[maplen-4]='\0';
-   gtk_combo_box_insert_text ((GtkComboBox *)combo_mim,1, omimfile);
-   gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,1);
+    result = strtok( NULL, "/" );
+    maplen=strlen(result);
+    strncpy(omimfile,result,maplen-4);
+    omimfile[maplen-4]='\0';
+    gtk_combo_box_insert_text ((GtkComboBox *)combo_mim,1, omimfile);
+    gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,1);
 }
 
 static void on_bt_opmap_clicked( GtkWidget *widget,
@@ -2274,32 +2324,32 @@ static void on_bt_opmap_clicked( GtkWidget *widget,
                       NULL);
 
     dialog = gtk_file_chooser_dialog_new ("Open Keymap File",
-				      GTK_WINDOW(Open_Map),
-				      GTK_FILE_CHOOSER_ACTION_OPEN,
-				      GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
-				      GTK_STOCK_OPEN, GTK_RESPONSE_ACCEPT,
-				      NULL);
-   gtk_file_chooser_set_current_folder( GTK_FILE_CHOOSER( dialog ) ,"/usr/share/m17n");
-   GtkFileFilter *filter = gtk_file_filter_new();
-   gtk_file_filter_set_name(filter, "m17n Keymap file (*.mim)");
-   gtk_file_filter_add_pattern(filter, "*.mim");
-   g_object_set_data( G_OBJECT( filter ), "id", GINT_TO_POINTER( 0 ) );
-   gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(dialog), filter);
+                                          GTK_WINDOW(Open_Map),
+                                          GTK_FILE_CHOOSER_ACTION_OPEN,
+                                          GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
+                                          GTK_STOCK_OPEN, GTK_RESPONSE_ACCEPT,
+                                          NULL);
+    gtk_file_chooser_set_current_folder( GTK_FILE_CHOOSER( dialog ) ,"/usr/share/m17n");
+    GtkFileFilter *filter = gtk_file_filter_new();
+    gtk_file_filter_set_name(filter, "m17n Keymap file (*.mim)");
+    gtk_file_filter_add_pattern(filter, "*.mim");
+    g_object_set_data( G_OBJECT( filter ), "id", GINT_TO_POINTER( 0 ) );
+    gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(dialog), filter);
 
-     if (gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_ACCEPT)
-      {
-       char *filename;
+    if (gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_ACCEPT)
+    {
+        char *filename;
 
-       filename = gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog));
-       gtk_widget_destroy (dialog);
+        filename = gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog));
+        gtk_widget_destroy (dialog);
 
-       open_file (filename);
-       g_free (filename);
-      }
-     else
-      {
-       gtk_widget_destroy (dialog);
-      }
+        open_file (filename);
+        g_free (filename);
+    }
+    else
+    {
+        gtk_widget_destroy (dialog);
+    }
 }
 
 static void on_bt_wrmap_clicked( GtkWidget *widget,
@@ -2330,40 +2380,46 @@ static void on_bt_wrmap_clicked( GtkWidget *widget,
     }
 
     dialog = gtk_file_chooser_dialog_new ("Write to Keymap File",
-                                      GTK_WINDOW(Open_Map),
-                                      GTK_FILE_CHOOSER_ACTION_SAVE,
-                                      GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
-                                      GTK_STOCK_SAVE, GTK_RESPONSE_ACCEPT,
-                                      NULL);
+                                          GTK_WINDOW(Open_Map),
+                                          GTK_FILE_CHOOSER_ACTION_SAVE,
+                                          GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
+                                          GTK_STOCK_SAVE, GTK_RESPONSE_ACCEPT,
+                                          NULL);
 
-   gtk_file_chooser_set_current_folder( GTK_FILE_CHOOSER( dialog ) ,sdirpath);
-   GtkFileFilter *filter = gtk_file_filter_new();
-   gtk_file_filter_set_name(filter, "m17n Keymap file (*.mim)");
-   gtk_file_filter_add_pattern(filter, "*.mim");
-   g_object_set_data( G_OBJECT( filter ), "id", GINT_TO_POINTER( 0 ) );
-   gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(dialog), filter);
+    gtk_file_chooser_set_current_folder( GTK_FILE_CHOOSER( dialog ) ,sdirpath);
+    GtkFileFilter *filter = gtk_file_filter_new();
+    gtk_file_filter_set_name(filter, "m17n Keymap file (*.mim)");
+    gtk_file_filter_add_pattern(filter, "*.mim");
+    g_object_set_data( G_OBJECT( filter ), "id", GINT_TO_POINTER( 0 ) );
+    gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(dialog), filter);
 
-     if (gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_ACCEPT)
-      {
-       char *filename;
+    if (gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_ACCEPT)
+    {
+        char *filename;
 
-       filename = gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog));
-       gtk_widget_destroy (dialog);
+        filename = gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog));
+        gtk_widget_destroy (dialog);
 
-       on_btn_writemap_clicked (basename(filename));
-      g_printf("filename to be written:-%s\n",filename);
-       g_free (filename);
-      }
-     else
-      {
-       gtk_widget_destroy (dialog);
-      }
+        on_btn_writemap_clicked (basename(filename));
+        g_printf("filename to be written:-%s\n",filename);
+        g_free (filename);
+    }
+    else
+    {
+        gtk_widget_destroy (dialog);
+    }
 
 }
 
 GtkWidget*
 create_IndicMapper (char *mapname)
 {
+    GtkWidget *label;
+    gchar     *mark;
+    gint       left, top, i;
+    gint       j, k;
+    gchar  *ltoken;
+
     IndicMapper = gtk_window_new (GTK_WINDOW_TOPLEVEL);
     gtk_window_set_title (GTK_WINDOW (IndicMapper), "iok - Indic Onscreen Keyboard");
     gtk_window_set_position (GTK_WINDOW (IndicMapper), GTK_WIN_POS_CENTER);
@@ -2375,6 +2431,8 @@ create_IndicMapper (char *mapname)
     g_signal_connect (G_OBJECT (IndicMapper), "destroy",
                       G_CALLBACK (gtk_main_quit),
                       NULL);
+    localename = getenv("LANG");
+    ltoken = strtok(localename, "_");
 
     vbox1 = gtk_vbox_new (FALSE, 0);
     gtk_widget_show (vbox1);
@@ -2390,10 +2448,10 @@ create_IndicMapper (char *mapname)
     file_menu = gtk_menu_new ();    /* Don't need to show menus */
 
     /* Create the menu items */
-    open_item = gtk_menu_item_new_with_label ("Open");
-    save_item = gtk_menu_item_new_with_label ("Save");
+    open_item = gtk_menu_item_new_with_mnemonic (_("Open"));
+    save_item = gtk_menu_item_new_with_mnemonic (_("Save"));
     separator_item = gtk_separator_menu_item_new ();
-    quit_item = gtk_menu_item_new_with_label ("Quit");
+    quit_item = gtk_menu_item_new_with_mnemonic (_("Quit"));
 
     /* Add them to the menu */
     gtk_menu_shell_append (GTK_MENU_SHELL (file_menu), open_item);
@@ -2424,8 +2482,8 @@ create_IndicMapper (char *mapname)
     keys_menu = gtk_menu_new ();    /* Don't need to show menus */
 
     /* Create the menu items */
-    reassign_item = gtk_menu_item_new_with_label ("Reassign");
-    swap_item = gtk_menu_item_new_with_label ("Swap");
+    reassign_item = gtk_menu_item_new_with_mnemonic (_("Reassign"));
+    swap_item = gtk_menu_item_new_with_mnemonic (_("Swap"));
 
     /* Add them to the menu */
     gtk_menu_shell_append (GTK_MENU_SHELL (keys_menu), reassign_item);
@@ -2445,7 +2503,7 @@ create_IndicMapper (char *mapname)
     help_menu = gtk_menu_new ();    /* Don't need to show menus */
 
     /* Create the menu items */
-    about_item = gtk_menu_item_new_with_label ("About");
+    about_item = gtk_menu_item_new_with_mnemonic (_("About"));
 
     /* Add them to the menu */
     gtk_menu_shell_append (GTK_MENU_SHELL (help_menu), about_item);
@@ -2461,13 +2519,13 @@ create_IndicMapper (char *mapname)
     gtk_box_pack_start (GTK_BOX (hbox6), menu_bar, TRUE, TRUE, 0);
     gtk_widget_show (menu_bar);
 
-    file_item = gtk_menu_item_new_with_label ("Keymap");
+    file_item = gtk_menu_item_new_with_mnemonic(_("Keymap"));
     gtk_menu_item_set_submenu (GTK_MENU_ITEM (file_item), file_menu);
     gtk_menu_bar_append (GTK_MENU_BAR (menu_bar), file_item);
-    keys_item = gtk_menu_item_new_with_label ("Keys");
+    keys_item = gtk_menu_item_new_with_mnemonic(_("Keys"));
     gtk_menu_item_set_submenu (GTK_MENU_ITEM (keys_item), keys_menu);
     gtk_menu_bar_append (GTK_MENU_BAR (menu_bar), keys_item);
-    help_item = gtk_menu_item_new_with_label ("Help");
+    help_item = gtk_menu_item_new_with_mnemonic(_("Help"));
     gtk_menu_item_set_submenu (GTK_MENU_ITEM (help_item), help_menu);
     gtk_menu_bar_append (GTK_MENU_BAR (menu_bar), help_item);
 
@@ -2475,284 +2533,358 @@ create_IndicMapper (char *mapname)
     gtk_widget_show (keys_item);
     gtk_widget_show (help_item);
 
+
+    /*Start row2 ~,1,2,3,4,5,6,7,8,9,0,-,=,backspace*/
+    left = 0;
+    top = 0;
+
     hbox1 = gtk_hbox_new (FALSE, 5);
     gtk_widget_show (hbox1);
     gtk_box_pack_start (GTK_BOX (vbox1), hbox1, TRUE, TRUE, 0);
     gtk_container_set_border_width (GTK_CONTAINER (hbox1), 2);
+    table1 = gtk_table_new( 1, 30, TRUE );
+    gtk_container_add( GTK_CONTAINER( hbox1 ), table1 );
 
     bt_back_quote = gtk_button_new_with_mnemonic (_("~\n`"));
+    gtk_table_attach( GTK_TABLE( table1 ), bt_back_quote, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_back_quote);
-    gtk_box_pack_start (GTK_BOX (hbox1), bt_back_quote, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_back_quote, GTK_CAN_FOCUS);
 
     bt_1 = gtk_button_new_with_mnemonic (_("!\n1"));
+    gtk_table_attach( GTK_TABLE( table1 ), bt_1, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_1);
-    gtk_box_pack_start (GTK_BOX (hbox1), bt_1, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_1, GTK_CAN_FOCUS);
 
     bt_2 = gtk_button_new_with_mnemonic (_("@\n2"));
+    gtk_table_attach( GTK_TABLE( table1 ), bt_2, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_2);
-    gtk_box_pack_start (GTK_BOX (hbox1), bt_2, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_2, GTK_CAN_FOCUS);
 
     bt_3 = gtk_button_new_with_mnemonic (_("#\n3"));
+    gtk_table_attach( GTK_TABLE( table1 ), bt_3, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_3);
-    gtk_box_pack_start (GTK_BOX (hbox1), bt_3, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_3, GTK_CAN_FOCUS);
 
     bt_4 = gtk_button_new_with_mnemonic (_("$\n4"));
+    gtk_table_attach( GTK_TABLE( table1 ), bt_4, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_4);
-    gtk_box_pack_start (GTK_BOX (hbox1), bt_4, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_4, GTK_CAN_FOCUS);
 
     bt_5 = gtk_button_new_with_mnemonic (_("%\n5"));
+    gtk_table_attach( GTK_TABLE( table1 ), bt_5, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_5);
-    gtk_box_pack_start (GTK_BOX (hbox1), bt_5, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_5, GTK_CAN_FOCUS);
 
     bt_6 = gtk_button_new_with_mnemonic (_("^\n6"));
+    gtk_table_attach( GTK_TABLE( table1 ), bt_6, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_6);
-    gtk_box_pack_start (GTK_BOX (hbox1), bt_6, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_6, GTK_CAN_FOCUS);
 
     bt_7 = gtk_button_new_with_mnemonic (_("&\n7"));
+    gtk_table_attach( GTK_TABLE( table1 ), bt_7, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_7);
-    gtk_box_pack_start (GTK_BOX (hbox1), bt_7, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_7, GTK_CAN_FOCUS);
 
     bt_8 = gtk_button_new_with_mnemonic (_("*\n8"));
+    gtk_table_attach( GTK_TABLE( table1 ), bt_8, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_8);
-    gtk_box_pack_start (GTK_BOX (hbox1), bt_8, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_8, GTK_CAN_FOCUS);
 
     bt_9 = gtk_button_new_with_mnemonic (_("(\n9"));
+    gtk_table_attach( GTK_TABLE( table1 ), bt_9, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_9);
-    gtk_box_pack_start (GTK_BOX (hbox1), bt_9, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_9, GTK_CAN_FOCUS);
 
     bt_0 = gtk_button_new_with_mnemonic (_(")\n0"));
+    gtk_table_attach( GTK_TABLE( table1 ), bt_0, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_0);
-    gtk_box_pack_start (GTK_BOX (hbox1), bt_0, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_0, GTK_CAN_FOCUS);
 
     bt_dash = gtk_button_new_with_mnemonic (_("_\n-"));
+    gtk_table_attach( GTK_TABLE( table1 ), bt_dash, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_dash);
-    gtk_box_pack_start (GTK_BOX (hbox1), bt_dash, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_dash, GTK_CAN_FOCUS);
 
     bt_equal = gtk_button_new_with_mnemonic (_("+\n="));
+    gtk_table_attach( GTK_TABLE( table1 ), bt_equal, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_equal);
-    gtk_box_pack_start (GTK_BOX (hbox1), bt_equal, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_equal, GTK_CAN_FOCUS);
 
     backspace_btn = gtk_button_new_with_mnemonic (_("Backspace"));
     gtk_widget_show (backspace_btn);
-    gtk_box_pack_start (GTK_BOX (hbox1), backspace_btn, TRUE, TRUE, 0);
+    gtk_table_attach( GTK_TABLE( table1 ), backspace_btn, 26, 30, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
 
+
+    /*  second row              */
+    left = 3;
     hbox2 = gtk_hbox_new (FALSE, 5);
     gtk_widget_show (hbox2);
     gtk_box_pack_start (GTK_BOX (vbox1), hbox2, TRUE, TRUE, 0);
     gtk_container_set_border_width (GTK_CONTAINER (hbox2), 2);
+    table2 = gtk_table_new( 1, 30, TRUE );
+    gtk_container_add( GTK_CONTAINER( hbox2 ), table2 );
 
     tab_btn = gtk_button_new_with_mnemonic (_(" Tab "));
+    gtk_table_attach( GTK_TABLE( table2 ), tab_btn, 0, 3, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     gtk_widget_show (tab_btn);
-    gtk_box_pack_start (GTK_BOX (hbox2), tab_btn, TRUE, TRUE, 0);
 
     bt_q = gtk_button_new_with_mnemonic (_("Q\nq"));
+    gtk_table_attach( GTK_TABLE( table2 ), bt_q, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_q);
-    gtk_box_pack_start (GTK_BOX (hbox2), bt_q, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_q, GTK_CAN_FOCUS);
 
     bt_w = gtk_button_new_with_mnemonic (_("W\nw"));
+    gtk_table_attach( GTK_TABLE( table2 ), bt_w, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_w);
-    gtk_box_pack_start (GTK_BOX (hbox2), bt_w, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_w, GTK_CAN_FOCUS);
 
     bt_e = gtk_button_new_with_mnemonic (_("E\ne"));
+    gtk_table_attach( GTK_TABLE( table2 ), bt_e, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_e);
-    gtk_box_pack_start (GTK_BOX (hbox2), bt_e, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_e, GTK_CAN_FOCUS);
 
     bt_r = gtk_button_new_with_mnemonic (_("R\nr"));
+    gtk_table_attach( GTK_TABLE( table2 ), bt_r, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_r);
-    gtk_box_pack_start (GTK_BOX (hbox2), bt_r, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_r, GTK_CAN_FOCUS);
 
     bt_t = gtk_button_new_with_mnemonic (_("T\nt"));
+    gtk_table_attach( GTK_TABLE( table2 ), bt_t, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_t);
-    gtk_box_pack_start (GTK_BOX (hbox2), bt_t, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_t, GTK_CAN_FOCUS);
 
     bt_y = gtk_button_new_with_mnemonic (_("Y\ny"));
+    gtk_table_attach( GTK_TABLE( table2 ), bt_y, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_y);
-    gtk_box_pack_start (GTK_BOX (hbox2), bt_y, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_y, GTK_CAN_FOCUS);
 
     bt_u = gtk_button_new_with_mnemonic (_("U\nu"));
+    gtk_table_attach( GTK_TABLE( table2 ), bt_u, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_u);
-    gtk_box_pack_start (GTK_BOX (hbox2), bt_u, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_u, GTK_CAN_FOCUS);
 
     bt_i = gtk_button_new_with_mnemonic (_("I\ni"));
+    gtk_table_attach( GTK_TABLE( table2 ), bt_i, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_i);
-    gtk_box_pack_start (GTK_BOX (hbox2), bt_i, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_i, GTK_CAN_FOCUS);
 
     bt_o = gtk_button_new_with_mnemonic (_("O\no"));
+    gtk_table_attach( GTK_TABLE( table2 ), bt_o, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_o);
-    gtk_box_pack_start (GTK_BOX (hbox2), bt_o, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_o, GTK_CAN_FOCUS);
 
     bt_p = gtk_button_new_with_mnemonic (_("P\np"));
+    gtk_table_attach( GTK_TABLE( table2 ), bt_p, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_p);
-    gtk_box_pack_start (GTK_BOX (hbox2), bt_p, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_p, GTK_CAN_FOCUS);
 
     bt_sq_bra_left = gtk_button_new_with_mnemonic (_("{\n["));
+    gtk_table_attach( GTK_TABLE( table2 ), bt_sq_bra_left, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_sq_bra_left);
-    gtk_box_pack_start (GTK_BOX (hbox2), bt_sq_bra_left, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_sq_bra_left, GTK_CAN_FOCUS);
 
     bt_sq_bra_right = gtk_button_new_with_mnemonic (_("}\n]"));
+    gtk_table_attach( GTK_TABLE( table2 ), bt_sq_bra_right, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_sq_bra_right);
-    gtk_box_pack_start (GTK_BOX (hbox2), bt_sq_bra_right, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_sq_bra_right, GTK_CAN_FOCUS);
 
     bt_win_slash = gtk_button_new_with_mnemonic (_("|\n\\"));
+    gtk_table_attach( GTK_TABLE( table2 ), bt_win_slash, 27, 30, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     gtk_widget_show (bt_win_slash);
-    gtk_box_pack_start (GTK_BOX (hbox2), bt_win_slash, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_win_slash, GTK_CAN_FOCUS);
 
+    /* Third row */
+    left = 4;
     hbox3 = gtk_hbox_new (FALSE, 5);
     gtk_widget_show (hbox3);
     gtk_box_pack_start (GTK_BOX (vbox1), hbox3, TRUE, TRUE, 0);
     gtk_container_set_border_width (GTK_CONTAINER (hbox3), 2);
+    table3 = gtk_table_new( 1, 30, TRUE );
+    gtk_container_add( GTK_CONTAINER( hbox3 ), table3 );
 
     caps_btn = gtk_toggle_button_new_with_mnemonic (_(" Caps "));
+    gtk_table_attach( GTK_TABLE( table3 ), caps_btn, 0, 4, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     gtk_widget_show (caps_btn);
-    gtk_box_pack_start (GTK_BOX (hbox3), caps_btn, TRUE, TRUE, 0);
 
     bt_a = gtk_button_new_with_mnemonic (_("A\na"));
+    gtk_table_attach( GTK_TABLE( table3 ), bt_a, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_a);
-    gtk_box_pack_start (GTK_BOX (hbox3), bt_a, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_a, GTK_CAN_FOCUS);
 
     bt_s = gtk_button_new_with_mnemonic (_("S\ns"));
+    gtk_table_attach( GTK_TABLE( table3 ), bt_s, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_s);
-    gtk_box_pack_start (GTK_BOX (hbox3), bt_s, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_s, GTK_CAN_FOCUS);
 
     bt_d = gtk_button_new_with_mnemonic (_("D\nd"));
+    gtk_table_attach( GTK_TABLE( table3 ), bt_d, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_d);
-    gtk_box_pack_start (GTK_BOX (hbox3), bt_d, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_d, GTK_CAN_FOCUS);
 
     bt_f = gtk_button_new_with_mnemonic (_("F\nf"));
+    gtk_table_attach( GTK_TABLE( table3 ), bt_f, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_f);
-    gtk_box_pack_start (GTK_BOX (hbox3), bt_f, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_f, GTK_CAN_FOCUS);
 
     bt_g = gtk_button_new_with_mnemonic (_("G\ng"));
+    gtk_table_attach( GTK_TABLE( table3 ), bt_g, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_g);
-    gtk_box_pack_start (GTK_BOX (hbox3), bt_g, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_g, GTK_CAN_FOCUS);
 
     bt_h = gtk_button_new_with_mnemonic (_("H\nh"));
+    gtk_table_attach( GTK_TABLE( table3 ), bt_h, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_h);
-    gtk_box_pack_start (GTK_BOX (hbox3), bt_h, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_h, GTK_CAN_FOCUS);
 
     bt_j = gtk_button_new_with_mnemonic (_("J\nj"));
+    gtk_table_attach( GTK_TABLE( table3 ), bt_j, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_j);
-    gtk_box_pack_start (GTK_BOX (hbox3), bt_j, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_j, GTK_CAN_FOCUS);
 
     bt_k = gtk_button_new_with_mnemonic (_("K\nk"));
+    gtk_table_attach( GTK_TABLE( table3 ), bt_k, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_k);
-    gtk_box_pack_start (GTK_BOX (hbox3), bt_k, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_k, GTK_CAN_FOCUS);
 
     bt_l = gtk_button_new_with_mnemonic (_("L\nl"));
+    gtk_table_attach( GTK_TABLE( table3 ), bt_l, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_l);
-    gtk_box_pack_start (GTK_BOX (hbox3), bt_l, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_l, GTK_CAN_FOCUS);
 
     bt_semi_colon = gtk_button_new_with_mnemonic (_(":\n;"));
+    gtk_table_attach( GTK_TABLE( table3 ), bt_semi_colon, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_semi_colon);
-    gtk_box_pack_start (GTK_BOX (hbox3), bt_semi_colon, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_semi_colon, GTK_CAN_FOCUS);
 
     bt_quote = gtk_button_new_with_mnemonic (_("\"\n'"));
+    gtk_table_attach( GTK_TABLE( table3 ), bt_quote, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_quote);
-    gtk_box_pack_start (GTK_BOX (hbox3), bt_quote, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_quote, GTK_CAN_FOCUS);
 
     enter_btn = gtk_button_new_with_mnemonic (_(" Enter "));
+    gtk_table_attach( GTK_TABLE( table3 ), enter_btn, 26, 30, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (enter_btn);
-    gtk_box_pack_start (GTK_BOX (hbox3), enter_btn, TRUE, TRUE, 0);
 
+    /* Fourth Row */
+    left = 5;
     hbox4 = gtk_hbox_new (FALSE, 5);
     gtk_widget_show (hbox4);
     gtk_box_pack_start (GTK_BOX (vbox1), hbox4, TRUE, TRUE, 0);
     gtk_container_set_border_width (GTK_CONTAINER (hbox4), 2);
+    table4 = gtk_table_new( 1, 30, TRUE );
+    gtk_container_add( GTK_CONTAINER( hbox4 ), table4 );
 
     l_shift_btn = gtk_toggle_button_new_with_mnemonic (_(" Shift"));
+    gtk_table_attach( GTK_TABLE( table4 ), l_shift_btn, 0, left  , top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     gtk_widget_show (l_shift_btn);
-    gtk_box_pack_start (GTK_BOX (hbox4), l_shift_btn, TRUE, TRUE, 0);
 
     bt_z = gtk_button_new_with_mnemonic (_("Z\nz"));
+    gtk_table_attach( GTK_TABLE( table4 ), bt_z, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_z);
-    gtk_box_pack_start (GTK_BOX (hbox4), bt_z, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_z, GTK_CAN_FOCUS);
 
     bt_x = gtk_button_new_with_mnemonic (_("X\nx"));
+    gtk_table_attach( GTK_TABLE( table4 ), bt_x, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_x);
-    gtk_box_pack_start (GTK_BOX (hbox4), bt_x, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_x, GTK_CAN_FOCUS);
 
     bt_c = gtk_button_new_with_mnemonic (_("C\nc"));
+    gtk_table_attach( GTK_TABLE( table4 ), bt_c, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_c);
-    gtk_box_pack_start (GTK_BOX (hbox4), bt_c, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_c, GTK_CAN_FOCUS);
 
     bt_v = gtk_button_new_with_mnemonic (_("V\nv"));
+    gtk_table_attach( GTK_TABLE( table4 ), bt_v, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_v);
-    gtk_box_pack_start (GTK_BOX (hbox4), bt_v, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_v, GTK_CAN_FOCUS);
 
     bt_b = gtk_button_new_with_mnemonic (_("B\nb"));
+    gtk_table_attach( GTK_TABLE( table4 ), bt_b, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_b);
-    gtk_box_pack_start (GTK_BOX (hbox4), bt_b, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_b, GTK_CAN_FOCUS);
 
     bt_n = gtk_button_new_with_mnemonic (_("N\nn"));
+    gtk_table_attach( GTK_TABLE( table4 ), bt_n, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_n);
-    gtk_box_pack_start (GTK_BOX (hbox4), bt_n, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_n, GTK_CAN_FOCUS);
 
     bt_m = gtk_button_new_with_mnemonic (_("M\nm"));
+    gtk_table_attach( GTK_TABLE( table4 ), bt_m, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_m);
-    gtk_box_pack_start (GTK_BOX (hbox4), bt_m, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_m, GTK_CAN_FOCUS);
 
     bt_coma = gtk_button_new_with_mnemonic (_("<\n,"));
+    gtk_table_attach( GTK_TABLE( table4 ), bt_coma, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_coma);
-    gtk_box_pack_start (GTK_BOX (hbox4), bt_coma, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_coma, GTK_CAN_FOCUS);
 
     bt_dot = gtk_button_new_with_mnemonic (_(">\n."));
+    gtk_table_attach( GTK_TABLE( table4 ), bt_dot, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_dot);
-    gtk_box_pack_start (GTK_BOX (hbox4), bt_dot, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_dot, GTK_CAN_FOCUS);
 
     bt_linux_slash = gtk_button_new_with_mnemonic (_("?\n/"));
+    gtk_table_attach( GTK_TABLE( table4 ), bt_linux_slash, left, left + 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
     gtk_widget_show (bt_linux_slash);
-    gtk_box_pack_start (GTK_BOX (hbox4), bt_linux_slash, TRUE, TRUE, 0);
-    GTK_WIDGET_UNSET_FLAGS (bt_linux_slash, GTK_CAN_FOCUS);
 
     r_shift_btn = gtk_toggle_button_new_with_mnemonic (_(" Shift"));
+    gtk_table_attach( GTK_TABLE( table4 ), r_shift_btn, 25, 30, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     gtk_widget_show (r_shift_btn);
-    gtk_box_pack_start (GTK_BOX (hbox4), r_shift_btn, TRUE, TRUE, 0);
 
     hbox9 = gtk_hbox_new (FALSE, 0);
     gtk_widget_show (hbox9);
@@ -2775,10 +2907,12 @@ create_IndicMapper (char *mapname)
     add_mimfilelist();
     gtk_widget_show (combo_mim);
 
-    if (mapname != NULL)
-        get_mappings(mapname);
+    if (strcmp(ltoken,"en")!= 0)
+        set_default_map_name(ltoken);
     else
         english_mappings();
+
+    gtk_widget_show_all( IndicMapper );
     g_signal_connect (G_OBJECT (bt_back_quote), "clicked",
                       G_CALLBACK (on_bt_back_quote_clicked), (gpointer) bt_back_quote);
     g_signal_connect (G_OBJECT (bt_1), "clicked",

@@ -1,4 +1,11 @@
 
+Release 1.1.0
+-------------------------
+- Tried different way(table widget) to draw keyboard in a window.
+- modified swap functionality interface with automatic 
+  focus change to next widget in swap dialog window.
+- load default keymap depending on current locale. 
+
 Release 1.0.9
 --------------------------
 - Reorganized menubar items.
