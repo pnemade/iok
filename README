@@ -15,6 +15,8 @@ found in /usr/share/m17n then this application will work as English on screen ke
 Other functionality this application provides is customization of system installed inscript map. User 
 can swap 2 English key values and also can reassign some other new character to existing key in keypair
 (Key,Value) from existing inscript map and write new keymaps which can be used after restarting application.
+New feature has been added to iok that will graphically swap 2 English key values in a inscript keymap by 
+just dragging first key button over second button.
 
 Users can now use their own favorite keymaps other than inscript provided those keymaps MUST be written 
 for single English key to characterpair.

@@ -1,4 +1,11 @@
 
+Release 1.2.0
+-------------------------
+- Added new feature of DragNDrop buttons on keyboard UI.
+  This is additional to swap dialog. This DragNDrop will
+  be helpful for instant keyvalues swapping for keyboard 
+  buttons.
+
 Release 1.1.0
 -------------------------
 - Tried different way(table widget) to draw keyboard in a window.

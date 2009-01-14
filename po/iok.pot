@@ -1,0 +1,411 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2009-01-14 14:27+0530\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/interface.c:1177 src/interface.c:2313
+msgid "OpenMap"
+msgstr ""
+
+#: src/interface.c:2027
+msgid "ReassignKey"
+msgstr ""
+
+#: src/interface.c:2040
+msgid "Reassign Keyvalue of Key"
+msgstr ""
+
+#: src/interface.c:2051
+msgid "to another Key"
+msgstr ""
+
+#. Don't need to show menus
+#. Create the menu items
+#: src/interface.c:2066 src/interface.c:8963
+msgid "Reassign"
+msgstr ""
+
+#: src/interface.c:2070
+msgid "Cancel"
+msgstr ""
+
+#: src/interface.c:2357
+msgid "WriteMap"
+msgstr ""
+
+#. Don't need to show menus
+#. Create the menu items
+#: src/interface.c:8929
+msgid "Open"
+msgstr ""
+
+#: src/interface.c:8930
+msgid "Save"
+msgstr ""
+
+#: src/interface.c:8932
+msgid "Quit"
+msgstr ""
+
+#: src/interface.c:8964
+msgid "Swap"
+msgstr ""
+
+#. Don't need to show menus
+#. Create the menu items
+#: src/interface.c:8984
+msgid "About"
+msgstr ""
+
+#: src/interface.c:9000
+msgid "Keymap"
+msgstr ""
+
+#: src/interface.c:9003
+msgid "Keys"
+msgstr ""
+
+#: src/interface.c:9006
+msgid "Help"
+msgstr ""
+
+#: src/interface.c:9026
+msgid ""
+"~\n"
+"`"
+msgstr ""
+
+#: src/interface.c:9032
+msgid ""
+"!\n"
+"1"
+msgstr ""
+
+#: src/interface.c:9038
+msgid ""
+"@\n"
+"2"
+msgstr ""
+
+#: src/interface.c:9044
+msgid ""
+"#\n"
+"3"
+msgstr ""
+
+#: src/interface.c:9050
+msgid ""
+"$\n"
+"4"
+msgstr ""
+
+#: src/interface.c:9056
+msgid ""
+"%\n"
+"5"
+msgstr ""
+
+#: src/interface.c:9062
+msgid ""
+"^\n"
+"6"
+msgstr ""
+
+#: src/interface.c:9068
+msgid ""
+"&\n"
+"7"
+msgstr ""
+
+#: src/interface.c:9074
+msgid ""
+"*\n"
+"8"
+msgstr ""
+
+#: src/interface.c:9080
+msgid ""
+"(\n"
+"9"
+msgstr ""
+
+#: src/interface.c:9086
+msgid ""
+")\n"
+"0"
+msgstr ""
+
+#: src/interface.c:9092
+msgid ""
+"_\n"
+"-"
+msgstr ""
+
+#: src/interface.c:9098
+msgid ""
+"+\n"
+"="
+msgstr ""
+
+#: src/interface.c:9104
+msgid "Backspace"
+msgstr ""
+
+#: src/interface.c:9120
+msgid " Tab "
+msgstr ""
+
+#: src/interface.c:9125
+msgid ""
+"Q\n"
+"q"
+msgstr ""
+
+#: src/interface.c:9131
+msgid ""
+"W\n"
+"w"
+msgstr ""
+
+#: src/interface.c:9137
+msgid ""
+"E\n"
+"e"
+msgstr ""
+
+#: src/interface.c:9143
+msgid ""
+"R\n"
+"r"
+msgstr ""
+
+#: src/interface.c:9149
+msgid ""
+"T\n"
+"t"
+msgstr ""
+
+#: src/interface.c:9155
+msgid ""
+"Y\n"
+"y"
+msgstr ""
+
+#: src/interface.c:9161
+msgid ""
+"U\n"
+"u"
+msgstr ""
+
+#: src/interface.c:9167
+msgid ""
+"I\n"
+"i"
+msgstr ""
+
+#: src/interface.c:9173
+msgid ""
+"O\n"
+"o"
+msgstr ""
+
+#: src/interface.c:9179
+msgid ""
+"P\n"
+"p"
+msgstr ""
+
+#: src/interface.c:9185
+msgid ""
+"{\n"
+"["
+msgstr ""
+
+#: src/interface.c:9191
+msgid ""
+"}\n"
+"]"
+msgstr ""
+
+#: src/interface.c:9197
+msgid ""
+"|\n"
+"\\"
+msgstr ""
+
+#: src/interface.c:9211
+msgid " Caps "
+msgstr ""
+
+#: src/interface.c:9216
+msgid ""
+"A\n"
+"a"
+msgstr ""
+
+#: src/interface.c:9222
+msgid ""
+"S\n"
+"s"
+msgstr ""
+
+#: src/interface.c:9228
+msgid ""
+"D\n"
+"d"
+msgstr ""
+
+#: src/interface.c:9234
+msgid ""
+"F\n"
+"f"
+msgstr ""
+
+#: src/interface.c:9240
+msgid ""
+"G\n"
+"g"
+msgstr ""
+
+#: src/interface.c:9246
+msgid ""
+"H\n"
+"h"
+msgstr ""
+
+#: src/interface.c:9252
+msgid ""
+"J\n"
+"j"
+msgstr ""
+
+#: src/interface.c:9258
+msgid ""
+"K\n"
+"k"
+msgstr ""
+
+#: src/interface.c:9264
+msgid ""
+"L\n"
+"l"
+msgstr ""
+
+#: src/interface.c:9270
+msgid ""
+":\n"
+";"
+msgstr ""
+
+#: src/interface.c:9276
+msgid ""
+"\"\n"
+"'"
+msgstr ""
+
+#: src/interface.c:9282
+msgid " Enter "
+msgstr ""
+
+#: src/interface.c:9297 src/interface.c:9362
+msgid " Shift"
+msgstr ""
+
+#: src/interface.c:9302
+msgid ""
+"Z\n"
+"z"
+msgstr ""
+
+#: src/interface.c:9308
+msgid ""
+"X\n"
+"x"
+msgstr ""
+
+#: src/interface.c:9314
+msgid ""
+"C\n"
+"c"
+msgstr ""
+
+#: src/interface.c:9320
+msgid ""
+"V\n"
+"v"
+msgstr ""
+
+#: src/interface.c:9326
+msgid ""
+"B\n"
+"b"
+msgstr ""
+
+#: src/interface.c:9332
+msgid ""
+"N\n"
+"n"
+msgstr ""
+
+#: src/interface.c:9338
+msgid ""
+"M\n"
+"m"
+msgstr ""
+
+#: src/interface.c:9344
+msgid ""
+"<\n"
+","
+msgstr ""
+
+#: src/interface.c:9350
+msgid ""
+">\n"
+"."
+msgstr ""
+
+#: src/interface.c:9356
+msgid ""
+"?\n"
+"/"
+msgstr ""
+
+#: src/interface.c:9371
+msgid "ToEnglish"
+msgstr ""
+
+#: src/interface.c:9375
+msgid "Space"
+msgstr ""
+
+#. TRANSLATORS: Replace this string with your names, one name per line.
+#: src/interface.c:10902
+msgid "translator-credits"
+msgstr ""
+
+#: src/interface.c:10908
+msgid "iok"
+msgstr ""
+
+#: src/interface.c:10909
+msgid "GPLv2 or later\n"
+msgstr ""
+
+#: src/support.c:90 src/support.c:114
+#, c-format
+msgid "Couldn't find pixmap file: %s"
+msgstr ""
