@@ -1010,9 +1010,8 @@ void get_mappings(char *mfile)
     char *home_dir;
     const char delims[] = "\" ()";
     char *result = NULL,*res1=NULL;
-    int linelen=0,tokcnt=0,j=0,nt=0;
+    int linelen=0,tokcnt=0;
     char *ptr,local[4],mmfile[15];
-    gchar *mimname;
     mapcnt=0;
 
     memset(local,'\0',4);
@@ -1068,7 +1067,23 @@ void get_mappings(char *mfile)
         linelen=strlen(line);
         line[linelen-1]='\0';
 
-        if (strstr(line,"(\"")!= NULL && strstr(line,"delete")==NULL)
+        //for parsing kn-kgp.mim
+        char *pline;
+        pline= (char *)malloc(80*sizeof(char));
+        memset(pline,'\0',80);
+
+        int pat=0;
+        pline=strchr(line,'(');
+        if (pline != NULL){
+            for (pat=0;pat<4;pat++)
+            {
+                pline=strchr(pline+1,'(');
+                if (pline == NULL)
+                    break;
+            }
+        }
+        // Only parse valid lines with 1:1 keypair
+        if (pline == NULL && strstr(line,"(\"")!= NULL && strstr(line,"delete")==NULL)
         {
             tokcnt=0;
             if (strstr(line,"(\"(\"")!=NULL){
@@ -1107,7 +1122,6 @@ void get_mappings(char *mfile)
                 res1=strtok( line, delim1 );
                 if (res1 == NULL)
                 {
-                    int nt=0;
                     strcpy(map[mapcnt].keyvalue,"\"");
                     mapcnt++;
                 }
@@ -1207,25 +1221,28 @@ NotValidKeymap:
     fclose(fp);
 }
 
-char* set_default_map_name(char *lcode)
+void set_default_map_name(char *lcode)
 {
     gint i=0;
     char filetopen[256];
     FILE *mfp;
-    char mline[80],*mimname,*token,fpath[256];
-    char *mlinecpy,*langname;
+    char mline[80],*mimname,*token;
+    char *mlinecpy;
 
     strcpy(filetopen,"/usr/share/m17n/");
     strcat(filetopen,lcode);
     strcat(filetopen,"-inscript.mim");
     mfp = fopen(filetopen, "r");
 
-    if ( mfp !=0 )
+    if ( mfp != NULL )
     {
+        char *langname="";
         if (fgets(mline,80,mfp) != NULL)
         {
             mlinecpy=(char *)malloc(80*sizeof(char));
             langname=(char *)malloc(20*sizeof(char));
+            memset(mlinecpy,'\0',80);
+            memset(langname,'\0',20);
 
             strcpy(mlinecpy,mline);
             token = strtok(mline, "-; ");
@@ -1267,7 +1284,6 @@ void add_mimfilelist()
     char* home_dir;
     char custom_dir_path[256];
     char mimfile[PATH_MAX+1];
-    char *lang_name;
     int mimlen=0;
     struct dirent **namelist;
     int n,cnt=0;
@@ -2157,13 +2173,6 @@ static void on_bt_swapkey_clicked( GtkWidget *widget,
     gtk_widget_destroy(swap_dialog);
 }
 
-static void on_btn_cancel_wrmap_clicked( GtkWidget *widget,
-        gpointer   data )
-{
-    gtk_widget_hide(Write_Map);
-}
-
-
 static void on_btn_writemap_clicked(gchar *filenameprefix)
 {
     char *current_mim,*lc,imname[256];
@@ -2411,7 +2420,6 @@ on_bt_back_quote_drag_data_get                  (GtkWidget       *widget,
         guint time,
         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -2452,7 +2460,6 @@ on_bt_back_quote_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -2521,7 +2528,6 @@ on_bt_back_quote_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -2549,7 +2555,6 @@ on_bt_1_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -2590,7 +2595,6 @@ on_bt_1_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -2659,7 +2663,6 @@ on_bt_1_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -2687,7 +2690,6 @@ on_bt_2_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -2728,7 +2730,6 @@ on_bt_2_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -2797,7 +2798,6 @@ on_bt_2_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -2825,7 +2825,6 @@ on_bt_3_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -2866,7 +2865,6 @@ on_bt_3_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -2935,7 +2933,6 @@ on_bt_3_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -2963,7 +2960,6 @@ on_bt_4_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -3004,7 +3000,6 @@ on_bt_4_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -3073,7 +3068,6 @@ on_bt_4_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -3101,7 +3095,6 @@ on_bt_5_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -3142,7 +3135,6 @@ on_bt_5_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -3211,7 +3203,6 @@ on_bt_5_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -3239,7 +3230,6 @@ on_bt_6_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -3280,7 +3270,6 @@ on_bt_6_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -3349,7 +3338,6 @@ on_bt_6_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -3377,7 +3365,6 @@ on_bt_7_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -3418,7 +3405,6 @@ on_bt_7_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -3487,7 +3473,6 @@ on_bt_7_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -3515,7 +3500,6 @@ on_bt_8_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -3556,7 +3540,6 @@ on_bt_8_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -3625,7 +3608,6 @@ on_bt_8_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -3653,7 +3635,6 @@ on_bt_9_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -3694,7 +3675,6 @@ on_bt_9_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -3763,7 +3743,6 @@ on_bt_9_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -3791,7 +3770,6 @@ on_bt_0_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -3832,7 +3810,6 @@ on_bt_0_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -3901,7 +3878,6 @@ on_bt_0_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -3929,7 +3905,6 @@ on_bt_dash_drag_data_get                  (GtkWidget       *widget,
         guint time,
         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -3970,7 +3945,6 @@ on_bt_dash_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -4039,7 +4013,6 @@ on_bt_dash_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -4067,7 +4040,6 @@ on_bt_equal_drag_data_get                  (GtkWidget       *widget,
         guint time,
         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -4108,7 +4080,6 @@ on_bt_equal_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -4177,7 +4148,6 @@ on_bt_equal_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -4205,7 +4175,6 @@ on_bt_q_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -4246,7 +4215,6 @@ on_bt_q_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -4315,7 +4283,6 @@ on_bt_q_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -4343,7 +4310,6 @@ on_bt_w_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -4384,7 +4350,6 @@ on_bt_w_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -4453,7 +4418,6 @@ on_bt_w_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -4481,7 +4445,6 @@ on_bt_e_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -4522,7 +4485,6 @@ on_bt_e_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -4591,7 +4553,6 @@ on_bt_e_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -4619,7 +4580,6 @@ on_bt_r_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -4660,7 +4620,6 @@ on_bt_r_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -4729,7 +4688,6 @@ on_bt_r_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -4757,7 +4715,6 @@ on_bt_t_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -4798,7 +4755,6 @@ on_bt_t_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -4867,7 +4823,6 @@ on_bt_t_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -4895,7 +4850,6 @@ on_bt_y_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -4936,7 +4890,6 @@ on_bt_y_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -5005,7 +4958,6 @@ on_bt_y_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -5033,7 +4985,6 @@ on_bt_u_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -5074,7 +5025,6 @@ on_bt_u_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -5143,7 +5093,6 @@ on_bt_u_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -5171,7 +5120,6 @@ on_bt_i_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -5212,7 +5160,6 @@ on_bt_i_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -5281,7 +5228,6 @@ on_bt_i_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -5309,7 +5255,6 @@ on_bt_o_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -5350,7 +5295,6 @@ on_bt_o_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -5419,7 +5363,6 @@ on_bt_o_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -5447,7 +5390,6 @@ on_bt_p_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -5488,7 +5430,6 @@ on_bt_p_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -5557,7 +5498,6 @@ on_bt_p_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -5585,7 +5525,6 @@ on_bt_sq_bra_left_drag_data_get                  (GtkWidget       *widget,
         guint time,
         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -5626,7 +5565,6 @@ on_bt_sq_bra_left_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -5695,7 +5633,6 @@ on_bt_sq_bra_left_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -5723,7 +5660,6 @@ on_bt_sq_bra_right_drag_data_get                  (GtkWidget       *widget,
         guint time,
         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -5764,7 +5700,6 @@ on_bt_sq_bra_right_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -5833,7 +5768,6 @@ on_bt_sq_bra_right_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -5861,7 +5795,6 @@ on_bt_win_slash_drag_data_get                  (GtkWidget       *widget,
         guint time,
         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -5902,7 +5835,6 @@ on_bt_win_slash_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -5971,7 +5903,6 @@ on_bt_win_slash_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -5999,7 +5930,6 @@ on_bt_a_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -6040,7 +5970,6 @@ on_bt_a_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -6109,7 +6038,6 @@ on_bt_a_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -6137,7 +6065,6 @@ on_bt_s_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -6178,7 +6105,6 @@ on_bt_s_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -6247,7 +6173,6 @@ on_bt_s_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -6275,7 +6200,6 @@ on_bt_d_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -6316,7 +6240,6 @@ on_bt_d_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -6385,7 +6308,6 @@ on_bt_d_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -6413,7 +6335,6 @@ on_bt_f_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -6454,7 +6375,6 @@ on_bt_f_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -6523,7 +6443,6 @@ on_bt_f_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -6551,7 +6470,6 @@ on_bt_g_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -6592,7 +6510,6 @@ on_bt_g_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -6661,7 +6578,6 @@ on_bt_g_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -6689,7 +6605,6 @@ on_bt_h_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -6730,7 +6645,6 @@ on_bt_h_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -6799,7 +6713,6 @@ on_bt_h_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -6827,7 +6740,6 @@ on_bt_j_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -6868,7 +6780,6 @@ on_bt_j_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -6937,7 +6848,6 @@ on_bt_j_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -6965,7 +6875,6 @@ on_bt_k_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -7006,7 +6915,6 @@ on_bt_k_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -7075,7 +6983,6 @@ on_bt_k_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -7103,7 +7010,6 @@ on_bt_l_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -7144,7 +7050,6 @@ on_bt_l_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -7213,7 +7118,6 @@ on_bt_l_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -7241,7 +7145,6 @@ on_bt_semi_colon_drag_data_get                  (GtkWidget       *widget,
         guint time,
         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -7282,7 +7185,6 @@ on_bt_semi_colon_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -7351,7 +7253,6 @@ on_bt_semi_colon_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -7379,7 +7280,6 @@ on_bt_quote_drag_data_get                  (GtkWidget       *widget,
         guint time,
         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -7420,7 +7320,6 @@ on_bt_quote_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -7489,7 +7388,6 @@ on_bt_quote_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -7517,7 +7415,6 @@ on_bt_z_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -7558,7 +7455,6 @@ on_bt_z_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -7627,7 +7523,6 @@ on_bt_z_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -7655,7 +7550,6 @@ on_bt_x_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -7696,7 +7590,6 @@ on_bt_x_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -7765,7 +7658,6 @@ on_bt_x_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -7793,7 +7685,6 @@ on_bt_c_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -7834,7 +7725,6 @@ on_bt_c_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -7903,7 +7793,6 @@ on_bt_c_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -7931,7 +7820,6 @@ on_bt_v_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -7972,7 +7860,6 @@ on_bt_v_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -8041,7 +7928,6 @@ on_bt_v_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -8069,7 +7955,6 @@ on_bt_b_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -8110,7 +7995,6 @@ on_bt_b_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -8179,7 +8063,6 @@ on_bt_b_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -8207,7 +8090,6 @@ on_bt_n_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -8248,7 +8130,6 @@ on_bt_n_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -8317,7 +8198,6 @@ on_bt_n_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -8345,7 +8225,6 @@ on_bt_m_drag_data_get                  (GtkWidget       *widget,
                                         guint time,
                                         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -8386,7 +8265,6 @@ on_bt_m_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -8455,7 +8333,6 @@ on_bt_m_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -8483,7 +8360,6 @@ on_bt_coma_drag_data_get                  (GtkWidget       *widget,
         guint time,
         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -8524,7 +8400,6 @@ on_bt_coma_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -8593,7 +8468,6 @@ on_bt_coma_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -8621,7 +8495,6 @@ on_bt_dot_drag_data_get                  (GtkWidget       *widget,
         guint time,
         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -8662,7 +8535,6 @@ on_bt_dot_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -8731,7 +8603,6 @@ on_bt_dot_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -8759,7 +8630,6 @@ on_bt_linux_slash_drag_data_get                  (GtkWidget       *widget,
         guint time,
         gpointer         user_data)
 {
-    const gchar *name = gtk_widget_get_name (widget);
     wchar_t ktxt[3];
     gchar *sbtn;
 
@@ -8800,7 +8670,6 @@ on_bt_linux_slash_drag_data_received             (GtkWidget       *widget,
     gboolean dnd_success = FALSE;
     gboolean delete_selection_data = FALSE;
 
-    const gchar *name = gtk_widget_get_name (widget);
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
     strcpy(ktxt,sbtn);
 
@@ -8869,7 +8738,6 @@ on_bt_linux_slash_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
-    const gchar *name = gtk_widget_get_name (widget);
 
     is_valid_drop_site = TRUE;
     if (context-> targets)
@@ -8892,10 +8760,7 @@ on_bt_linux_slash_drag_drop  (GtkWidget       *widget,
 GtkWidget*
 create_IndicMapper (char *mapname)
 {
-    GtkWidget *label;
-    gchar     *mark;
-    gint       left, top, i;
-    gint       j, k;
+    gint       left, top;
     gchar  *ltoken;
 
     IndicMapper = gtk_window_new (GTK_WINDOW_TOPLEVEL);
