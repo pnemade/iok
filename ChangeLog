@@ -1,11 +1,16 @@
 
+Release 1.2.1
+------------------------
+- Make iok UI to be always on top
+- Add tooltips to iok UI
+- when used toggle "ToEnglish" inactivate keyboard selection list. 
+
 Release 1.2.0
 -------------------------
 - Added new feature of DragNDrop buttons on keyboard UI.
   This is additional to swap dialog. This DragNDrop will
   be helpful for instant keyvalues swapping for keyboard 
   buttons.
-- Enable parsing for kn-kgp.mim keymap
 
 Release 1.1.0
 -------------------------

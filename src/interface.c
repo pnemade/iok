@@ -175,7 +175,7 @@ GtkWidget *btn_cancel_wrmap;
 GtkWidget *menu_bar;
 GtkWidget *file_menu,*keys_menu,*help_menu,*file_item,*keys_item,*help_item;
 GtkWidget *menu_items,*separator_item,*open_item,*save_item,*advopt_item,*quit_item,*reassign_item,*swap_item,*about_item;
-
+GtkTooltips *tooltips;
 
 typedef struct
 {
@@ -1074,7 +1074,7 @@ void get_mappings(char *mfile)
 
         int pat=0;
         pline=strchr(line,'(');
-        if (pline != NULL){
+        if (pline != NULL && strstr(pline,"\(\"V\") \(\"W\"\) \(\"Y\") \(\"Z\")")== NULL){
             for (pat=0;pat<4;pat++)
             {
                 pline=strchr(pline+1,'(');
@@ -1950,6 +1950,7 @@ static void on_keyswitch_btn_clicked( GtkWidget *widget,
 {
     gchar *current_mim,*mimname;
     gint i=0;
+    gchar tt_msg[255];
 
     current_mim= gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
     strcpy(toggle_keymap,current_mim);
@@ -1966,12 +1967,27 @@ static void on_keyswitch_btn_clicked( GtkWidget *widget,
                 english_shift_mappings(0);
         }
         gtk_button_set_label((GtkButton *)keyswitch_btn,toggle_keymap);
+        gtk_widget_set_sensitive((GtkComboBox *)combo_mim,FALSE );
+        tooltips = gtk_tooltips_new ();
+        memset(tt_msg,'\0',255);
+        sprintf(tt_msg,"Click on Toggle button labeled %s to activate this",toggle_keymap);
+        gtk_tooltips_set_tip (tooltips, combo_mim, _(tt_msg), NULL);
+	tooltips = gtk_tooltips_new ();
+        memset(tt_msg,'\0',255);
+        sprintf(tt_msg,"Switch to %s keymap",toggle_keymap);
+        gtk_tooltips_set_tip (tooltips, (GtkButton *)keyswitch_btn, _(tt_msg), NULL);
+
     }
 
     if (strcmp(current_mim,"English")==0 && strcmp(gtk_button_get_label((GtkButton *)keyswitch_btn),"ToEnglish")!=0)
     {
         clear_mappings();
         get_mappings((char *)gtk_button_get_label((GtkButton *)keyswitch_btn));
+        gtk_widget_set_sensitive((GtkComboBox *)combo_mim, TRUE);
+  	tooltips = gtk_tooltips_new ();
+        gtk_tooltips_set_tip (tooltips, combo_mim, _("Select the language in which you want to write"), NULL);
+	tooltips = gtk_tooltips_new ();
+        gtk_tooltips_set_tip (tooltips, keyswitch_btn, _("Change to English Keyboard"), NULL);
 
         while (1)
         {
@@ -2018,11 +2034,14 @@ static void on_btn_reassign_reakey_clicked( GtkWidget *widget,
     gtxtvaluea=srch(gtxtkeya);
     gtxtvalueb=srch(gtxtkeyb);
 
+    if(strlen(gtxtvaluea)>=1 && strlen(gtxtvalueb)>=1 )
+     {
     for (ii=0;ii<mapcnt;ii++){
         if (strcmp(map[ii].keyname,gtxtkeyb)==0)
             strcpy(map[ii].keyvalue,gtxtvaluea);
     }
     load_mappings(mapcnt);
+    }
     gtk_widget_hide(Reassign_Key);
 
 }
@@ -2041,9 +2060,6 @@ static void on_bt_reakey_clicked( GtkWidget *widget,
 
     Reassign_Key = gtk_window_new (GTK_WINDOW_TOPLEVEL);
     gtk_window_set_title (GTK_WINDOW (Reassign_Key), _("ReassignKey"));
-    g_signal_connect (G_OBJECT (Reassign_Key), "destroy",
-                      G_CALLBACK (gtk_main_quit),
-                      NULL);
 
     vbox1 = gtk_vbox_new (FALSE, 0);
     gtk_widget_show (vbox1);
@@ -8770,6 +8786,7 @@ create_IndicMapper (char *mapname)
     gtk_window_set_decorated(GTK_WINDOW(IndicMapper), TRUE);
     gtk_window_set_accept_focus(GTK_WINDOW(IndicMapper), FALSE);
     gtk_window_set_resizable (GTK_WINDOW (IndicMapper), FALSE);
+    gtk_window_set_keep_above(GTK_WINDOW(IndicMapper), TRUE);
 
     g_signal_connect (G_OBJECT (IndicMapper), "destroy",
                       G_CALLBACK (gtk_main_quit),
@@ -8792,9 +8809,17 @@ create_IndicMapper (char *mapname)
 
     /* Create the menu items */
     open_item = gtk_menu_item_new_with_mnemonic (_("Open"));
+    tooltips = gtk_tooltips_new ();
+    gtk_tooltips_set_tip (tooltips, open_item, _("Open a Keymap that is not listed in a combobox"), NULL);
+
     save_item = gtk_menu_item_new_with_mnemonic (_("Save"));
+    tooltips = gtk_tooltips_new ();
+    gtk_tooltips_set_tip (tooltips, save_item, _("Save current state of loaded keymap to new a keymap"), NULL);
+
     separator_item = gtk_separator_menu_item_new ();
     quit_item = gtk_menu_item_new_with_mnemonic (_("Quit"));
+    tooltips = gtk_tooltips_new ();
+    gtk_tooltips_set_tip (tooltips, quit_item, _("Close iok application"), NULL);
 
     /* Add them to the menu */
     gtk_menu_shell_append (GTK_MENU_SHELL (file_menu), open_item);
@@ -8826,7 +8851,12 @@ create_IndicMapper (char *mapname)
 
     /* Create the menu items */
     reassign_item = gtk_menu_item_new_with_mnemonic (_("Reassign"));
+    tooltips = gtk_tooltips_new ();
+    gtk_tooltips_set_tip (tooltips, reassign_item, _("Reassign key value of some key to some other key"), NULL);
+
     swap_item = gtk_menu_item_new_with_mnemonic (_("Swap"));
+    tooltips = gtk_tooltips_new ();
+    gtk_tooltips_set_tip (tooltips, swap_item, _("Swap key values between any 2 keys in loaded keymap"), NULL);
 
     /* Add them to the menu */
     gtk_menu_shell_append (GTK_MENU_SHELL (keys_menu), reassign_item);
@@ -8847,6 +8877,9 @@ create_IndicMapper (char *mapname)
 
     /* Create the menu items */
     about_item = gtk_menu_item_new_with_mnemonic (_("About"));
+    tooltips = gtk_tooltips_new ();
+    gtk_tooltips_set_tip (tooltips, about_item, _("About iok application"), NULL);
+
 
     /* Add them to the menu */
     gtk_menu_shell_append (GTK_MENU_SHELL (help_menu), about_item);
@@ -9234,6 +9267,8 @@ create_IndicMapper (char *mapname)
     gtk_box_pack_start (GTK_BOX (vbox1), hbox9, TRUE, TRUE, 0);
 
     keyswitch_btn = gtk_button_new_with_mnemonic (_("ToEnglish"));
+    tooltips = gtk_tooltips_new ();
+    gtk_tooltips_set_tip (tooltips, keyswitch_btn, _("Change to English Keyboard"), NULL);
     gtk_widget_show (keyswitch_btn);
     gtk_box_pack_start (GTK_BOX (hbox9), keyswitch_btn, TRUE, TRUE, 0);
 
@@ -9243,6 +9278,8 @@ create_IndicMapper (char *mapname)
     gtk_widget_set_size_request (space_btn, 350, -1);
 
     combo_mim = gtk_combo_box_new_text ();
+    tooltips = gtk_tooltips_new ();
+    gtk_tooltips_set_tip (tooltips, combo_mim, _("Select the language in which you want to write"), NULL);
     gtk_box_pack_start (GTK_BOX (hbox9), combo_mim, TRUE, TRUE, 0);
     g_signal_connect (G_OBJECT (combo_mim), "changed",
                       G_CALLBACK (on_combo_mim_changed),
