@@ -1,4 +1,15 @@
 
+Release 1.3.1
+------------------------
+- Added Fn keys.
+- improve keymap loading faster.
+- Enhance open_file function.
+- Make non-supported keymaps added to end of combo list.
+
+Release 1.3.0
+-------------------------
+- Add partial xkb layout parsing support
+
 Release 1.2.1
 ------------------------
 - Make iok UI to be always on top

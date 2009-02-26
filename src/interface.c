@@ -67,7 +67,21 @@ GtkWidget *table4;
 GtkWidget *table5;
 GtkWidget *table6;
 GtkWidget *hbox1;
+GtkWidget *btn_esc;
 GtkWidget *bt_back_quote;
+GtkWidget *bt_f1;
+GtkWidget *bt_f2;
+GtkWidget *bt_f3;
+GtkWidget *bt_f4;
+GtkWidget *bt_f5;
+GtkWidget *bt_f6;
+GtkWidget *bt_f7;
+GtkWidget *bt_f8;
+GtkWidget *bt_f9;
+GtkWidget *bt_f10;
+GtkWidget *bt_f11;
+GtkWidget *bt_f12;
+
 GtkWidget *bt_1;
 GtkWidget *bt_2;
 GtkWidget *bt_3;
@@ -133,7 +147,7 @@ GtkWidget *bt_reakey;
 GtkWidget *bt_swapkey;
 GtkWidget *combo_mim;
 GtkWidget *hbox6;
-int mapcnt=0,ii=0,mimcnt=0;
+int ii=0,mimcnt=0;
 char *localename;
 char lname[20];
 char line[25];
@@ -153,7 +167,7 @@ GtkWidget *btn_cancel_swap;
 GtkWidget *slabel;
 wchar_t *tmpkey;
 
-char *gtxtkeya,*gtxtkeyb,toggle_keymap[25];
+char *gtxtkeya,*gtxtkeyb,toggle_keymap[35];
 wchar_t *gtxtvaluea,*gtxtvalueb;
 GtkWidget *Reassign_Key;
 GtkWidget *lbl_rk1;
@@ -177,13 +191,129 @@ GtkWidget *file_menu,*keys_menu,*help_menu,*file_item,*keys_item,*help_item;
 GtkWidget *menu_items,*separator_item,*open_item,*save_item,*advopt_item,*quit_item,*reassign_item,*swap_item,*about_item;
 GtkTooltips *tooltips;
 
+char *mlinecpy,*langname;
+
+char *row1 = "1234567890-+";
+char *row2 = "qwertyuiop[]";
+char *row3 = "asdfghjkl;'";
+char *row4 = "<zxcvbnm,./";
+
+
+char *maplist[50];
+
+char *spl_sym[][2]={
+    {"apostrophe", "U0027"},
+    {"asciitilde", "U007E"},
+    {"exclam", "U0021"},
+    {"at", "U0040"},
+    {"numbersign", "U0023"},
+    {"dollar", "U0024"},
+    {"percent", "U0025"},
+    {"asciicircum", "U005E"},
+    {"ampersand", "U0026"},
+    {"asterisk", "U002A"},
+    {"parenleft", "U0028"},
+    {"parenright", "U0029"},
+    {"minus", "U002D"},
+    {"underscore", "U005F"},
+    {"equal", "U003D"},
+    {"plus", "U002B"},
+    {"grave", "U0060"},
+    {"BackSpace", "UFF08"},
+    {"semicolon", "U003B"},
+    {"colon", "U003A"},
+    {"quoteright", "U0027"},
+    {"quotedbl", "U0022"},
+    {"comma", "U002C"},
+    {"period", "U002E"},
+    {"slash", "U002F"},
+    {"question", "U003F"},
+    {"bracketleft", "U005B"},
+    {"bracketright", "U005D"},
+    {"braceleft", "U007B"},
+    {"braceright", "U007D"},
+    {"gur_visarga", "U0020"},
+
+    {NULL,NULL}
+};
+
+char *key_map[][3]={
+    {"TLDE", "`", "~"},
+
+    {"AE01", "1", "!"},
+    {"AE02", "2", "@"},
+    {"AE03", "3", "#"},
+    {"AE04", "4", "$"},
+    {"AE05", "5", "%"},
+    {"AE06", "6", "^"},
+    {"AE07", "7", "&"},
+    {"AE08", "8", "*"},
+    {"AE09", "9", "("},
+    {"AE10", "0", ")"},
+    {"AE11", "-", "_"},
+    {"AE12", "=", "+"},
+
+    {"AD01", "q", "Q"},
+    {"AD02", "w", "W"},
+    {"AD03", "e", "E"},
+    {"AD04", "r", "R"},
+    {"AD05", "t", "T"},
+    {"AD06", "y", "Y"},
+    {"AD07", "u", "U"},
+    {"AD08", "i", "I"},
+    {"AD09", "o", "O"},
+    {"AD10", "p", "P"},
+    {"AD11", "[", "{"},
+    {"AD12", "]", "}"},
+    {"BKSL", "|", "\\"},
+
+    {"AC01", "a", "A"},
+    {"AC02", "s", "S"},
+    {"AC03", "d", "D"},
+    {"AC04", "f", "F"},
+    {"AC05", "g", "G"},
+    {"AC06", "h", "H"},
+    {"AC07", "j", "J"},
+    {"AC08", "k", "K"},
+    {"AC09", "l", "L"},
+    {"AC10", ";", ":"},
+    {"AC11", "'", "\""},
+
+    {"AB01", "z", "Z"},
+    {"AB02", "x", "X"},
+    {"AB03", "c", "C"},
+    {"AB04", "v", "V"},
+    {"AB05", "b", "B"},
+    {"AB06", "n", "N"},
+    {"AB07", "m", "M"},
+    {"AB08", ",", "<"},
+    {"AB09", ".", ">"},
+    {"AB10", "/", "?"},
+
+    {NULL,NULL}
+};
+
 typedef struct
 {
     char keyname[1];
     wchar_t keyvalue[3];
 } Mappings;
 
+
 Mappings map[95];
+
+typedef struct
+{
+    char xkeynamel[1];
+    char xkeynameu[1];
+    char xkeyvaluel[15];
+    char xkeyvalueu[15];
+} xMappings;
+
+
+xMappings xmap[50];
+
+int mapcnt=0,xmapcnt=0;
 
 char* srch(char *searchkey)
 {
@@ -208,6 +338,14 @@ void clear_mappings()
     {
         memset(map[clr].keyname,'\0',1);
         wmemset(map[clr].keyvalue,'\0',3);
+    }
+
+    for (clr=0;clr<50;clr++)
+    {
+        memset(xmap[clr].xkeynamel,'\0',1);
+        memset(xmap[clr].xkeyvaluel,'\0',1);
+        memset(xmap[clr].xkeynameu,'\0',15);
+        memset(xmap[clr].xkeyvalueu,'\0',15);
     }
 
     mapcnt=0;
@@ -1000,9 +1138,148 @@ void english_mappings()
     strcpy(map[mapcnt++].keyvalue,"/");
 }
 
+void get_xkb_mappings(char *mfile)
+{
+    FILE *ifp;
+    int i=0,j=0;
+    char iline[80];
+    char mmfile[25];
+    char *ntoken;
+    char *itoken;
+
+    strcpy(mmfile,mfile+4);
+    xmapcnt=0;
+    ifp= fopen("/usr/share/X11/xkb/symbols/in", "r");
+    while (fgets(iline,80,ifp) != NULL)
+    {
+        if (strstr(iline,"xkb_symbols")!=NULL)
+        {
+            ntoken=(char *) malloc(sizeof(char) * 25);
+            memset(ntoken,'\0',25);
+            ntoken = strtok(iline, " ");
+            ntoken = strtok(NULL, " \"");
+        }
+
+        if (strstr(iline,"name[Group1]")!=NULL)
+        {
+            if (strcmp(iline,"\tname[Group1]=\"India\";\n")==0)
+            {
+                itoken=(char *) malloc(sizeof(char) * 7);
+                memset(itoken,'\0',7);
+                strcpy(itoken,"India");
+            }
+            else
+            {
+                itoken = strtok(iline, " \t");
+                itoken = strtok(NULL, "=\" ");
+                itoken = strtok(NULL, " ");
+                itoken = strtok(NULL, "\";");
+
+            }
+
+            //Start actual parsing of map
+            if (strcmp(itoken,mmfile)==0 )
+            {
+                while (fgets(iline,80,ifp) != NULL)
+                {
+                    if (strcmp(iline,"};\n")==0)
+                        break;
+                    else
+                    {
+                        char *ktoken,*ktokenl,*ktokenu,*ktokenn;
+                        if (strstr(iline,"key <")!=NULL && iline[0]!='/' && strstr(iline,"RALT")==NULL)
+                        {
+                            i=0;
+                            ktoken = strtok(iline, " \t");
+                            ktokenn = strtok(NULL, " <>");
+                            ktoken = strtok(NULL, " \t{}");
+                            ktokenl = strtok(NULL, " ,\t");
+                            if (strstr(ktokenl,"U")==NULL )
+                            {
+                                for (j=0;j<31;j++)
+                                    if (strcmp(ktokenl,spl_sym[j][0])==0){
+                                        strcpy(ktokenl,spl_sym[j][1]);
+                                    }
+                            }
+
+                            ktokenu = strtok(NULL, " ,\t]\\");
+                            if (strstr(ktokenu,"U")==NULL )
+                            {
+                                for (j=0;j<31;j++)
+                                    if (strcmp(ktokenu,spl_sym[j][0])==0){
+                                        strcpy(ktokenu,spl_sym[j][1]);
+                                    }
+                            }
+
+                            if (strstr(ktokenn,"AE")!=NULL || strstr(ktokenn,"AD")!=NULL || strstr(ktokenn,"BKSL")!=NULL || strstr(ktokenn,"AC")!=NULL || (strstr(ktokenn,"AB")!=NULL && strstr(ktokenn,"TAB")==NULL ) || strstr(ktokenn,"TLDE")!=NULL )
+                            {
+                                for (j=0;j<47;j++)
+                                    if (strcmp(ktokenn,key_map[j][0])==0){
+                                        strncpy(xmap[xmapcnt].xkeynamel,key_map[j][1],1);
+                                        strncpy(xmap[xmapcnt].xkeynameu,key_map[j][2],1);
+                                    }
+
+                                if (strcmp(ktokenl,"]")!=0)
+                                    strcpy(xmap[xmapcnt].xkeyvaluel,ktokenl);
+                                else
+                                    strcpy(xmap[xmapcnt].xkeyvaluel,"");
+                                if (strcmp(ktokenu,"]")!=0 && strcmp(ktokenu,"};\n")!=0 )
+                                    strcpy(xmap[xmapcnt].xkeyvalueu,ktokenu);
+                                else
+                                    strcpy(xmap[xmapcnt].xkeyvalueu,"");
+
+                                xmapcnt++;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+
+    int ii=0,c=0;
+    for (ii=0,c=0;ii<xmapcnt;ii++,c++)
+    {
+        char buf[7];
+        memset(buf,'\0',7);
+        int len=0,unidec=0;
+
+        strncpy(map[c].keyname,xmap[ii].xkeynamel,1);
+        strncpy(map[c+1].keyname,xmap[ii].xkeynameu,1);
+
+        if (strstr(xmap[ii].xkeyvaluel,"U")!=NULL )
+        {
+            unidec=strtol(xmap[ii].xkeyvaluel+1, 0, 16);
+            len = g_unichar_to_utf8 ((char *)unidec, buf);
+            buf[len] = '\0';
+            strcpy(map[c].keyvalue,buf);
+        }
+        else
+        {
+            strcpy(map[c].keyvalue,xmap[ii].xkeyvaluel);
+        }
+        memset(buf,'\0',7);
+        if (strstr(xmap[ii].xkeyvalueu,"U")!=NULL )
+        {
+            unidec=strtol(xmap[ii].xkeyvalueu+1, 0, 16);
+            len = g_unichar_to_utf8 ((char *)unidec, buf);
+            buf[len] = '\0';
+            strcpy(map[c+1].keyvalue,buf);
+        }
+        else
+        {
+            strcpy(map[c+1].keyvalue,xmap[ii].xkeyvalueu);
+        }
+        c++;
+    }
+
+    mapcnt=xmapcnt*2;
+}
 
 void get_mappings(char *mfile)
 {
+
 
     FILE *fp,*ifp;
     char line[80],iline[80];
@@ -1017,208 +1294,216 @@ void get_mappings(char *mfile)
     memset(local,'\0',4);
     memset(mmfile,'\0',15);
 
-    /*Langname to keymapname*/
-    ifp= fopen("/usr/share/iso-codes/iso_639.tab", "r");
-    while (fgets(iline,80,ifp) != NULL)
+    if (strstr(mfile,"xkb-")!=NULL)
     {
-        if (strstr(iline,mfile)!=NULL)
-        {
-            char *itoken;
-            itoken = strtok(iline, "\t");
-            itoken = strtok(NULL, "\t");
-            strcpy(local,itoken);
-            itoken = strtok(NULL, "\t");
-            if (strcmp(itoken,"XX")!=0)
-                strcpy(local,itoken);
-            break;
-        }
+        get_xkb_mappings(mfile);
+        load_mappings();
     }
-    fclose(ifp);
-    sprintf(mmfile,"%s-inscript",local);
-
-    if (local[0] == '\0')
-    {
-        home_dir=getenv("HOME");
-        strcpy(hfile_path,home_dir);
-        strcat(hfile_path,"/.m17n/");
-        strncat(hfile_path,mfile,strlen(mfile));
-        strcat(hfile_path,".mim");
-
-        strcpy(mfile_path,"/usr/share/m17n/");
-        strncat(mfile_path,mfile,strlen(mfile));
-        strcat(mfile_path,".mim");
-    }
-    else {
-        strcpy(mfile_path,"/usr/share/m17n/");
-        strncat(mfile_path,mmfile,strlen(mmfile));
-        strcat(mfile_path,".mim");
-    }
-
-    struct stat buf;
-
-    if ( stat ( mfile_path, &buf ) == 0 )
-        fp = fopen(mfile_path, "r");
-    else if ( stat ( hfile_path, &buf ) == 0 )
-        fp = fopen(hfile_path, "r");
     else
-        exit(0);
-    while (fgets(line,80,fp) != NULL)
     {
-        linelen=strlen(line);
-        line[linelen-1]='\0';
-
-        //for parsing kn-kgp.mim
-        char *pline;
-        pline= (char *)malloc(80*sizeof(char));
-        memset(pline,'\0',80);
-
-        int pat=0;
-        pline=strchr(line,'(');
-        if (pline != NULL && strstr(pline,"\(\"V\") \(\"W\"\) \(\"Y\") \(\"Z\")")== NULL){
-            for (pat=0;pat<4;pat++)
+        /*Langname to keymapname*/
+        ifp= fopen("/usr/share/iso-codes/iso_639.tab", "r");
+        while (fgets(iline,80,ifp) != NULL)
+        {
+            if (strstr(iline,mfile)!=NULL)
             {
-                pline=strchr(pline+1,'(');
-                if (pline == NULL)
-                    break;
+                char *itoken;
+                itoken = strtok(iline, "\t");
+                itoken = strtok(NULL, "\t");
+                strcpy(local,itoken);
+                itoken = strtok(NULL, "\t");
+                if (strcmp(itoken,"XX")!=0)
+                    strcpy(local,itoken);
+                break;
             }
         }
-        // Only parse valid lines with 1:1 keypair
-        if (pline == NULL && strstr(line,"(\"")!= NULL && strstr(line,"delete")==NULL)
+        fclose(ifp);
+        sprintf(mmfile,"%s-inscript",local);
+
+        if (local[0] == '\0')
         {
-            tokcnt=0;
-            if (strstr(line,"(\"(\"")!=NULL){
-                char delim1[]="\" )";
-                strncpy(map[mapcnt].keyname,"(",1);
-                res1=strtok( line, delim1 );
-                if (res1[0]=='?'&& strlen(res1)!=1){
-                    ptr=strchr(res1,'?');
-                    *ptr++='\0';
-                    strcpy(map[mapcnt].keyvalue,ptr);
-                }
-                else{
-                    strcpy(map[mapcnt].keyvalue,res1);
-                }
-                mapcnt++;
+            home_dir=getenv("HOME");
+            strcpy(hfile_path,home_dir);
+            strcat(hfile_path,"/.m17n/");
+            strncat(hfile_path,mfile,strlen(mfile));
+            strcat(hfile_path,".mim");
 
-            }
-            if (strstr(line,"(\")\"")!=NULL){
-                char delim1[]="\" (";
-                strncpy(map[mapcnt].keyname,")",1);
-                res1=strtok( line, delim1 );
-                if (res1[0]=='?'&& strlen(res1)!=1){
-                    ptr=strchr(res1,'?');
-                    *ptr++='\0';
-                    strcpy(map[mapcnt].keyvalue,ptr);
-                }
-                else{
-                    strcpy(map[mapcnt].keyvalue,res1);
-                }
-                mapcnt++;
-            }
+            strcpy(mfile_path,"/usr/share/m17n/");
+            strncat(mfile_path,mfile,strlen(mfile));
+            strcat(mfile_path,".mim");
+        }
+        else {
+            strcpy(mfile_path,"/usr/share/m17n/");
+            strncat(mfile_path,mmfile,strlen(mmfile));
+            strcat(mfile_path,".mim");
+        }
 
-            if (strstr(line,"(\"\\\"")!=NULL){
-                char delim1[]="\\\" ()";
-                strncpy(map[mapcnt].keyname,"\"",1);
-                res1=strtok( line, delim1 );
-                if (res1 == NULL)
+        struct stat buf;
+
+        if ( stat ( mfile_path, &buf ) == 0 )
+            fp = fopen(mfile_path, "r");
+        else if ( stat ( hfile_path, &buf ) == 0 )
+            fp = fopen(hfile_path, "r");
+        else
+            exit(0);
+        while (fgets(line,80,fp) != NULL)
+        {
+            linelen=strlen(line);
+            line[linelen-1]='\0';
+
+            //for parsing kn-kgp.mim
+            char *pline;
+            pline= (char *)malloc(80*sizeof(char));
+            memset(pline,'\0',80);
+
+            int pat=0;
+            pline=strchr(line,'(');
+            if (pline != NULL && strstr(pline,"\(\"V\") \(\"W\"\) \(\"Y\") \(\"Z\")")== NULL){
+                for (pat=0;pat<4;pat++)
                 {
-                    strcpy(map[mapcnt].keyvalue,"\"");
+                    pline=strchr(pline+1,'(');
+                    if (pline == NULL)
+                        break;
+                }
+            }
+            // Only parse valid lines with 1:1 keypair
+            if (pline == NULL && strstr(line,"(\"")!= NULL && strstr(line,"delete")==NULL)
+            {
+                tokcnt=0;
+                if (strstr(line,"(\"(\"")!=NULL){
+                    char delim1[]="\" )";
+                    strncpy(map[mapcnt].keyname,"(",1);
+                    res1=strtok( line, delim1 );
+                    if (res1[0]=='?'&& strlen(res1)!=1){
+                        ptr=strchr(res1,'?');
+                        *ptr++='\0';
+                        strcpy(map[mapcnt].keyvalue,ptr);
+                    }
+                    else{
+                        strcpy(map[mapcnt].keyvalue,res1);
+                    }
+                    mapcnt++;
+
+                }
+                if (strstr(line,"(\")\"")!=NULL){
+                    char delim1[]="\" (";
+                    strncpy(map[mapcnt].keyname,")",1);
+                    res1=strtok( line, delim1 );
+                    if (res1[0]=='?'&& strlen(res1)!=1){
+                        ptr=strchr(res1,'?');
+                        *ptr++='\0';
+                        strcpy(map[mapcnt].keyvalue,ptr);
+                    }
+                    else{
+                        strcpy(map[mapcnt].keyvalue,res1);
+                    }
                     mapcnt++;
                 }
-                else if (res1[0]=='?'&& strlen(res1)!=1){
-                    ptr=strchr(res1,'?');
-                    *ptr++='\0';
-                    strcpy(map[mapcnt].keyvalue,ptr);
-                }
-                else{
-                    strcpy(map[mapcnt].keyvalue,res1);
-                }
-                mapcnt++;
-            }
 
-            if (strstr(line,"(\"\\\\\"")!=NULL){
-                char delim1[]="\"\\ ()";
-                strncpy(map[mapcnt].keyname,"\\",1);
-                res1=strtok( line, delim1 );
-
-                if (res1==NULL){
-                    strcpy(map[mapcnt].keyvalue,"\\");
-                }else if (res1[0]=='?'&& strlen(res1)!=1){
-                    ptr=strchr(res1,'?');
-                    *ptr++='\0';
-                    strcpy(map[mapcnt].keyvalue,ptr);
-                }
-                else if (res1[0]=='?'&& strlen(res1)==1){
-                    strcpy(map[mapcnt].keyvalue,"\\");
-                }else {
-                    strcpy(map[mapcnt].keyvalue,res1);
-                }
-                mapcnt++;
-
-            }
-
-            result = strtok( line, delims );
-            while ( result != NULL && tokcnt<2 ) {
-                if (strstr(result," (")!=NULL || strstr(result,"\\")!=NULL)
-                    result = strtok( NULL, delims );
-                else{
-                    if (tokcnt == 0){
-                        if (strlen(result)>1)
-                            tokcnt=2;
-                        else
-                            strncpy(map[mapcnt].keyname,result,1);
-                    }
-                    if (tokcnt == 1){
-                        if (result[0]=='?'&& strlen(result)!=1){
-                            ptr=strchr(result,'?');
-                            *ptr++='\0';
-                            strcpy(map[mapcnt].keyvalue,ptr);
-                        }
-                        else if (result[0]=='\\'){
-                            ptr=strchr(result,'?');
-                            *ptr++='\0';
-                            strcpy(map[mapcnt].keyvalue,ptr);
-                        }
-                        else{
-                            strcpy(map[mapcnt].keyvalue,result);
-                        }
+                if (strstr(line,"(\"\\\"")!=NULL){
+                    char delim1[]="\\\" ()";
+                    strncpy(map[mapcnt].keyname,"\"",1);
+                    res1=strtok( line, delim1 );
+                    if (res1 == NULL)
+                    {
+                        strcpy(map[mapcnt].keyvalue,"\"");
                         mapcnt++;
                     }
-
-                    if (tokcnt == 2 && strlen(result)>2){
-                        GtkWidget *mdialog;
-                        Open_Map1 = gtk_window_new (GTK_WINDOW_TOPLEVEL);
-                        gtk_window_set_title (GTK_WINDOW (Open_Map1), _("OpenMap"));
-                        g_signal_connect (G_OBJECT (Open_Map1), "destroy",
-                                          G_CALLBACK (gtk_main_quit),
-                                          NULL);
-
-                        mdialog = gtk_message_dialog_new (GTK_WINDOW(Open_Map1),
-                                                          GTK_DIALOG_DESTROY_WITH_PARENT,
-                                                          GTK_MESSAGE_ERROR,
-                                                          GTK_BUTTONS_CLOSE,
-                                                          NULL);
-                        gtk_message_dialog_set_markup (GTK_MESSAGE_DIALOG (mdialog),
-                                                       "This keymap file does not map uniquely to a keyboard and therefore cannot be displayed correctly");
-                        gtk_dialog_run (GTK_DIALOG (mdialog));
-                        gtk_widget_destroy (mdialog);
-                        gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,0);
-                        english_mappings();
-                        goto NotValidKeymap;
+                    else if (res1[0]=='?'&& strlen(res1)!=1){
+                        ptr=strchr(res1,'?');
+                        *ptr++='\0';
+                        strcpy(map[mapcnt].keyvalue,ptr);
                     }
-                    tokcnt++;
+                    else{
+                        strcpy(map[mapcnt].keyvalue,res1);
+                    }
+                    mapcnt++;
                 }
-                result = strtok( NULL, delims );
+
+                if (strstr(line,"(\"\\\\\"")!=NULL){
+                    char delim1[]="\"\\ ()";
+                    strncpy(map[mapcnt].keyname,"\\",1);
+                    res1=strtok( line, delim1 );
+
+                    if (res1==NULL){
+                        strcpy(map[mapcnt].keyvalue,"\\");
+                    }else if (res1[0]=='?'&& strlen(res1)!=1){
+                        ptr=strchr(res1,'?');
+                        *ptr++='\0';
+                        strcpy(map[mapcnt].keyvalue,ptr);
+                    }
+                    else if (res1[0]=='?'&& strlen(res1)==1){
+                        strcpy(map[mapcnt].keyvalue,"\\");
+                    }else {
+                        strcpy(map[mapcnt].keyvalue,res1);
+                    }
+                    mapcnt++;
+
+                }
+
+                result = strtok( line, delims );
+                while ( result != NULL && tokcnt<2 ) {
+                    if (strstr(result," (")!=NULL || strstr(result,"\\")!=NULL)
+                        result = strtok( NULL, delims );
+                    else{
+                        if (tokcnt == 0){
+                            if (strlen(result)>1)
+                                tokcnt=2;
+                            else
+                                strncpy(map[mapcnt].keyname,result,1);
+                        }
+                        if (tokcnt == 1){
+                            if (result[0]=='?'&& strlen(result)!=1){
+                                ptr=strchr(result,'?');
+                                *ptr++='\0';
+                                strcpy(map[mapcnt].keyvalue,ptr);
+                            }
+                            else if (result[0]=='\\'){
+                                ptr=strchr(result,'?');
+                                *ptr++='\0';
+                                strcpy(map[mapcnt].keyvalue,ptr);
+                            }
+                            else{
+                                strcpy(map[mapcnt].keyvalue,result);
+                            }
+                            mapcnt++;
+                        }
+
+                        if (tokcnt == 2 && strlen(result)>2){
+                            GtkWidget *mdialog;
+                            Open_Map1 = gtk_window_new (GTK_WINDOW_TOPLEVEL);
+                            gtk_window_set_title (GTK_WINDOW (Open_Map1), _("OpenMap"));
+                            g_signal_connect (G_OBJECT (Open_Map1), "destroy",
+                                              G_CALLBACK (gtk_main_quit),
+                                              NULL);
+
+                            mdialog = gtk_message_dialog_new (GTK_WINDOW(Open_Map1),
+                                                              GTK_DIALOG_DESTROY_WITH_PARENT,
+                                                              GTK_MESSAGE_ERROR,
+                                                              GTK_BUTTONS_CLOSE,
+                                                              NULL);
+                            gtk_message_dialog_set_markup (GTK_MESSAGE_DIALOG (mdialog),
+                                                           "This keymap file does not map uniquely to a keyboard and therefore cannot be displayed correctly");
+                            gtk_dialog_run (GTK_DIALOG (mdialog));
+                            gtk_widget_destroy (mdialog);
+                            gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,0);
+                            english_mappings();
+                            goto NotValidKeymap;
+                        }
+                        tokcnt++;
+                    }
+                    result = strtok( NULL, delims );
+                }
             }
         }
-    }
-    gtk_toggle_button_set_active((GtkToggleButton *)l_shift_btn,FALSE);
-    gtk_toggle_button_set_active((GtkToggleButton *)r_shift_btn,FALSE);
-    gtk_toggle_button_set_active((GtkToggleButton *)caps_btn,FALSE);
+        gtk_toggle_button_set_active((GtkToggleButton *)l_shift_btn,FALSE);
+        gtk_toggle_button_set_active((GtkToggleButton *)r_shift_btn,FALSE);
+        gtk_toggle_button_set_active((GtkToggleButton *)caps_btn,FALSE);
 
-    load_mappings();
+        load_mappings();
 NotValidKeymap:
-    fclose(fp);
+        fclose(fp);
+    }
 }
 
 void set_default_map_name(char *lcode)
@@ -1236,7 +1521,6 @@ void set_default_map_name(char *lcode)
 
     if ( mfp != NULL )
     {
-        char *langname="";
         if (fgets(mline,80,mfp) != NULL)
         {
             mlinecpy=(char *)malloc(80*sizeof(char));
@@ -1264,12 +1548,14 @@ void set_default_map_name(char *lcode)
                 langname[ccnt-24]='\0';
             }
         }
-        while (1)
+
+        for ( ii=0;ii<mimcnt;ii++)
         {
-            gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,i++);
-            mimname=gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
-            if (strcmp(mimname,langname)==0)
+            if (strcmp(maplist[ii],langname)==0)
+            {
+                gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,ii+1);
                 break;
+            }
         }
     }
     else
@@ -1278,6 +1564,51 @@ void set_default_map_name(char *lcode)
     }
 }
 
+void add_xkbmaplist()
+{
+    FILE *ifp;
+    int i=0,j=0;
+    char iline[80];
+    char xkfile[35];
+    char *ntoken;
+
+    ifp= fopen("/usr/share/X11/xkb/symbols/in", "r");
+    while (fgets(iline,80,ifp) != NULL)
+    {
+        if (strstr(iline,"xkb_symbols")!=NULL)
+        {
+            ntoken=(char *) malloc(sizeof(char) * 25);
+            memset(ntoken,'\0',25);
+            ntoken = strtok(iline, " ");
+            ntoken = strtok(NULL, " \"");
+        }
+        if (strstr(iline,"name[Group1]")!=NULL)
+        {
+            if (strcmp(iline,"\tname[Group1]=\"India\";\n")==0)
+            {
+                sprintf(xkfile,"xkb-%s", "India");
+                gtk_combo_box_append_text ((GtkComboBox *)combo_mim, xkfile);
+                maplist[mimcnt]= (char *) malloc(strlen(xkfile)+1);
+                strcpy(maplist[mimcnt++],xkfile);
+            }
+            if (strcmp(iline,"\tname[Group1]=\"India\";\n")!=0)
+            {
+                char *itoken;
+                itoken = strtok(iline, " \t");
+                itoken = strtok(NULL, "=\" ");
+                itoken = strtok(NULL, " ");
+                itoken = strtok(NULL, "\";");
+                sprintf(xkfile,"xkb-%s", itoken);
+                if (strstr(xkfile,"Typewriter")==NULL && strstr(xkfile, "Urdu")==NULL)
+                {
+                    gtk_combo_box_append_text ((GtkComboBox *)combo_mim, xkfile);
+                    maplist[mimcnt]= (char *) malloc(strlen(xkfile)+1);
+                    strcpy(maplist[mimcnt++],xkfile);
+                }
+            }
+        }
+    }
+}
 void add_mimfilelist()
 {
     char* std_dir_path;
@@ -1288,7 +1619,6 @@ void add_mimfilelist()
     struct dirent **namelist;
     int n,cnt=0;
 
-    mimcnt=0;
     std_dir_path ="/usr/share/m17n/";
 
     gtk_combo_box_insert_text ((GtkComboBox *)combo_mim,0, "English");
@@ -1311,7 +1641,6 @@ void add_mimfilelist()
 
                 if (fgets(mline,80,mfp) != NULL)
                 {
-                    char *mlinecpy,*langname;
                     mlinecpy=(char *)malloc(80*sizeof(char));
                     langname=(char *)malloc(20*sizeof(char));
 
@@ -1334,6 +1663,9 @@ void add_mimfilelist()
                         strncpy(langname,mlinecpy+23,ccnt-24);
                         langname[ccnt-24]='\0';
                     }
+
+                    maplist[mimcnt]= (char *) malloc(strlen(langname)+1);
+                    strcpy(maplist[mimcnt],langname);
                     gtk_combo_box_append_text ((GtkComboBox *)combo_mim, langname);
                     mimcnt++;
                 }
@@ -1360,6 +1692,8 @@ void add_mimfilelist()
             {
                 strncpy(mimfile,namelist[cnt]->d_name,mimlen-4);
                 mimfile[mimlen-4]='\0';
+                maplist[mimcnt]= (char *) malloc(strlen(mimfile)+1);
+                strcpy(maplist[mimcnt],mimfile);
                 gtk_combo_box_append_text ((GtkComboBox *)combo_mim, mimfile);
                 mimcnt++;
             }
@@ -1367,7 +1701,6 @@ void add_mimfilelist()
         }
         free(namelist);
     }
-
 }
 
 void clear_mimfilelist()
@@ -1945,6 +2278,73 @@ static void on_tab_btn_clicked( GtkWidget *widget,
     key_event_send_tab();
 }
 
+static void on_esc_btn_clicked( GtkWidget *widget,
+                                gpointer   data )
+{
+    key_event_send_escape();
+}
+
+static void on_bt_f1_clicked( GtkWidget *widget,
+                              gpointer   data )
+{
+    key_event_send_f1();
+}
+static void on_bt_f2_clicked( GtkWidget *widget,
+                              gpointer   data )
+{
+    key_event_send_f2();
+}
+static void on_bt_f3_clicked( GtkWidget *widget,
+                              gpointer   data )
+{
+    key_event_send_f3();
+}
+static void on_bt_f4_clicked( GtkWidget *widget,
+                              gpointer   data )
+{
+    key_event_send_f4();
+}
+static void on_bt_f5_clicked( GtkWidget *widget,
+                              gpointer   data )
+{
+    key_event_send_f5();
+}
+static void on_bt_f6_clicked( GtkWidget *widget,
+                              gpointer   data )
+{
+    key_event_send_f6();
+}
+static void on_bt_f7_clicked( GtkWidget *widget,
+                              gpointer   data )
+{
+    key_event_send_f7();
+}
+static void on_bt_f8_clicked( GtkWidget *widget,
+                              gpointer   data )
+{
+    key_event_send_f8();
+}
+static void on_bt_f9_clicked( GtkWidget *widget,
+                              gpointer   data )
+{
+    key_event_send_f9();
+}
+static void on_bt_f10_clicked( GtkWidget *widget,
+                               gpointer   data )
+{
+    key_event_send_f10();
+}
+static void on_bt_f11_clicked( GtkWidget *widget,
+                               gpointer   data )
+{
+    key_event_send_f11();
+}
+static void on_bt_f12_clicked( GtkWidget *widget,
+                               gpointer   data )
+{
+    key_event_send_f12();
+}
+
 static void on_keyswitch_btn_clicked( GtkWidget *widget,
                                       gpointer   data )
 {
@@ -1972,7 +2372,7 @@ static void on_keyswitch_btn_clicked( GtkWidget *widget,
         memset(tt_msg,'\0',255);
         sprintf(tt_msg,"Click on Toggle button labeled %s to activate this",toggle_keymap);
         gtk_tooltips_set_tip (tooltips, combo_mim, _(tt_msg), NULL);
-	tooltips = gtk_tooltips_new ();
+        tooltips = gtk_tooltips_new ();
         memset(tt_msg,'\0',255);
         sprintf(tt_msg,"Switch to %s keymap",toggle_keymap);
         gtk_tooltips_set_tip (tooltips, (GtkButton *)keyswitch_btn, _(tt_msg), NULL);
@@ -1984,17 +2384,18 @@ static void on_keyswitch_btn_clicked( GtkWidget *widget,
         clear_mappings();
         get_mappings((char *)gtk_button_get_label((GtkButton *)keyswitch_btn));
         gtk_widget_set_sensitive((GtkComboBox *)combo_mim, TRUE);
-  	tooltips = gtk_tooltips_new ();
+        tooltips = gtk_tooltips_new ();
         gtk_tooltips_set_tip (tooltips, combo_mim, _("Select the language in which you want to write"), NULL);
-	tooltips = gtk_tooltips_new ();
+        tooltips = gtk_tooltips_new ();
         gtk_tooltips_set_tip (tooltips, keyswitch_btn, _("Change to English Keyboard"), NULL);
 
-        while (1)
+        for ( ii=0;ii<mimcnt;ii++)
         {
-            gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,i++);
-            mimname=gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
-            if (strcmp(mimname,gtk_button_get_label((GtkButton *)keyswitch_btn))==0)
+            if (strcmp(maplist[ii],gtk_button_get_label((GtkButton *)keyswitch_btn))==0)
+            {
+                gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,ii+1);
                 break;
+            }
         }
 
         gtk_button_set_label((GtkButton *)keyswitch_btn,"ToEnglish");
@@ -2034,13 +2435,13 @@ static void on_btn_reassign_reakey_clicked( GtkWidget *widget,
     gtxtvaluea=srch(gtxtkeya);
     gtxtvalueb=srch(gtxtkeyb);
 
-    if(strlen(gtxtvaluea)>=1 && strlen(gtxtvalueb)>=1 )
-     {
-    for (ii=0;ii<mapcnt;ii++){
-        if (strcmp(map[ii].keyname,gtxtkeyb)==0)
-            strcpy(map[ii].keyvalue,gtxtvaluea);
-    }
-    load_mappings(mapcnt);
+    if (strlen(gtxtvaluea)>=1 && strlen(gtxtvalueb)>=1 )
+    {
+        for (ii=0;ii<mapcnt;ii++){
+            if (strcmp(map[ii].keyname,gtxtkeyb)==0)
+                strcpy(map[ii].keyvalue,gtxtvaluea);
+        }
+        load_mappings(mapcnt);
     }
     gtk_widget_hide(Reassign_Key);
 
@@ -2312,9 +2713,10 @@ static void on_btn_writemap_clicked(gchar *filenameprefix)
 
 void open_file(char *mapname)
 {
-    int maplen=0;
+    int maplen=0, FOUND=0;
     char omimfile[15];
     char *result=NULL;
+    gchar *cmim;
 
     result = strtok(mapname,"/");
     while ( strcmp(result,"m17n")!=0) {
@@ -2325,8 +2727,29 @@ void open_file(char *mapname)
     maplen=strlen(result);
     strncpy(omimfile,result,maplen-4);
     omimfile[maplen-4]='\0';
-    gtk_combo_box_insert_text ((GtkComboBox *)combo_mim,1, omimfile);
-    gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,1);
+
+    cmim= gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
+
+    if (strcmp(cmim,"English")==0 && strcmp(gtk_button_get_label((GtkButton *)keyswitch_btn),"ToEnglish")!=0)
+      on_keyswitch_btn_clicked((gpointer) keyswitch_btn, NULL);
+
+    for ( ii=0;ii<mimcnt;ii++)
+        {
+            if (strcmp(maplist[ii],omimfile)==0)
+            {
+                gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,ii+1);
+                FOUND=1;
+                break;
+            }
+        }
+
+    if (FOUND==0)
+    {
+    gtk_combo_box_append_text ((GtkComboBox *)combo_mim, omimfile);
+    gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,mimcnt+1);
+    maplist[mimcnt]= (char *) malloc(strlen(omimfile)+1);
+    strcpy(maplist[mimcnt++],omimfile);
+    }
 }
 
 static void on_bt_opmap_clicked( GtkWidget *widget,
@@ -8909,6 +9332,66 @@ create_IndicMapper (char *mapname)
     gtk_widget_show (keys_item);
     gtk_widget_show (help_item);
 
+    /*Start row1 Esc,F1,F2,F3,F4,F5,F6,F7,F8,F9,F10,F11,F12,PrtSc,SLock,Pause */
+    hbox0 =gtk_hbox_new (FALSE, 5);
+    gtk_widget_show (hbox0);
+    gtk_box_pack_start (GTK_BOX (vbox1), hbox0, TRUE, TRUE, 0);
+    table0 = gtk_table_new( 1, 30, TRUE );
+    gtk_container_add( GTK_CONTAINER( hbox0 ), table0 );
+    left = 4;
+    top = 0;
+    btn_esc = gtk_button_new_with_label( "Esc" );
+    gtk_table_attach( GTK_TABLE( table0 ), btn_esc, 0, 2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+
+    bt_f1 = gtk_button_new_with_label( "F1" );
+    gtk_table_attach( GTK_TABLE( table0 ), bt_f1, left, left+2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
+    bt_f2 = gtk_button_new_with_label( "F2" );
+    gtk_table_attach( GTK_TABLE( table0 ), bt_f2, left, left+2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
+    bt_f3 = gtk_button_new_with_label( "F3" );
+    gtk_table_attach( GTK_TABLE( table0 ), bt_f3, left, left+2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
+    bt_f4 = gtk_button_new_with_label( "F4" );
+    gtk_table_attach( GTK_TABLE( table0 ), bt_f4, left, left+2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 3;
+    bt_f5 = gtk_button_new_with_label( "F5" );
+    gtk_table_attach( GTK_TABLE( table0 ), bt_f5, left, left+2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
+    bt_f6 = gtk_button_new_with_label( "F6" );
+    gtk_table_attach( GTK_TABLE( table0 ), bt_f6, left, left+2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
+
+    bt_f7 = gtk_button_new_with_label( "F7" );
+    gtk_table_attach( GTK_TABLE( table0 ), bt_f7, left, left+2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
+    bt_f8 = gtk_button_new_with_label( "F8" );
+    gtk_table_attach( GTK_TABLE( table0 ), bt_f8, left, left+2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 3;
+    bt_f9 = gtk_button_new_with_label( "F9" );
+    gtk_table_attach( GTK_TABLE( table0 ), bt_f9, left, left+2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
+    bt_f10 = gtk_button_new_with_label( "F10" );
+    gtk_table_attach( GTK_TABLE( table0 ), bt_f10, left, left+2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
+    bt_f11 = gtk_button_new_with_label( "F11" );
+    gtk_table_attach( GTK_TABLE( table0 ), bt_f11, left, left+2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    left += 2;
+    bt_f12 = gtk_button_new_with_label( "F12" );
+    gtk_table_attach( GTK_TABLE( table0 ), bt_f12, left, left+2, top, top + 2,
+                      GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
 
     /*Start row2 ~,1,2,3,4,5,6,7,8,9,0,-,=,backspace*/
     left = 0;
@@ -9275,16 +9758,17 @@ create_IndicMapper (char *mapname)
     space_btn = gtk_button_new_with_mnemonic (_("Space"));
     gtk_widget_show (space_btn);
     gtk_box_pack_start (GTK_BOX (hbox9), space_btn, TRUE, TRUE, 0);
-    gtk_widget_set_size_request (space_btn, 350, -1);
+    gtk_widget_set_size_request (space_btn, 325, -1);
 
     combo_mim = gtk_combo_box_new_text ();
     tooltips = gtk_tooltips_new ();
-    gtk_tooltips_set_tip (tooltips, combo_mim, _("Select the language in which you want to write"), NULL);
+    gtk_tooltips_set_tip (tooltips, combo_mim, _("Select the language in which you want to write. This list contains keymaps in order as inscript then user defined then xkb and then any keymaps opened that are not default listed"), NULL);
     gtk_box_pack_start (GTK_BOX (hbox9), combo_mim, TRUE, TRUE, 0);
     g_signal_connect (G_OBJECT (combo_mim), "changed",
                       G_CALLBACK (on_combo_mim_changed),
                       (gpointer) combo_mim);
     add_mimfilelist();
+    add_xkbmaplist();
     gtk_widget_show (combo_mim);
 
     if (strcmp(ltoken,"en")!= 0)
@@ -9407,6 +9891,34 @@ create_IndicMapper (char *mapname)
                       G_CALLBACK (on_keyswitch_btn_clicked), (gpointer) keyswitch_btn);
     g_signal_connect (G_OBJECT (space_btn), "clicked",
                       G_CALLBACK (on_space_btn_clicked), (gpointer) space_btn);
+
+    g_signal_connect (G_OBJECT (btn_esc), "clicked",
+                      G_CALLBACK (on_esc_btn_clicked), (gpointer) btn_esc);
+    g_signal_connect (G_OBJECT (bt_f1), "clicked",
+                      G_CALLBACK (on_bt_f1_clicked), (gpointer) bt_f1);
+    g_signal_connect (G_OBJECT (bt_f2), "clicked",
+                      G_CALLBACK (on_bt_f2_clicked), (gpointer) bt_f2);
+    g_signal_connect (G_OBJECT (bt_f3), "clicked",
+                      G_CALLBACK (on_bt_f3_clicked), (gpointer) bt_f3);
+    g_signal_connect (G_OBJECT (bt_f4), "clicked",
+                      G_CALLBACK (on_bt_f4_clicked), (gpointer) bt_f4);
+    g_signal_connect (G_OBJECT (bt_f5), "clicked",
+                      G_CALLBACK (on_bt_f5_clicked), (gpointer) bt_f5);
+    g_signal_connect (G_OBJECT (bt_f6), "clicked",
+                      G_CALLBACK (on_bt_f6_clicked), (gpointer) bt_f6);
+    g_signal_connect (G_OBJECT (bt_f7), "clicked",
+                      G_CALLBACK (on_bt_f7_clicked), (gpointer) bt_f7);
+    g_signal_connect (G_OBJECT (bt_f8), "clicked",
+                      G_CALLBACK (on_bt_f8_clicked), (gpointer) bt_f8);
+    g_signal_connect (G_OBJECT (bt_f9), "clicked",
+                      G_CALLBACK (on_bt_f9_clicked), (gpointer) bt_f9);
+    g_signal_connect (G_OBJECT (bt_f10), "clicked",
+                      G_CALLBACK (on_bt_f10_clicked), (gpointer) bt_f10);
+    g_signal_connect (G_OBJECT (bt_f11), "clicked",
+                      G_CALLBACK (on_bt_f11_clicked), (gpointer) bt_f11);
+    g_signal_connect (G_OBJECT (bt_f12), "clicked",
+                      G_CALLBACK (on_bt_f12_clicked), (gpointer) bt_f12);
+
     gtk_drag_dest_set
     (
         bt_back_quote,
