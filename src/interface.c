@@ -29,7 +29,7 @@
 #include <unistd.h>
 #include <string.h>
 #include <stdio.h>
-
+#include <getopt.h>
 #include <gdk/gdkkeysyms.h>
 #include <gtk/gtk.h>
 
@@ -167,7 +167,7 @@ GtkWidget *btn_cancel_swap;
 GtkWidget *slabel;
 wchar_t *tmpkey;
 
-char *gtxtkeya,*gtxtkeyb,toggle_keymap[35];
+char *gtxtkeya,*gtxtkeyb,toggle_keymap[35],map_to_read[35];
 wchar_t *gtxtvaluea,*gtxtvalueb;
 GtkWidget *Reassign_Key;
 GtkWidget *lbl_rk1;
@@ -2353,8 +2353,9 @@ static void on_keyswitch_btn_clicked( GtkWidget *widget,
     gchar tt_msg[255];
 
     current_mim= gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
-    strcpy(toggle_keymap,current_mim);
-    if (strcmp(current_mim,"English")!=0 && strcmp(gtk_button_get_label((GtkButton *)keyswitch_btn),"ToEnglish")==0)
+    strcpy(toggle_keymap,"to ");
+    strcat(toggle_keymap,current_mim);
+    if (strcmp(current_mim,"English")!=0 && strcmp(gtk_button_get_label((GtkButton *)keyswitch_btn),"to English")==0)
     {
         clear_mappings();
         gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,0);
@@ -2374,31 +2375,32 @@ static void on_keyswitch_btn_clicked( GtkWidget *widget,
         gtk_tooltips_set_tip (tooltips, combo_mim, _(tt_msg), NULL);
         tooltips = gtk_tooltips_new ();
         memset(tt_msg,'\0',255);
-        sprintf(tt_msg,"Switch to %s keymap",toggle_keymap);
+        sprintf(tt_msg,"Switch %s keymap",toggle_keymap);
         gtk_tooltips_set_tip (tooltips, (GtkButton *)keyswitch_btn, _(tt_msg), NULL);
 
     }
 
-    if (strcmp(current_mim,"English")==0 && strcmp(gtk_button_get_label((GtkButton *)keyswitch_btn),"ToEnglish")!=0)
+    if (strcmp(current_mim,"English")==0 && strcmp(gtk_button_get_label((GtkButton *)keyswitch_btn),"to English")!=0)
     {
         clear_mappings();
-        get_mappings((char *)gtk_button_get_label((GtkButton *)keyswitch_btn));
+        strcpy(map_to_read,(char *)gtk_button_get_label((GtkButton *)keyswitch_btn));
+        get_mappings(map_to_read+3);
         gtk_widget_set_sensitive((GtkComboBox *)combo_mim, TRUE);
         tooltips = gtk_tooltips_new ();
         gtk_tooltips_set_tip (tooltips, combo_mim, _("Select the language in which you want to write"), NULL);
         tooltips = gtk_tooltips_new ();
-        gtk_tooltips_set_tip (tooltips, keyswitch_btn, _("Change to English Keyboard"), NULL);
+        gtk_tooltips_set_tip (tooltips, keyswitch_btn, _("Switch to English Keyboard"), NULL);
 
         for ( ii=0;ii<mimcnt;ii++)
         {
-            if (strcmp(maplist[ii],gtk_button_get_label((GtkButton *)keyswitch_btn))==0)
+            if (strcmp(maplist[ii],map_to_read+3)==0)
             {
                 gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,ii+1);
                 break;
             }
         }
 
-        gtk_button_set_label((GtkButton *)keyswitch_btn,"ToEnglish");
+        gtk_button_set_label((GtkButton *)keyswitch_btn,"to English");
         if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn))
             load_shift_mappings(1);
         else
@@ -2730,7 +2732,7 @@ void open_file(char *mapname)
 
     cmim= gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
 
-    if (strcmp(cmim,"English")==0 && strcmp(gtk_button_get_label((GtkButton *)keyswitch_btn),"ToEnglish")!=0)
+    if (strcmp(cmim,"English")==0 && strcmp(gtk_button_get_label((GtkButton *)keyswitch_btn),"to English")!=0)
       on_keyswitch_btn_clicked((gpointer) keyswitch_btn, NULL);
 
     for ( ii=0;ii<mimcnt;ii++)
@@ -9196,12 +9198,25 @@ on_bt_linux_slash_drag_drop  (GtkWidget       *widget,
     return  is_valid_drop_site;
 }
 
+static void
+_print_usage (FILE *fp, gchar *name)
+{
+    fprintf (fp,
+        "Usage:\n"
+        " %s --help            Show this message\n"
+        "    --open -n          Set keymap file\n"
+        "    --advanced -a        Show advanced options\n",
+        name);
+}
+
 GtkWidget*
-create_IndicMapper (char *mapname)
+create_IndicMapper (int argc, char **argv)
 {
     gint       left, top;
     gchar  *ltoken;
-
+    gint option_index = 0;
+    gint c;
+    char *mname=NULL;
     IndicMapper = gtk_window_new (GTK_WINDOW_TOPLEVEL);
     gtk_window_set_title (GTK_WINDOW (IndicMapper), "iok - Indic Onscreen Keyboard");
     gtk_window_set_position (GTK_WINDOW (IndicMapper), GTK_WIN_POS_CENTER);
@@ -9316,7 +9331,6 @@ create_IndicMapper (char *mapname)
 
     menu_bar = gtk_menu_bar_new ();
     gtk_box_pack_start (GTK_BOX (hbox6), menu_bar, TRUE, TRUE, 0);
-    gtk_widget_show (menu_bar);
 
     file_item = gtk_menu_item_new_with_mnemonic(_("Keymap"));
     gtk_menu_item_set_submenu (GTK_MENU_ITEM (file_item), file_menu);
@@ -9338,60 +9352,85 @@ create_IndicMapper (char *mapname)
     gtk_box_pack_start (GTK_BOX (vbox1), hbox0, TRUE, TRUE, 0);
     table0 = gtk_table_new( 1, 30, TRUE );
     gtk_container_add( GTK_CONTAINER( hbox0 ), table0 );
+
     left = 4;
     top = 0;
     btn_esc = gtk_button_new_with_label( "Esc" );
     gtk_table_attach( GTK_TABLE( table0 ), btn_esc, 0, 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    gtk_widget_show (btn_esc);
 
     bt_f1 = gtk_button_new_with_label( "F1" );
     gtk_table_attach( GTK_TABLE( table0 ), bt_f1, left, left+2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    gtk_widget_show (bt_f1);
+
     left += 2;
     bt_f2 = gtk_button_new_with_label( "F2" );
     gtk_table_attach( GTK_TABLE( table0 ), bt_f2, left, left+2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    gtk_widget_show (bt_f2);
+
     left += 2;
     bt_f3 = gtk_button_new_with_label( "F3" );
     gtk_table_attach( GTK_TABLE( table0 ), bt_f3, left, left+2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    gtk_widget_show (bt_f3);
+
     left += 2;
     bt_f4 = gtk_button_new_with_label( "F4" );
     gtk_table_attach( GTK_TABLE( table0 ), bt_f4, left, left+2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    gtk_widget_show (bt_f4);
+
     left += 3;
     bt_f5 = gtk_button_new_with_label( "F5" );
     gtk_table_attach( GTK_TABLE( table0 ), bt_f5, left, left+2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    gtk_widget_show (bt_f5);
+
     left += 2;
     bt_f6 = gtk_button_new_with_label( "F6" );
     gtk_table_attach( GTK_TABLE( table0 ), bt_f6, left, left+2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
-    left += 2;
+    gtk_widget_show (bt_f6);
 
+    left += 2;
     bt_f7 = gtk_button_new_with_label( "F7" );
     gtk_table_attach( GTK_TABLE( table0 ), bt_f7, left, left+2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    gtk_widget_show (bt_f7);
+
     left += 2;
     bt_f8 = gtk_button_new_with_label( "F8" );
     gtk_table_attach( GTK_TABLE( table0 ), bt_f8, left, left+2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    gtk_widget_show (bt_f8);
+
     left += 3;
     bt_f9 = gtk_button_new_with_label( "F9" );
     gtk_table_attach( GTK_TABLE( table0 ), bt_f9, left, left+2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    gtk_widget_show (bt_f9);
+
     left += 2;
     bt_f10 = gtk_button_new_with_label( "F10" );
     gtk_table_attach( GTK_TABLE( table0 ), bt_f10, left, left+2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    gtk_widget_show (bt_f10);
+
     left += 2;
     bt_f11 = gtk_button_new_with_label( "F11" );
     gtk_table_attach( GTK_TABLE( table0 ), bt_f11, left, left+2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    gtk_widget_show (bt_f11);
+
     left += 2;
     bt_f12 = gtk_button_new_with_label( "F12" );
     gtk_table_attach( GTK_TABLE( table0 ), bt_f12, left, left+2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
+    gtk_widget_show (bt_f12);
+
 
     /*Start row2 ~,1,2,3,4,5,6,7,8,9,0,-,=,backspace*/
     left = 0;
@@ -9588,6 +9627,7 @@ create_IndicMapper (char *mapname)
     gtk_container_set_border_width (GTK_CONTAINER (hbox3), 2);
     table3 = gtk_table_new( 1, 30, TRUE );
     gtk_container_add( GTK_CONTAINER( hbox3 ), table3 );
+    gtk_widget_show (table3);
 
     caps_btn = gtk_toggle_button_new_with_mnemonic (_(" Caps "));
     gtk_table_attach( GTK_TABLE( table3 ), caps_btn, 0, 4, top, top + 2,
@@ -9749,10 +9789,9 @@ create_IndicMapper (char *mapname)
     gtk_widget_show (hbox9);
     gtk_box_pack_start (GTK_BOX (vbox1), hbox9, TRUE, TRUE, 0);
 
-    keyswitch_btn = gtk_button_new_with_mnemonic (_("ToEnglish"));
+    keyswitch_btn = gtk_button_new_with_mnemonic (_("to English"));
     tooltips = gtk_tooltips_new ();
-    gtk_tooltips_set_tip (tooltips, keyswitch_btn, _("Change to English Keyboard"), NULL);
-    gtk_widget_show (keyswitch_btn);
+    gtk_tooltips_set_tip (tooltips, keyswitch_btn, _("Switch to English Keyboard"), NULL);
     gtk_box_pack_start (GTK_BOX (hbox9), keyswitch_btn, TRUE, TRUE, 0);
 
     space_btn = gtk_button_new_with_mnemonic (_("Space"));
@@ -9769,14 +9808,39 @@ create_IndicMapper (char *mapname)
                       (gpointer) combo_mim);
     add_mimfilelist();
     add_xkbmaplist();
-    gtk_widget_show (combo_mim);
+
+
+    while ((c = getopt (argc, argv, "an:")) != -1) {
+        switch (c) {
+	case 'a':
+		gtk_widget_show (menu_bar);
+                gtk_widget_show (combo_mim);
+	        gtk_widget_show (keyswitch_btn);
+            break;
+        case 'n':
+              ltoken=optarg;
+            break;
+        case '?':
+        default:
+            _print_usage (stderr, argv[0]);
+            exit (EXIT_FAILURE);
+        }
+    }
+
+    gtk_widget_show (table0);
+    gtk_widget_show (table1);
+    gtk_widget_show (table2);
+    gtk_widget_show (table3);
+    gtk_widget_show (table4);
 
     if (strcmp(ltoken,"en")!= 0)
+	{
         set_default_map_name(ltoken);
+	gtk_widget_show (keyswitch_btn);
+	}
     else
         english_mappings();
 
-    gtk_widget_show_all( IndicMapper );
     g_signal_connect (G_OBJECT (bt_back_quote), "clicked",
                       G_CALLBACK (on_bt_back_quote_clicked), (gpointer) bt_back_quote);
     g_signal_connect (G_OBJECT (bt_1), "clicked",

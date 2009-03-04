@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2009-02-19 10:40+0530\n"
+"POT-Creation-Date: 2009-03-04 16:31+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,424 +16,431 @@ msgstr ""
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/interface.c:1191 src/interface.c:2338
+#: src/interface.c:1475 src/interface.c:2763
 msgid "OpenMap"
 msgstr ""
 
-#: src/interface.c:1988 src/interface.c:9282
+#: src/interface.c:2390
 msgid "Select the language in which you want to write"
 msgstr ""
 
-#: src/interface.c:1990 src/interface.c:9271
-msgid "Change to English Keyboard"
+#: src/interface.c:2392 src/interface.c:9794
+msgid "Switch to English Keyboard"
 msgstr ""
 
-#: src/interface.c:2062
+#: src/interface.c:2465
 msgid "ReassignKey"
 msgstr ""
 
-#: src/interface.c:2072
+#: src/interface.c:2475
 msgid "Reassign Keyvalue of Key"
 msgstr ""
 
-#: src/interface.c:2083
+#: src/interface.c:2486
 msgid "to another Key"
 msgstr ""
 
 #. Don't need to show menus
 #. Create the menu items
-#: src/interface.c:2098 src/interface.c:8853
+#: src/interface.c:2501 src/interface.c:9291
 msgid "Reassign"
 msgstr ""
 
-#: src/interface.c:2102
+#: src/interface.c:2505
 msgid "Cancel"
 msgstr ""
 
-#: src/interface.c:2382
+#: src/interface.c:2807
 msgid "WriteMap"
 msgstr ""
 
 #. Don't need to show menus
 #. Create the menu items
-#: src/interface.c:8811
+#: src/interface.c:9249
 msgid "Open"
 msgstr ""
 
-#: src/interface.c:8813
+#: src/interface.c:9251
 msgid "Open a Keymap that is not listed in a combobox"
 msgstr ""
 
-#: src/interface.c:8815
+#: src/interface.c:9253
 msgid "Save"
 msgstr ""
 
-#: src/interface.c:8817
+#: src/interface.c:9255
 msgid "Save current state of loaded keymap to new a keymap"
 msgstr ""
 
-#: src/interface.c:8820
+#: src/interface.c:9258
 msgid "Quit"
 msgstr ""
 
-#: src/interface.c:8822
+#: src/interface.c:9260
 msgid "Close iok application"
 msgstr ""
 
-#: src/interface.c:8855
+#: src/interface.c:9293
 msgid "Reassign key value of some key to some other key"
 msgstr ""
 
-#: src/interface.c:8857
+#: src/interface.c:9295
 msgid "Swap"
 msgstr ""
 
-#: src/interface.c:8859
+#: src/interface.c:9297
 msgid "Swap key values between any 2 keys in loaded keymap"
 msgstr ""
 
 #. Don't need to show menus
 #. Create the menu items
-#: src/interface.c:8879
+#: src/interface.c:9317
 msgid "About"
 msgstr ""
 
-#: src/interface.c:8881
+#: src/interface.c:9319
 msgid "About iok application"
 msgstr ""
 
-#: src/interface.c:8898
+#: src/interface.c:9335
 msgid "Keymap"
 msgstr ""
 
-#: src/interface.c:8901
+#: src/interface.c:9338
 msgid "Keys"
 msgstr ""
 
-#: src/interface.c:8904
+#: src/interface.c:9341
 msgid "Help"
 msgstr ""
 
-#: src/interface.c:8924
+#: src/interface.c:9446
 msgid ""
 "~\n"
 "`"
 msgstr ""
 
-#: src/interface.c:8930
+#: src/interface.c:9452
 msgid ""
 "!\n"
 "1"
 msgstr ""
 
-#: src/interface.c:8936
+#: src/interface.c:9458
 msgid ""
 "@\n"
 "2"
 msgstr ""
 
-#: src/interface.c:8942
+#: src/interface.c:9464
 msgid ""
 "#\n"
 "3"
 msgstr ""
 
-#: src/interface.c:8948
+#: src/interface.c:9470
 msgid ""
 "$\n"
 "4"
 msgstr ""
 
-#: src/interface.c:8954
+#: src/interface.c:9476
 msgid ""
 "%\n"
 "5"
 msgstr ""
 
-#: src/interface.c:8960
+#: src/interface.c:9482
 msgid ""
 "^\n"
 "6"
 msgstr ""
 
-#: src/interface.c:8966
+#: src/interface.c:9488
 msgid ""
 "&\n"
 "7"
 msgstr ""
 
-#: src/interface.c:8972
+#: src/interface.c:9494
 msgid ""
 "*\n"
 "8"
 msgstr ""
 
-#: src/interface.c:8978
+#: src/interface.c:9500
 msgid ""
 "(\n"
 "9"
 msgstr ""
 
-#: src/interface.c:8984
+#: src/interface.c:9506
 msgid ""
 ")\n"
 "0"
 msgstr ""
 
-#: src/interface.c:8990
+#: src/interface.c:9512
 msgid ""
 "_\n"
 "-"
 msgstr ""
 
-#: src/interface.c:8996
+#: src/interface.c:9518
 msgid ""
 "+\n"
 "="
 msgstr ""
 
-#: src/interface.c:9002
+#: src/interface.c:9524
 msgid "Backspace"
 msgstr ""
 
-#: src/interface.c:9018
+#: src/interface.c:9540
 msgid " Tab "
 msgstr ""
 
-#: src/interface.c:9023
+#: src/interface.c:9545
 msgid ""
 "Q\n"
 "q"
 msgstr ""
 
-#: src/interface.c:9029
+#: src/interface.c:9551
 msgid ""
 "W\n"
 "w"
 msgstr ""
 
-#: src/interface.c:9035
+#: src/interface.c:9557
 msgid ""
 "E\n"
 "e"
 msgstr ""
 
-#: src/interface.c:9041
+#: src/interface.c:9563
 msgid ""
 "R\n"
 "r"
 msgstr ""
 
-#: src/interface.c:9047
+#: src/interface.c:9569
 msgid ""
 "T\n"
 "t"
 msgstr ""
 
-#: src/interface.c:9053
+#: src/interface.c:9575
 msgid ""
 "Y\n"
 "y"
 msgstr ""
 
-#: src/interface.c:9059
+#: src/interface.c:9581
 msgid ""
 "U\n"
 "u"
 msgstr ""
 
-#: src/interface.c:9065
+#: src/interface.c:9587
 msgid ""
 "I\n"
 "i"
 msgstr ""
 
-#: src/interface.c:9071
+#: src/interface.c:9593
 msgid ""
 "O\n"
 "o"
 msgstr ""
 
-#: src/interface.c:9077
+#: src/interface.c:9599
 msgid ""
 "P\n"
 "p"
 msgstr ""
 
-#: src/interface.c:9083
+#: src/interface.c:9605
 msgid ""
 "{\n"
 "["
 msgstr ""
 
-#: src/interface.c:9089
+#: src/interface.c:9611
 msgid ""
 "}\n"
 "]"
 msgstr ""
 
-#: src/interface.c:9095
+#: src/interface.c:9617
 msgid ""
 "|\n"
 "\\"
 msgstr ""
 
-#: src/interface.c:9109
+#: src/interface.c:9632
 msgid " Caps "
 msgstr ""
 
-#: src/interface.c:9114
+#: src/interface.c:9637
 msgid ""
 "A\n"
 "a"
 msgstr ""
 
-#: src/interface.c:9120
+#: src/interface.c:9643
 msgid ""
 "S\n"
 "s"
 msgstr ""
 
-#: src/interface.c:9126
+#: src/interface.c:9649
 msgid ""
 "D\n"
 "d"
 msgstr ""
 
-#: src/interface.c:9132
+#: src/interface.c:9655
 msgid ""
 "F\n"
 "f"
 msgstr ""
 
-#: src/interface.c:9138
+#: src/interface.c:9661
 msgid ""
 "G\n"
 "g"
 msgstr ""
 
-#: src/interface.c:9144
+#: src/interface.c:9667
 msgid ""
 "H\n"
 "h"
 msgstr ""
 
-#: src/interface.c:9150
+#: src/interface.c:9673
 msgid ""
 "J\n"
 "j"
 msgstr ""
 
-#: src/interface.c:9156
+#: src/interface.c:9679
 msgid ""
 "K\n"
 "k"
 msgstr ""
 
-#: src/interface.c:9162
+#: src/interface.c:9685
 msgid ""
 "L\n"
 "l"
 msgstr ""
 
-#: src/interface.c:9168
+#: src/interface.c:9691
 msgid ""
 ":\n"
 ";"
 msgstr ""
 
-#: src/interface.c:9174
+#: src/interface.c:9697
 msgid ""
 "\"\n"
 "'"
 msgstr ""
 
-#: src/interface.c:9180
+#: src/interface.c:9703
 msgid " Enter "
 msgstr ""
 
-#: src/interface.c:9195 src/interface.c:9260
+#: src/interface.c:9718 src/interface.c:9783
 msgid " Shift"
 msgstr ""
 
-#: src/interface.c:9200
+#: src/interface.c:9723
 msgid ""
 "Z\n"
 "z"
 msgstr ""
 
-#: src/interface.c:9206
+#: src/interface.c:9729
 msgid ""
 "X\n"
 "x"
 msgstr ""
 
-#: src/interface.c:9212
+#: src/interface.c:9735
 msgid ""
 "C\n"
 "c"
 msgstr ""
 
-#: src/interface.c:9218
+#: src/interface.c:9741
 msgid ""
 "V\n"
 "v"
 msgstr ""
 
-#: src/interface.c:9224
+#: src/interface.c:9747
 msgid ""
 "B\n"
 "b"
 msgstr ""
 
-#: src/interface.c:9230
+#: src/interface.c:9753
 msgid ""
 "N\n"
 "n"
 msgstr ""
 
-#: src/interface.c:9236
+#: src/interface.c:9759
 msgid ""
 "M\n"
 "m"
 msgstr ""
 
-#: src/interface.c:9242
+#: src/interface.c:9765
 msgid ""
 "<\n"
 ","
 msgstr ""
 
-#: src/interface.c:9248
+#: src/interface.c:9771
 msgid ""
 ">\n"
 "."
 msgstr ""
 
-#: src/interface.c:9254
+#: src/interface.c:9777
 msgid ""
 "?\n"
 "/"
 msgstr ""
 
-#: src/interface.c:9269
-msgid "ToEnglish"
+#: src/interface.c:9792
+msgid "to English"
 msgstr ""
 
-#: src/interface.c:9275
+#: src/interface.c:9797
 msgid "Space"
 msgstr ""
 
+#: src/interface.c:9804
+msgid ""
+"Select the language in which you want to write. This list contains keymaps "
+"in order as inscript then user defined then xkb and then any keymaps opened "
+"that are not default listed"
+msgstr ""
+
 #. TRANSLATORS: Replace this string with your names, one name per line.
-#: src/interface.c:10804
+#: src/interface.c:11380
 msgid "translator-credits"
 msgstr ""
 
-#: src/interface.c:10810
+#: src/interface.c:11386
 msgid "iok"
 msgstr ""
 
-#: src/interface.c:10811
+#: src/interface.c:11387
 msgid "GPLv2 or later\n"
 msgstr ""
 
