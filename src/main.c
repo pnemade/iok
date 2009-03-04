@@ -52,7 +52,7 @@ main (int argc, char *argv[])
    * (except popup menus), just so that you see something after building
    * the project. Delete any components that you don't want shown initially.
    */
-  IndicMapper = create_IndicMapper (argv[1]);
+  IndicMapper = create_IndicMapper (argc,argv);
   gtk_widget_show (IndicMapper);
   
   key_event_init();
