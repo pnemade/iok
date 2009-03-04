@@ -1,5 +1,5 @@
 
-GtkWidget* create_IndicMapper (char *);
+GtkWidget* create_IndicMapper (int argc, char **argv);
 GtkWidget* create_IndicMapper_aboutdialog (void);
 
 #define _BYTE   8
