@@ -7,64 +7,118 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2009-01-14 01:34+0000\n"
-"PO-Revision-Date: 2009-01-16 10:19-0300\n"
-"Last-Translator: héctor daniel cabrera <h.daniel.cabrera@gmail.com>\n"
+"POT-Creation-Date: 2009-03-04 11:54+0000\n"
+"PO-Revision-Date: 2009-03-08 21:20-0300\n"
+"Last-Translator: Domingo Becker <domingobecker@gmail.com>\n"
 "Language-Team: Fedora Spanish <fedora-trans-es@redhat.com>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Poedit-Language: Spanish\n"
-"X-Poedit-Country: ARGENTINA\n"
 "X-Poedit-SourceCharset: utf-8\n"
 
-#: ../src/interface.c:1163
-#: ../src/interface.c:2271
+#: ../src/interface.c:1475
+#: ../src/interface.c:2763
 msgid "OpenMap"
-msgstr "OpenMap"
+msgstr "AbrirMapa"
 
-#: ../src/interface.c:1958
-msgid "ReassingKey"
-msgstr "ReassingKey"
+#: ../src/interface.c:2390
+msgid "Select the language in which you want to write"
+msgstr "Seleccione el idioma en el que quiere escribir"
 
-#: ../src/interface.c:1971
+#: ../src/interface.c:2392
+#: ../src/interface.c:9794
+msgid "Switch to English Keyboard"
+msgstr "Cambiar a Teclado Inglés"
+
+#: ../src/interface.c:2465
+msgid "ReassignKey"
+msgstr "ReasignarTecla"
+
+#: ../src/interface.c:2475
 msgid "Reassign Keyvalue of Key"
 msgstr "Reasignar Keyvalue de la llave"
 
-#: ../src/interface.c:1982
+#: ../src/interface.c:2486
 msgid "to another Key"
 msgstr "para otra llave"
 
-#: ../src/interface.c:1997
+#. Don't need to show menus
+#. Create the menu items
+#: ../src/interface.c:2501
+#: ../src/interface.c:9291
 msgid "Reassign"
 msgstr "Reasignar"
 
-#: ../src/interface.c:2001
-#: ../src/interface.c:2095
+#: ../src/interface.c:2505
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: ../src/interface.c:2050
-msgid "swap_window"
-msgstr "swap_window"
-
-#: ../src/interface.c:2063
-msgid "Key 1"
-msgstr "Llave 1"
-
-#: ../src/interface.c:2077
-msgid "Key 2"
-msgstr "Llave 2"
-
-#: ../src/interface.c:2091
-msgid "Swap"
-msgstr "Swap"
-
-#: ../src/interface.c:2315
+#: ../src/interface.c:2807
 msgid "WriteMap"
 msgstr "WriteMap"
 
-#: ../src/interface.c:2483
+#. Don't need to show menus
+#. Create the menu items
+#: ../src/interface.c:9249
+msgid "Open"
+msgstr "Abrir"
+
+#: ../src/interface.c:9251
+msgid "Open a Keymap that is not listed in a combobox"
+msgstr "Abrir un mapa de teclado que no está listado en el combobox"
+
+#: ../src/interface.c:9253
+msgid "Save"
+msgstr "Guardar"
+
+#: ../src/interface.c:9255
+msgid "Save current state of loaded keymap to new a keymap"
+msgstr "Guardar el estado actual del mapa de teclado cargado en un mapa nuevo"
+
+#: ../src/interface.c:9258
+msgid "Quit"
+msgstr "Salir"
+
+#: ../src/interface.c:9260
+msgid "Close iok application"
+msgstr "Cierra la aplicación iok"
+
+#: ../src/interface.c:9293
+msgid "Reassign key value of some key to some other key"
+msgstr "Reasignar valor de tecla de alguna tecla a otra"
+
+#: ../src/interface.c:9295
+msgid "Swap"
+msgstr "Swap"
+
+#: ../src/interface.c:9297
+msgid "Swap key values between any 2 keys in loaded keymap"
+msgstr "Intercambiar los valores de las teclas entre 2 teclas del mapa de teclado cargado"
+
+#. Don't need to show menus
+#. Create the menu items
+#: ../src/interface.c:9317
+msgid "About"
+msgstr "Acerca de"
+
+#: ../src/interface.c:9319
+msgid "About iok application"
+msgstr "Información adicional acerca de la aplicación iok"
+
+#: ../src/interface.c:9335
+msgid "Keymap"
+msgstr "Mapa de teclado"
+
+#: ../src/interface.c:9338
+msgid "Keys"
+msgstr "Teclas"
+
+#: ../src/interface.c:9341
+msgid "Help"
+msgstr "Ayuda"
+
+#: ../src/interface.c:9446
 msgid ""
 "~\n"
 "`"
@@ -72,7 +126,7 @@ msgstr ""
 "~\n"
 "`"
 
-#: ../src/interface.c:2488
+#: ../src/interface.c:9452
 msgid ""
 "!\n"
 "1"
@@ -80,7 +134,7 @@ msgstr ""
 "!\n"
 "1"
 
-#: ../src/interface.c:2493
+#: ../src/interface.c:9458
 msgid ""
 "@\n"
 "2"
@@ -88,7 +142,7 @@ msgstr ""
 "@\n"
 "2"
 
-#: ../src/interface.c:2498
+#: ../src/interface.c:9464
 msgid ""
 "#\n"
 "3"
@@ -96,7 +150,7 @@ msgstr ""
 "#\n"
 "3"
 
-#: ../src/interface.c:2503
+#: ../src/interface.c:9470
 msgid ""
 "$\n"
 "4"
@@ -104,7 +158,7 @@ msgstr ""
 "$\n"
 "4"
 
-#: ../src/interface.c:2508
+#: ../src/interface.c:9476
 msgid ""
 "%\n"
 "5"
@@ -112,7 +166,7 @@ msgstr ""
 "%\n"
 "5"
 
-#: ../src/interface.c:2513
+#: ../src/interface.c:9482
 msgid ""
 "^\n"
 "6"
@@ -120,7 +174,7 @@ msgstr ""
 "^\n"
 "6"
 
-#: ../src/interface.c:2518
+#: ../src/interface.c:9488
 msgid ""
 "&\n"
 "7"
@@ -128,7 +182,7 @@ msgstr ""
 "&\n"
 "7"
 
-#: ../src/interface.c:2523
+#: ../src/interface.c:9494
 msgid ""
 "*\n"
 "8"
@@ -136,7 +190,7 @@ msgstr ""
 "*\n"
 "8"
 
-#: ../src/interface.c:2528
+#: ../src/interface.c:9500
 msgid ""
 "(\n"
 "9"
@@ -144,7 +198,7 @@ msgstr ""
 "(\n"
 "9"
 
-#: ../src/interface.c:2533
+#: ../src/interface.c:9506
 msgid ""
 ")\n"
 "0"
@@ -152,7 +206,7 @@ msgstr ""
 ")\n"
 "0"
 
-#: ../src/interface.c:2538
+#: ../src/interface.c:9512
 msgid ""
 "_\n"
 "-"
@@ -160,7 +214,7 @@ msgstr ""
 "_\n"
 "-"
 
-#: ../src/interface.c:2543
+#: ../src/interface.c:9518
 msgid ""
 "+\n"
 "="
@@ -168,15 +222,15 @@ msgstr ""
 "+\n"
 "="
 
-#: ../src/interface.c:2548
+#: ../src/interface.c:9524
 msgid "Backspace"
 msgstr "Retroceso"
 
-#: ../src/interface.c:2557
+#: ../src/interface.c:9540
 msgid " Tab "
 msgstr " Tabulación"
 
-#: ../src/interface.c:2561
+#: ../src/interface.c:9545
 msgid ""
 "Q\n"
 "q"
@@ -184,7 +238,7 @@ msgstr ""
 "Q\n"
 "q"
 
-#: ../src/interface.c:2566
+#: ../src/interface.c:9551
 msgid ""
 "W\n"
 "w"
@@ -192,7 +246,7 @@ msgstr ""
 "W\n"
 "w"
 
-#: ../src/interface.c:2571
+#: ../src/interface.c:9557
 msgid ""
 "E\n"
 "e"
@@ -200,7 +254,7 @@ msgstr ""
 "E\n"
 "e"
 
-#: ../src/interface.c:2576
+#: ../src/interface.c:9563
 msgid ""
 "R\n"
 "r"
@@ -208,7 +262,7 @@ msgstr ""
 "R\n"
 "r"
 
-#: ../src/interface.c:2581
+#: ../src/interface.c:9569
 msgid ""
 "T\n"
 "t"
@@ -216,7 +270,7 @@ msgstr ""
 "T\n"
 "t"
 
-#: ../src/interface.c:2586
+#: ../src/interface.c:9575
 msgid ""
 "Y\n"
 "y"
@@ -224,7 +278,7 @@ msgstr ""
 "Y\n"
 "y"
 
-#: ../src/interface.c:2591
+#: ../src/interface.c:9581
 msgid ""
 "U\n"
 "u"
@@ -232,7 +286,7 @@ msgstr ""
 "U\n"
 "u"
 
-#: ../src/interface.c:2596
+#: ../src/interface.c:9587
 msgid ""
 "I\n"
 "i"
@@ -240,7 +294,7 @@ msgstr ""
 "I\n"
 "i"
 
-#: ../src/interface.c:2601
+#: ../src/interface.c:9593
 msgid ""
 "O\n"
 "o"
@@ -248,7 +302,7 @@ msgstr ""
 "O\n"
 "o"
 
-#: ../src/interface.c:2606
+#: ../src/interface.c:9599
 msgid ""
 "P\n"
 "p"
@@ -256,7 +310,7 @@ msgstr ""
 "P\n"
 "p"
 
-#: ../src/interface.c:2611
+#: ../src/interface.c:9605
 msgid ""
 "{\n"
 "["
@@ -264,7 +318,7 @@ msgstr ""
 "{\n"
 "["
 
-#: ../src/interface.c:2616
+#: ../src/interface.c:9611
 msgid ""
 "}\n"
 "]"
@@ -272,7 +326,7 @@ msgstr ""
 "}\n"
 "]"
 
-#: ../src/interface.c:2621
+#: ../src/interface.c:9617
 msgid ""
 "|\n"
 "\\"
@@ -280,11 +334,11 @@ msgstr ""
 "|\n"
 "\\"
 
-#: ../src/interface.c:2631
+#: ../src/interface.c:9632
 msgid " Caps "
 msgstr " Mayúscula"
 
-#: ../src/interface.c:2635
+#: ../src/interface.c:9637
 msgid ""
 "A\n"
 "a"
@@ -292,7 +346,7 @@ msgstr ""
 "A\n"
 "a"
 
-#: ../src/interface.c:2640
+#: ../src/interface.c:9643
 msgid ""
 "S\n"
 "s"
@@ -300,7 +354,7 @@ msgstr ""
 "S\n"
 "s"
 
-#: ../src/interface.c:2645
+#: ../src/interface.c:9649
 msgid ""
 "D\n"
 "d"
@@ -308,7 +362,7 @@ msgstr ""
 "D\n"
 "d"
 
-#: ../src/interface.c:2650
+#: ../src/interface.c:9655
 msgid ""
 "F\n"
 "f"
@@ -316,7 +370,7 @@ msgstr ""
 "F\n"
 "f"
 
-#: ../src/interface.c:2655
+#: ../src/interface.c:9661
 msgid ""
 "G\n"
 "g"
@@ -324,7 +378,7 @@ msgstr ""
 "G\n"
 "g"
 
-#: ../src/interface.c:2660
+#: ../src/interface.c:9667
 msgid ""
 "H\n"
 "h"
@@ -332,7 +386,7 @@ msgstr ""
 "H\n"
 "h"
 
-#: ../src/interface.c:2665
+#: ../src/interface.c:9673
 msgid ""
 "J\n"
 "j"
@@ -340,7 +394,7 @@ msgstr ""
 "J\n"
 "j"
 
-#: ../src/interface.c:2670
+#: ../src/interface.c:9679
 msgid ""
 "K\n"
 "k"
@@ -348,7 +402,7 @@ msgstr ""
 "K\n"
 "k"
 
-#: ../src/interface.c:2675
+#: ../src/interface.c:9685
 msgid ""
 "L\n"
 "l"
@@ -356,7 +410,7 @@ msgstr ""
 "L\n"
 "l"
 
-#: ../src/interface.c:2680
+#: ../src/interface.c:9691
 msgid ""
 ":\n"
 ";"
@@ -364,7 +418,7 @@ msgstr ""
 ":\n"
 ";"
 
-#: ../src/interface.c:2685
+#: ../src/interface.c:9697
 msgid ""
 "\"\n"
 "'"
@@ -372,16 +426,16 @@ msgstr ""
 "\"\n"
 "'"
 
-#: ../src/interface.c:2690
+#: ../src/interface.c:9703
 msgid " Enter "
 msgstr " Enter"
 
-#: ../src/interface.c:2699
-#: ../src/interface.c:2753
+#: ../src/interface.c:9718
+#: ../src/interface.c:9783
 msgid " Shift"
 msgstr " Shift"
 
-#: ../src/interface.c:2703
+#: ../src/interface.c:9723
 msgid ""
 "Z\n"
 "z"
@@ -389,7 +443,7 @@ msgstr ""
 "Z\n"
 "z"
 
-#: ../src/interface.c:2708
+#: ../src/interface.c:9729
 msgid ""
 "X\n"
 "x"
@@ -397,7 +451,7 @@ msgstr ""
 "X\n"
 "x"
 
-#: ../src/interface.c:2713
+#: ../src/interface.c:9735
 msgid ""
 "C\n"
 "c"
@@ -405,7 +459,7 @@ msgstr ""
 "C\n"
 "c"
 
-#: ../src/interface.c:2718
+#: ../src/interface.c:9741
 msgid ""
 "V\n"
 "v"
@@ -413,7 +467,7 @@ msgstr ""
 "V\n"
 "v"
 
-#: ../src/interface.c:2723
+#: ../src/interface.c:9747
 msgid ""
 "B\n"
 "b"
@@ -421,7 +475,7 @@ msgstr ""
 "B\n"
 "b"
 
-#: ../src/interface.c:2728
+#: ../src/interface.c:9753
 msgid ""
 "N\n"
 "n"
@@ -429,7 +483,7 @@ msgstr ""
 "N\n"
 "n"
 
-#: ../src/interface.c:2733
+#: ../src/interface.c:9759
 msgid ""
 "M\n"
 "m"
@@ -437,7 +491,7 @@ msgstr ""
 "M\n"
 "m"
 
-#: ../src/interface.c:2738
+#: ../src/interface.c:9765
 msgid ""
 "<\n"
 ","
@@ -445,7 +499,7 @@ msgstr ""
 "<\n"
 ","
 
-#: ../src/interface.c:2743
+#: ../src/interface.c:9771
 msgid ""
 ">\n"
 "."
@@ -453,7 +507,7 @@ msgstr ""
 ">\n"
 "."
 
-#: ../src/interface.c:2748
+#: ../src/interface.c:9777
 msgid ""
 "?\n"
 "/"
@@ -461,24 +515,28 @@ msgstr ""
 "?\n"
 "/"
 
-#: ../src/interface.c:2761
-msgid "ToEnglish"
-msgstr "AInglés"
+#: ../src/interface.c:9792
+msgid "to English"
+msgstr "a Inglés"
 
-#: ../src/interface.c:2765
+#: ../src/interface.c:9797
 msgid "Space"
 msgstr "Espacio"
 
+#: ../src/interface.c:9804
+msgid "Select the language in which you want to write. This list contains keymaps in order as inscript then user defined then xkb and then any keymaps opened that are not default listed"
+msgstr "Seleccione el idioma en el que quiere escribir. Esta lista contiene los mapas de teclado en el orden en que fueron inscriptas, luegos las definidas por el usuario y finalmente los mapas de teclado abiertos que no son las listadas por defecto"
+
 #. TRANSLATORS: Replace this string with your names, one name per line.
-#: ../src/interface.c:2975
+#: ../src/interface.c:11380
 msgid "translator-credits"
 msgstr "Héctor Daniel Cabrera <h.daniel.cabrera@gmail.com>, 2009."
 
-#: ../src/interface.c:2981
+#: ../src/interface.c:11386
 msgid "iok"
 msgstr "iok"
 
-#: ../src/interface.c:2982
+#: ../src/interface.c:11387
 msgid "GPLv2 or later\n"
 msgstr "GPLv2 o superior\n"
 
@@ -487,4 +545,9 @@ msgstr "GPLv2 o superior\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "No se ha podido encontrar el archivo de pixmap: %s"
+
+#~ msgid "swap_window"
+#~ msgstr "swap_window"
+#~ msgid "Key 1"
+#~ msgstr "Llave 1"
 
