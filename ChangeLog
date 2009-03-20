@@ -1,4 +1,11 @@
 
+Release 1.3.3
+-----------------------
+- Make Shift buttons non-sticky.
+- Show map list(combo box) for locales whose map is not available
+  in iok.
+- Add updated tranlations.
+
 Release 1.3.2
 -----------------------
 - Added command line options to start iok from ibus IM.

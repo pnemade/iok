@@ -1,4 +1,28 @@
 
+2009-03-10 Silvio Pierro <perplesso82@gmail.com> 
+
+        * po/it.po: Added Italian Translation
+
+2009-03-05 Piotr Drąg <piotrdrag@gmail.com>
+
+        * po/pl.po: Updated Polish translation
+
+2009-03-04 A S Alam <aalam@redhat.com> 
+
+        * po/pa.po: Adding Punjabi Translation
+
+2009-02-26 Richard van der Luit <zuma@xs4all.nl> 
+
+        * po/nl.po: Updated Dutch Translation to the new version
+
+2009-02-19 Fabian Affolter <fabian@bernewireless.net>
+
+        * po/de.po: Updated German translation
+
+2009-03-08 Domingo Becker <domingobecker@gmail.com> 
+
+        * po/es.po: updated Spanish translation
+
 2009-01-16 daniel cabrera <h.daniel.cabrera@gmail.com>
 
        * es.po: Updated Spanish translation

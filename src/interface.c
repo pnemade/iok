@@ -1561,6 +1561,8 @@ void set_default_map_name(char *lcode)
     else
     {
         english_mappings();
+        /* This mean iok is running in non-Indic and non-English locale */
+        gtk_widget_show (combo_mim);
     }
 }
 
@@ -1725,6 +1727,20 @@ static void on_combo_mim_changed( GtkWidget *widget,
         english_mappings();
 }
 
+void check_shift_btn()
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn))
+    {
+        gtk_toggle_button_set_active(l_shift_btn,FALSE);
+        on_l_shift_btn_clicked(l_shift_btn,NULL);
+    }
+    if (gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+    {
+        gtk_toggle_button_set_active(r_shift_btn,FALSE);
+        on_r_shift_btn_clicked(r_shift_btn,NULL);
+    }
+}
+
 char * display_key_value(char *key)
 {
     int c, n, len;
@@ -1765,11 +1781,12 @@ char * display_key_value(char *key)
 
         key_event_send_char(strtol(unichar, 0, 16));
     }
+    check_shift_btn();
     return srch(key);
 
 }
 
-static void on_l_shift_btn_clicked( GtkWidget *widget,
+void on_l_shift_btn_clicked( GtkWidget *widget,
                                     gpointer   data )
 {
     gchar *current_mim;
@@ -1801,7 +1818,7 @@ static void on_l_shift_btn_clicked( GtkWidget *widget,
     }
 }
 
-static void on_r_shift_btn_clicked( GtkWidget *widget,
+void on_r_shift_btn_clicked( GtkWidget *widget,
                                     gpointer   data )
 {
     gchar *current_mim;
@@ -2389,7 +2406,7 @@ static void on_keyswitch_btn_clicked( GtkWidget *widget,
         tooltips = gtk_tooltips_new ();
         gtk_tooltips_set_tip (tooltips, combo_mim, _("Select the language in which you want to write"), NULL);
         tooltips = gtk_tooltips_new ();
-        gtk_tooltips_set_tip (tooltips, keyswitch_btn, _("Switch to English Keyboard"), NULL);
+        gtk_tooltips_set_tip (tooltips, keyswitch_btn, _("Change to English Keyboard"), NULL);
 
         for ( ii=0;ii<mimcnt;ii++)
         {
@@ -2733,24 +2750,24 @@ void open_file(char *mapname)
     cmim= gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
 
     if (strcmp(cmim,"English")==0 && strcmp(gtk_button_get_label((GtkButton *)keyswitch_btn),"to English")!=0)
-      on_keyswitch_btn_clicked((gpointer) keyswitch_btn, NULL);
+        on_keyswitch_btn_clicked((gpointer) keyswitch_btn, NULL);
 
     for ( ii=0;ii<mimcnt;ii++)
+    {
+        if (strcmp(maplist[ii],omimfile)==0)
         {
-            if (strcmp(maplist[ii],omimfile)==0)
-            {
-                gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,ii+1);
-                FOUND=1;
-                break;
-            }
+            gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,ii+1);
+            FOUND=1;
+            break;
         }
+    }
 
     if (FOUND==0)
     {
-    gtk_combo_box_append_text ((GtkComboBox *)combo_mim, omimfile);
-    gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,mimcnt+1);
-    maplist[mimcnt]= (char *) malloc(strlen(omimfile)+1);
-    strcpy(maplist[mimcnt++],omimfile);
+        gtk_combo_box_append_text ((GtkComboBox *)combo_mim, omimfile);
+        gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,mimcnt+1);
+        maplist[mimcnt]= (char *) malloc(strlen(omimfile)+1);
+        strcpy(maplist[mimcnt++],omimfile);
     }
 }
 
@@ -9202,11 +9219,11 @@ static void
 _print_usage (FILE *fp, gchar *name)
 {
     fprintf (fp,
-        "Usage:\n"
-        " %s --help            Show this message\n"
-        "    --open -n          Set keymap file\n"
-        "    --advanced -a        Show advanced options\n",
-        name);
+             "Usage:\n"
+             " %s --help            Show this message\n"
+             "    --open -n          Set keymap file\n"
+             "    --advanced -a        Show advanced options\n",
+             name);
 }
 
 GtkWidget*
@@ -9791,7 +9808,7 @@ create_IndicMapper (int argc, char **argv)
 
     keyswitch_btn = gtk_button_new_with_mnemonic (_("to English"));
     tooltips = gtk_tooltips_new ();
-    gtk_tooltips_set_tip (tooltips, keyswitch_btn, _("Switch to English Keyboard"), NULL);
+    gtk_tooltips_set_tip (tooltips, keyswitch_btn, _("Change to English Keyboard"), NULL);
     gtk_box_pack_start (GTK_BOX (hbox9), keyswitch_btn, TRUE, TRUE, 0);
 
     space_btn = gtk_button_new_with_mnemonic (_("Space"));
@@ -9812,13 +9829,13 @@ create_IndicMapper (int argc, char **argv)
 
     while ((c = getopt (argc, argv, "an:")) != -1) {
         switch (c) {
-	case 'a':
-		gtk_widget_show (menu_bar);
-                gtk_widget_show (combo_mim);
-	        gtk_widget_show (keyswitch_btn);
+        case 'a':
+            gtk_widget_show (menu_bar);
+            gtk_widget_show (combo_mim);
+            gtk_widget_show (keyswitch_btn);
             break;
         case 'n':
-              ltoken=optarg;
+            ltoken=optarg;
             break;
         case '?':
         default:
@@ -9834,12 +9851,16 @@ create_IndicMapper (int argc, char **argv)
     gtk_widget_show (table4);
 
     if (strcmp(ltoken,"en")!= 0)
-	{
+    {
         set_default_map_name(ltoken);
-	gtk_widget_show (keyswitch_btn);
-	}
+        gtk_widget_show (keyswitch_btn);
+    }
     else
+    {
         english_mappings();
+        gtk_widget_show (combo_mim);
+        gtk_widget_show (keyswitch_btn);
+    }
 
     g_signal_connect (G_OBJECT (bt_back_quote), "clicked",
                       G_CALLBACK (on_bt_back_quote_clicked), (gpointer) bt_back_quote);
