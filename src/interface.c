@@ -1472,7 +1472,7 @@ void get_mappings(char *mfile)
                         if (tokcnt == 2 && strlen(result)>2){
                             GtkWidget *mdialog;
                             Open_Map1 = gtk_window_new (GTK_WINDOW_TOPLEVEL);
-                            gtk_window_set_title (GTK_WINDOW (Open_Map1), _("OpenMap"));
+                            gtk_window_set_title (GTK_WINDOW (Open_Map1), "OpenMap");
                             g_signal_connect (G_OBJECT (Open_Map1), "destroy",
                                               G_CALLBACK (gtk_main_quit),
                                               NULL);
@@ -2777,12 +2777,12 @@ static void on_bt_opmap_clicked( GtkWidget *widget,
     GtkWidget *dialog;
 
     Open_Map = gtk_window_new (GTK_WINDOW_TOPLEVEL);
-    gtk_window_set_title (GTK_WINDOW (Open_Map), _("OpenMap"));
+    gtk_window_set_title (GTK_WINDOW (Open_Map), "OpenMap");
     g_signal_connect (G_OBJECT (Open_Map), "destroy",
                       G_CALLBACK (gtk_main_quit),
                       NULL);
 
-    dialog = gtk_file_chooser_dialog_new ("Open Keymap File",
+    dialog = gtk_file_chooser_dialog_new (_("Open Keymap File"),
                                           GTK_WINDOW(Open_Map),
                                           GTK_FILE_CHOOSER_ACTION_OPEN,
                                           GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
@@ -2821,7 +2821,7 @@ static void on_bt_wrmap_clicked( GtkWidget *widget,
     int ret=0;
 
     Write_Map = gtk_window_new (GTK_WINDOW_TOPLEVEL);
-    gtk_window_set_title (GTK_WINDOW (Write_Map), _("WriteMap"));
+    gtk_window_set_title (GTK_WINDOW (Write_Map), "WriteMap");
     g_signal_connect (G_OBJECT (Write_Map), "destroy",
                       G_CALLBACK (gtk_main_quit),
                       NULL);
@@ -2838,8 +2838,8 @@ static void on_bt_wrmap_clicked( GtkWidget *widget,
             exit(0);
     }
 
-    dialog = gtk_file_chooser_dialog_new ("Write to Keymap File",
-                                          GTK_WINDOW(Open_Map),
+    dialog = gtk_file_chooser_dialog_new (_("Write to Keymap File"),
+                                          GTK_WINDOW(Write_Map),
                                           GTK_FILE_CHOOSER_ACTION_SAVE,
                                           GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
                                           GTK_STOCK_SAVE, GTK_RESPONSE_ACCEPT,
@@ -9269,7 +9269,7 @@ create_IndicMapper (int argc, char **argv)
 
     save_item = gtk_menu_item_new_with_mnemonic (_("Save"));
     tooltips = gtk_tooltips_new ();
-    gtk_tooltips_set_tip (tooltips, save_item, _("Save current state of loaded keymap to new a keymap"), NULL);
+    gtk_tooltips_set_tip (tooltips, save_item, _("Save current state of loaded keymap to a new keymap"), NULL);
 
     separator_item = gtk_separator_menu_item_new ();
     quit_item = gtk_menu_item_new_with_mnemonic (_("Quit"));
@@ -9460,79 +9460,79 @@ create_IndicMapper (int argc, char **argv)
     table1 = gtk_table_new( 1, 30, TRUE );
     gtk_container_add( GTK_CONTAINER( hbox1 ), table1 );
 
-    bt_back_quote = gtk_button_new_with_mnemonic (_("~\n`"));
+    bt_back_quote = gtk_button_new_with_label ("~\n`");
     gtk_table_attach( GTK_TABLE( table1 ), bt_back_quote, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_back_quote);
 
-    bt_1 = gtk_button_new_with_mnemonic (_("!\n1"));
+    bt_1 = gtk_button_new_with_label ("!\n1");
     gtk_table_attach( GTK_TABLE( table1 ), bt_1, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_1);
 
-    bt_2 = gtk_button_new_with_mnemonic (_("@\n2"));
+    bt_2 = gtk_button_new_with_label ("@\n2");
     gtk_table_attach( GTK_TABLE( table1 ), bt_2, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_2);
 
-    bt_3 = gtk_button_new_with_mnemonic (_("#\n3"));
+    bt_3 = gtk_button_new_with_label ("#\n3");
     gtk_table_attach( GTK_TABLE( table1 ), bt_3, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_3);
 
-    bt_4 = gtk_button_new_with_mnemonic (_("$\n4"));
+    bt_4 = gtk_button_new_with_label ("$\n4");
     gtk_table_attach( GTK_TABLE( table1 ), bt_4, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_4);
 
-    bt_5 = gtk_button_new_with_mnemonic (_("%\n5"));
+    bt_5 = gtk_button_new_with_label ("%\n5");
     gtk_table_attach( GTK_TABLE( table1 ), bt_5, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_5);
 
-    bt_6 = gtk_button_new_with_mnemonic (_("^\n6"));
+    bt_6 = gtk_button_new_with_label ("^\n6");
     gtk_table_attach( GTK_TABLE( table1 ), bt_6, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_6);
 
-    bt_7 = gtk_button_new_with_mnemonic (_("&\n7"));
+    bt_7 = gtk_button_new_with_label ("&\n7");
     gtk_table_attach( GTK_TABLE( table1 ), bt_7, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_7);
 
-    bt_8 = gtk_button_new_with_mnemonic (_("*\n8"));
+    bt_8 = gtk_button_new_with_label ("*\n8");
     gtk_table_attach( GTK_TABLE( table1 ), bt_8, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_8);
 
-    bt_9 = gtk_button_new_with_mnemonic (_("(\n9"));
+    bt_9 = gtk_button_new_with_label ("(\n9");
     gtk_table_attach( GTK_TABLE( table1 ), bt_9, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_9);
 
-    bt_0 = gtk_button_new_with_mnemonic (_(")\n0"));
+    bt_0 = gtk_button_new_with_label (")\n0");
     gtk_table_attach( GTK_TABLE( table1 ), bt_0, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_0);
 
-    bt_dash = gtk_button_new_with_mnemonic (_("_\n-"));
+    bt_dash = gtk_button_new_with_label ("_\n-");
     gtk_table_attach( GTK_TABLE( table1 ), bt_dash, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_dash);
 
-    bt_equal = gtk_button_new_with_mnemonic (_("+\n="));
+    bt_equal = gtk_button_new_with_label ("+\n=");
     gtk_table_attach( GTK_TABLE( table1 ), bt_equal, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
@@ -9559,79 +9559,79 @@ create_IndicMapper (int argc, char **argv)
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     gtk_widget_show (tab_btn);
 
-    bt_q = gtk_button_new_with_mnemonic (_("Q\nq"));
+    bt_q = gtk_button_new_with_label ("Q\nq");
     gtk_table_attach( GTK_TABLE( table2 ), bt_q, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_q);
 
-    bt_w = gtk_button_new_with_mnemonic (_("W\nw"));
+    bt_w = gtk_button_new_with_label ("W\nw");
     gtk_table_attach( GTK_TABLE( table2 ), bt_w, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_w);
 
-    bt_e = gtk_button_new_with_mnemonic (_("E\ne"));
+    bt_e = gtk_button_new_with_label ("E\ne");
     gtk_table_attach( GTK_TABLE( table2 ), bt_e, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_e);
 
-    bt_r = gtk_button_new_with_mnemonic (_("R\nr"));
+    bt_r = gtk_button_new_with_label ("R\nr");
     gtk_table_attach( GTK_TABLE( table2 ), bt_r, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_r);
 
-    bt_t = gtk_button_new_with_mnemonic (_("T\nt"));
+    bt_t = gtk_button_new_with_label ("T\nt");
     gtk_table_attach( GTK_TABLE( table2 ), bt_t, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_t);
 
-    bt_y = gtk_button_new_with_mnemonic (_("Y\ny"));
+    bt_y = gtk_button_new_with_label ("Y\ny");
     gtk_table_attach( GTK_TABLE( table2 ), bt_y, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_y);
 
-    bt_u = gtk_button_new_with_mnemonic (_("U\nu"));
+    bt_u = gtk_button_new_with_label ("U\nu");
     gtk_table_attach( GTK_TABLE( table2 ), bt_u, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_u);
 
-    bt_i = gtk_button_new_with_mnemonic (_("I\ni"));
+    bt_i = gtk_button_new_with_label ("I\ni");
     gtk_table_attach( GTK_TABLE( table2 ), bt_i, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_i);
 
-    bt_o = gtk_button_new_with_mnemonic (_("O\no"));
+    bt_o = gtk_button_new_with_label ("O\no");
     gtk_table_attach( GTK_TABLE( table2 ), bt_o, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_o);
 
-    bt_p = gtk_button_new_with_mnemonic (_("P\np"));
+    bt_p = gtk_button_new_with_label ("P\np");
     gtk_table_attach( GTK_TABLE( table2 ), bt_p, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_p);
 
-    bt_sq_bra_left = gtk_button_new_with_mnemonic (_("{\n["));
+    bt_sq_bra_left = gtk_button_new_with_label ("{\n[");
     gtk_table_attach( GTK_TABLE( table2 ), bt_sq_bra_left, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_sq_bra_left);
 
-    bt_sq_bra_right = gtk_button_new_with_mnemonic (_("}\n]"));
+    bt_sq_bra_right = gtk_button_new_with_label ("}\n]");
     gtk_table_attach( GTK_TABLE( table2 ), bt_sq_bra_right, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_sq_bra_right);
 
-    bt_win_slash = gtk_button_new_with_mnemonic (_("|\n\\"));
+    bt_win_slash = gtk_button_new_with_label ("|\n\\");
     gtk_table_attach( GTK_TABLE( table2 ), bt_win_slash, 27, 30, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     gtk_widget_show (bt_win_slash);
@@ -9651,67 +9651,67 @@ create_IndicMapper (int argc, char **argv)
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     gtk_widget_show (caps_btn);
 
-    bt_a = gtk_button_new_with_mnemonic (_("A\na"));
+    bt_a = gtk_button_new_with_label ("A\na");
     gtk_table_attach( GTK_TABLE( table3 ), bt_a, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_a);
 
-    bt_s = gtk_button_new_with_mnemonic (_("S\ns"));
+    bt_s = gtk_button_new_with_label ("S\ns");
     gtk_table_attach( GTK_TABLE( table3 ), bt_s, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_s);
 
-    bt_d = gtk_button_new_with_mnemonic (_("D\nd"));
+    bt_d = gtk_button_new_with_label ("D\nd");
     gtk_table_attach( GTK_TABLE( table3 ), bt_d, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_d);
 
-    bt_f = gtk_button_new_with_mnemonic (_("F\nf"));
+    bt_f = gtk_button_new_with_label ("F\nf");
     gtk_table_attach( GTK_TABLE( table3 ), bt_f, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_f);
 
-    bt_g = gtk_button_new_with_mnemonic (_("G\ng"));
+    bt_g = gtk_button_new_with_label ("G\ng");
     gtk_table_attach( GTK_TABLE( table3 ), bt_g, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_g);
 
-    bt_h = gtk_button_new_with_mnemonic (_("H\nh"));
+    bt_h = gtk_button_new_with_label ("H\nh");
     gtk_table_attach( GTK_TABLE( table3 ), bt_h, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_h);
 
-    bt_j = gtk_button_new_with_mnemonic (_("J\nj"));
+    bt_j = gtk_button_new_with_label ("J\nj");
     gtk_table_attach( GTK_TABLE( table3 ), bt_j, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_j);
 
-    bt_k = gtk_button_new_with_mnemonic (_("K\nk"));
+    bt_k = gtk_button_new_with_label ("K\nk");
     gtk_table_attach( GTK_TABLE( table3 ), bt_k, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_k);
 
-    bt_l = gtk_button_new_with_mnemonic (_("L\nl"));
+    bt_l = gtk_button_new_with_label ("L\nl");
     gtk_table_attach( GTK_TABLE( table3 ), bt_l, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_l);
 
-    bt_semi_colon = gtk_button_new_with_mnemonic (_(":\n;"));
+    bt_semi_colon = gtk_button_new_with_label (":\n;");
     gtk_table_attach( GTK_TABLE( table3 ), bt_semi_colon, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_semi_colon);
 
-    bt_quote = gtk_button_new_with_mnemonic (_("\"\n'"));
+    bt_quote = gtk_button_new_with_label ("\"\n'");
     gtk_table_attach( GTK_TABLE( table3 ), bt_quote, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
@@ -9737,61 +9737,61 @@ create_IndicMapper (int argc, char **argv)
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     gtk_widget_show (l_shift_btn);
 
-    bt_z = gtk_button_new_with_mnemonic (_("Z\nz"));
+    bt_z = gtk_button_new_with_label ("Z\nz");
     gtk_table_attach( GTK_TABLE( table4 ), bt_z, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_z);
 
-    bt_x = gtk_button_new_with_mnemonic (_("X\nx"));
+    bt_x = gtk_button_new_with_label ("X\nx");
     gtk_table_attach( GTK_TABLE( table4 ), bt_x, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_x);
 
-    bt_c = gtk_button_new_with_mnemonic (_("C\nc"));
+    bt_c = gtk_button_new_with_label ("C\nc");
     gtk_table_attach( GTK_TABLE( table4 ), bt_c, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_c);
 
-    bt_v = gtk_button_new_with_mnemonic (_("V\nv"));
+    bt_v = gtk_button_new_with_label ("V\nv");
     gtk_table_attach( GTK_TABLE( table4 ), bt_v, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_v);
 
-    bt_b = gtk_button_new_with_mnemonic (_("B\nb"));
+    bt_b = gtk_button_new_with_label ("B\nb");
     gtk_table_attach( GTK_TABLE( table4 ), bt_b, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_b);
 
-    bt_n = gtk_button_new_with_mnemonic (_("N\nn"));
+    bt_n = gtk_button_new_with_label ("N\nn");
     gtk_table_attach( GTK_TABLE( table4 ), bt_n, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_n);
 
-    bt_m = gtk_button_new_with_mnemonic (_("M\nm"));
+    bt_m = gtk_button_new_with_label ("M\nm");
     gtk_table_attach( GTK_TABLE( table4 ), bt_m, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_m);
 
-    bt_coma = gtk_button_new_with_mnemonic (_("<\n,"));
+    bt_coma = gtk_button_new_with_label ("<\n,");
     gtk_table_attach( GTK_TABLE( table4 ), bt_coma, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_coma);
 
-    bt_dot = gtk_button_new_with_mnemonic (_(">\n."));
+    bt_dot = gtk_button_new_with_label (">\n.");
     gtk_table_attach( GTK_TABLE( table4 ), bt_dot, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
     gtk_widget_show (bt_dot);
 
-    bt_linux_slash = gtk_button_new_with_mnemonic (_("?\n/"));
+    bt_linux_slash = gtk_button_new_with_label ("?\n/");
     gtk_table_attach( GTK_TABLE( table4 ), bt_linux_slash, left, left + 2, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
