@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: iok.trunk\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2009-03-20 09:26+0530\n"
-"PO-Revision-Date: 2009-04-01 20:53+1000\n"
+"PO-Revision-Date: 2009-04-03 15:00+1000\n"
 "Last-Translator: Leah Liu <lliu@redhat.com>\n"
 "Language-Team: Simplified Chinese <zh@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -151,7 +151,7 @@ msgid ""
 "Select the language in which you want to write. This list contains keymaps "
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
-msgstr ""
+msgstr "请选择书写语言。这个列表包含的 keymap 顺序是 inscript，然后是用户定义的，然后是 xkb，然后是非默认列出但打开的所有 keymap"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
 #: src/interface.c:11401
