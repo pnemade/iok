@@ -1,0 +1,170 @@
+# translation of iok.trunk.iok.kn.po to Kannada
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+#
+# Shankar Prasad <svenkate@redhat.com>, 2009.
+msgid ""
+msgstr ""
+"Project-Id-Version: iok.trunk.iok.kn\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2009-03-20 09:26+0530\n"
+"PO-Revision-Date: 2009-04-03 15:54+0530\n"
+"Last-Translator: Shankar Prasad <svenkate@redhat.com>\n"
+"Language-Team: Kannada <en@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: KBabel 1.11.4\n"
+"Plural-Forms:  nplurals=2; plural=(n != 1);\n"
+
+#: src/interface.c:1475 src/interface.c:2780
+msgid "OpenMap"
+msgstr "OpenMap"
+
+#: src/interface.c:2407
+msgid "Select the language in which you want to write"
+msgstr "ನೀವು ಬರೆಯಲು ಇಚ್ಛಿಸುವ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿ"
+
+#: src/interface.c:2409 src/interface.c:9811
+msgid "Change to English Keyboard"
+msgstr "ಇಂಗ್ಲೀಷ್ ಕೀಲಿಮಣೆಗೆ ಬದಲಾಯಿಸಿ"
+
+#: src/interface.c:2482
+msgid "ReassignKey"
+msgstr "ಮರುನಿಯೋಜನಾಕೀಲಿ"
+
+#: src/interface.c:2492
+msgid "Reassign Keyvalue of Key"
+msgstr "ಕೀಲಿಯ ಮೌಲ್ಯವನ್ನು ಮರುನಿಯೋಜಿಸು"
+
+#: src/interface.c:2503
+msgid "to another Key"
+msgstr "ಬೇರೊಂದು ಕೀಲಿಗೆ"
+
+#. Don't need to show menus
+#. Create the menu items
+#: src/interface.c:2518 src/interface.c:9308
+msgid "Reassign"
+msgstr "ಮರುನಿಯೋಜಿಸು"
+
+#: src/interface.c:2522
+msgid "Cancel"
+msgstr "ರದ್ದು ಮಾಡು"
+
+#: src/interface.c:2824
+msgid "WriteMap"
+msgstr "ಬರೆಯುವನಕ್ಷೆ"
+
+#. Don't need to show menus
+#. Create the menu items
+#: src/interface.c:9266
+msgid "Open"
+msgstr "ತೆರೆ"
+
+#: src/interface.c:9268
+msgid "Open a Keymap that is not listed in a combobox"
+msgstr "ಸಂಯೋಜನಾಚೌಕದಲ್ಲಿ ಪಟ್ಟಿ ಮಾಡದೆ ಇರುವ ಒಂದು ಕೀಲಿನಕ್ಷೆಯನ್ನು ತೆರೆಯಿರಿ"
+
+#: src/interface.c:9270
+msgid "Save"
+msgstr "ಉಳಿಸು"
+
+#: src/interface.c:9272
+msgid "Save current state of loaded keymap to new a keymap"
+msgstr "ಲೋಡ್ ಮಾಡಲಾದ ಕೀಲಿನಕ್ಷೆಯ ಪ್ರಸಕ್ತ ಸ್ಥಿತಿಯನ್ನು ಒಂದು ಹೊಸ ಕೀಲಿನಕ್ಷಗೆ ಉಳಿಸಿ"
+
+#: src/interface.c:9275
+msgid "Quit"
+msgstr "ತ್ಯಜಿಸು"
+
+#: src/interface.c:9277
+msgid "Close iok application"
+msgstr "iok ಅನ್ವಯವನ್ನು ಮುಚ್ಚು"
+
+#: src/interface.c:9310
+msgid "Reassign key value of some key to some other key"
+msgstr "ಕೀಲಿಯ ಮೌಲ್ಯವನ್ನು ಬೇರೊಂದು ಕೀಲಿಗೆ ಮರಳಿ ನಿಯೋಜಿಸಿ"
+
+#: src/interface.c:9312
+msgid "Swap"
+msgstr "ಸ್ವಾಪ್"
+
+#: src/interface.c:9314
+msgid "Swap key values between any 2 keys in loaded keymap"
+msgstr "ಲೋಡ್ ಮಾಡಲಾದ ಕೀಲಿನಕ್ಷೆಯಲ್ಲಿನ ಯಾವುದಾದರೂ ೨ ಕೀಲಿಗಳ ಕೀಲಿ ಮೌಲ್ಯಗಳ ನಡುವೆ ಬದಲಾಯಿಸಿ"
+
+#. Don't need to show menus
+#. Create the menu items
+#: src/interface.c:9334
+msgid "About"
+msgstr "ಇದರ ಬಗ್ಗೆ"
+
+#: src/interface.c:9336
+msgid "About iok application"
+msgstr "iok ಅನ್ವಯದ ಬಗೆಗೆ"
+
+#: src/interface.c:9352
+msgid "Keymap"
+msgstr "ಕೀಲಿನಕ್ಷೆ"
+
+#: src/interface.c:9355
+msgid "Keys"
+msgstr "ಕೀಲಿಗಳು"
+
+#: src/interface.c:9358
+msgid "Help"
+msgstr "ನೆರವು"
+
+#: src/interface.c:9541
+msgid "Backspace"
+msgstr "Backspace"
+
+#: src/interface.c:9557
+msgid " Tab "
+msgstr " Tab "
+
+#: src/interface.c:9649
+msgid " Caps "
+msgstr " Caps "
+
+#: src/interface.c:9720
+msgid " Enter "
+msgstr " Enter "
+
+#: src/interface.c:9735 src/interface.c:9800
+msgid " Shift"
+msgstr " Shift"
+
+#: src/interface.c:9809
+msgid "to English"
+msgstr "ಇಂಗ್ಲೀಷಿಗೆ"
+
+#: src/interface.c:9814
+msgid "Space"
+msgstr "Space"
+
+#: src/interface.c:9821
+msgid ""
+"Select the language in which you want to write. This list contains keymaps "
+"in order as inscript then user defined then xkb and then any keymaps opened "
+"that are not default listed"
+msgstr "ಯಾವ ಭಾಷೆಯಲ್ಲಿ ನೀವು ಬರೆಯಲು ಬಯಸುತ್ತೀರೊ ಅದನ್ನು ಆಯ್ಕೆ ಮಾಡಿ. ಈ ಪಟ್ಟಿಯಲ್ಲಿನ ಕೀಲಿನಕ್ಷೆಗಳ ಅನುಕ್ರಮವು ಹೀಗಿರುತ್ತದೆ: inscript ನಂತರ ಬಳಕೆದಾರರಿಂದ ಸೂಚಿತಗೊಂಡಿದ್ದು ಆಮೇಲೆ xkb ಹಾಗು ತದನಂತರ ತೆರೆಯಲಾಗಿರುವ ಪೂರ್ವನಿಯೋಜಿತವಾಗಿರದ ಕೀಲಿನಕ್ಷೆ ಇರುತ್ತದೆ"
+
+#. TRANSLATORS: Replace this string with your names, one name per line.
+#: src/interface.c:11401
+msgid "translator-credits"
+msgstr "ಶಂಕರ್ ಪ್ರಸಾದ್ <svenkate@redhat.com>"
+
+#: src/interface.c:11407
+msgid "iok"
+msgstr "iok"
+
+#: src/interface.c:11408
+msgid "GPLv2 or later\n"
+msgstr "GPLv2 ಅಥವ ನಂತರದ\n"
+
+#: src/support.c:90 src/support.c:114
+#, c-format
+msgid "Couldn't find pixmap file: %s"
+msgstr "ಪಿಕ್ಸ್‌ಮ್ಯಾಪ್ ಕಡತವು ಕಂಡುಬಂದಿಲ್ಲ: %s"
+
