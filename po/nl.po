@@ -1,14 +1,14 @@
-# translation of iok.trunk.po to Dutch
+# translation of iok.trunk.nl.po to Dutch
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
 #
 # R.E. van der Luit <nippur@fedoraproject.org>, 2009.
 msgid ""
 msgstr ""
-"Project-Id-Version: iok\n"
+"Project-Id-Version: iok.trunk.nl\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2009-02-26 07:53+0000\n"
-"PO-Revision-Date: 2009-02-26 20:10+0100\n"
+"POT-Creation-Date: 2009-04-01 15:00+0530\n"
+"PO-Revision-Date: 2009-04-04 18:45+0200\n"
 "Last-Translator: R.E. van der Luit <nippur@fedoraproject.org>\n"
 "Language-Team: Dutch <nippur@fedoraproject.org>\n"
 "MIME-Version: 1.0\n"
@@ -17,529 +17,157 @@ msgstr ""
 "X-Generator: KBabel 1.11.4\n"
 "Plural-Forms:  nplurals=2; plural=(n != 1);\n"
 
-#: ../src/interface.c:1475 ../src/interface.c:2761
-msgid "OpenMap"
-msgstr "OpenIndeling"
-
-#: ../src/interface.c:2388
+#: src/interface.c:2402
 msgid "Select the language in which you want to write"
 msgstr "Selecteer de taal waarin u wilt schrijven"
 
-#: ../src/interface.c:2390 ../src/interface.c:9754
+#: src/interface.c:2404 src/interface.c:9794
 msgid "Change to English Keyboard"
 msgstr "Wissel naar Engels toetsenbord"
 
-#: ../src/interface.c:2463
+#: src/interface.c:2477
 msgid "ReassignKey"
 msgstr "HernoemToets"
 
-#: ../src/interface.c:2473
+#: src/interface.c:2487
 msgid "Reassign Keyvalue of Key"
 msgstr "Wijs Waarde van Toets opnieuw toe"
 
-#: ../src/interface.c:2484
+#: src/interface.c:2498
 msgid "to another Key"
 msgstr "aan een andere Toets"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:2499 ../src/interface.c:9276
+#: src/interface.c:2513 src/interface.c:9291
 msgid "Reassign"
 msgstr "Hernoem"
 
-#: ../src/interface.c:2503
+#: src/interface.c:2517
 msgid "Cancel"
 msgstr "Annuleren"
 
-#: ../src/interface.c:2805
-msgid "WriteMap"
-msgstr "SchrijfIndeling"
+#: src/interface.c:2774
+msgid "Open Keymap File"
+msgstr "Open Toetsenbordbestand"
+
+#: src/interface.c:2824
+msgid "Write to Keymap File"
+msgstr "Schrijf naar toetsenbordbestand"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:9234
+#: src/interface.c:9249
 msgid "Open"
 msgstr "Open"
 
-#: ../src/interface.c:9236
+#: src/interface.c:9251
 msgid "Open a Keymap that is not listed in a combobox"
 msgstr "Open een toetsenbordindeling die niet wordt genoemd in een combobox"
 
-#: ../src/interface.c:9238
+#: src/interface.c:9253
 msgid "Save"
 msgstr "Bewaar"
 
-#: ../src/interface.c:9240
-msgid "Save current state of loaded keymap to new a keymap"
+#: src/interface.c:9255
+msgid "Save current state of loaded keymap to a new keymap"
 msgstr "Bewaar de huidige toetsenbordindeling als een nieuwe toetsenbord indeling"
 
-#: ../src/interface.c:9243
+#: src/interface.c:9258
 msgid "Quit"
 msgstr "Sluiten"
 
-#: ../src/interface.c:9245
+#: src/interface.c:9260
 msgid "Close iok application"
 msgstr "Sluit de iok applicatie"
 
-#: ../src/interface.c:9278
+#: src/interface.c:9293
 msgid "Reassign key value of some key to some other key"
 msgstr "Wijs de waarde van een toets toe aan een andere toets"
 
-#: ../src/interface.c:9280
+#: src/interface.c:9295
 msgid "Swap"
 msgstr "Wissel"
 
-#: ../src/interface.c:9282
+#: src/interface.c:9297
 msgid "Swap key values between any 2 keys in loaded keymap"
 msgstr "Wissel de waarden tussen 2 toetsen in de geladen toetsenbordindeling"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:9302
+#: src/interface.c:9317
 msgid "About"
 msgstr "Over"
 
-#: ../src/interface.c:9304
+#: src/interface.c:9319
 msgid "About iok application"
 msgstr "Over de iok applicatie"
 
-#: ../src/interface.c:9321
+#: src/interface.c:9335
 msgid "Keymap"
 msgstr "Toetsindeling"
 
-#: ../src/interface.c:9324
+#: src/interface.c:9338
 msgid "Keys"
 msgstr "Toetsen"
 
-#: ../src/interface.c:9327
+#: src/interface.c:9341
 msgid "Help"
 msgstr "Help"
 
-#: ../src/interface.c:9407
-msgid ""
-"~\n"
-"`"
-msgstr ""
-"~\n"
-"`"
-
-#: ../src/interface.c:9413
-msgid ""
-"!\n"
-"1"
-msgstr ""
-"!\n"
-"1"
-
-#: ../src/interface.c:9419
-msgid ""
-"@\n"
-"2"
-msgstr ""
-"@\n"
-"2"
-
-#: ../src/interface.c:9425
-msgid ""
-"#\n"
-"3"
-msgstr ""
-"#\n"
-"3"
-
-#: ../src/interface.c:9431
-msgid ""
-"$\n"
-"4"
-msgstr ""
-"$\n"
-"4"
-
-#: ../src/interface.c:9437
-msgid ""
-"%\n"
-"5"
-msgstr ""
-"%\n"
-"5"
-
-#: ../src/interface.c:9443
-msgid ""
-"^\n"
-"6"
-msgstr ""
-"^\n"
-"6"
-
-#: ../src/interface.c:9449
-msgid ""
-"&\n"
-"7"
-msgstr ""
-"&\n"
-"7"
-
-#: ../src/interface.c:9455
-msgid ""
-"*\n"
-"8"
-msgstr ""
-"*\n"
-"8"
-
-#: ../src/interface.c:9461
-msgid ""
-"(\n"
-"9"
-msgstr ""
-"(\n"
-"9"
-
-#: ../src/interface.c:9467
-msgid ""
-")\n"
-"0"
-msgstr ""
-")\n"
-"0"
-
-#: ../src/interface.c:9473
-msgid ""
-"_\n"
-"-"
-msgstr ""
-"_\n"
-"-"
-
-#: ../src/interface.c:9479
-msgid ""
-"+\n"
-"="
-msgstr ""
-"+\n"
-"="
-
-#: ../src/interface.c:9485
+#: src/interface.c:9524
 msgid "Backspace"
 msgstr "Backspace"
 
-#: ../src/interface.c:9501
-msgid " Tab "
-msgstr " Tab "
+#: src/interface.c:9540
+msgid "Tab"
+msgstr "Tab"
 
-#: ../src/interface.c:9506
-msgid ""
-"Q\n"
-"q"
-msgstr ""
-"Q\n"
-"q"
+#: src/interface.c:9632
+msgid "Caps"
+msgstr "Caps"
 
-#: ../src/interface.c:9512
-msgid ""
-"W\n"
-"w"
-msgstr ""
-"W\n"
-"w"
+#: src/interface.c:9703
+msgid "Enter"
+msgstr "Enter"
 
-#: ../src/interface.c:9518
-msgid ""
-"E\n"
-"e"
-msgstr ""
-"E\n"
-"e"
+#: src/interface.c:9718 src/interface.c:9783
+msgid "Shift"
+msgstr "Shift"
 
-#: ../src/interface.c:9524
-msgid ""
-"R\n"
-"r"
-msgstr ""
-"R\n"
-"r"
+#: src/interface.c:9792
+msgid "to English"
+msgstr "naar Engels"
 
-#: ../src/interface.c:9530
-msgid ""
-"T\n"
-"t"
-msgstr ""
-"T\n"
-"t"
-
-#: ../src/interface.c:9536
-msgid ""
-"Y\n"
-"y"
-msgstr ""
-"Y\n"
-"y"
-
-#: ../src/interface.c:9542
-msgid ""
-"U\n"
-"u"
-msgstr ""
-"U\n"
-"u"
-
-#: ../src/interface.c:9548
-msgid ""
-"I\n"
-"i"
-msgstr ""
-"I\n"
-"i"
-
-#: ../src/interface.c:9554
-msgid ""
-"O\n"
-"o"
-msgstr ""
-"O\n"
-"o"
-
-#: ../src/interface.c:9560
-msgid ""
-"P\n"
-"p"
-msgstr ""
-"P\n"
-"p"
-
-#: ../src/interface.c:9566
-msgid ""
-"{\n"
-"["
-msgstr ""
-"{\n"
-"["
-
-#: ../src/interface.c:9572
-msgid ""
-"}\n"
-"]"
-msgstr ""
-"}\n"
-"]"
-
-#: ../src/interface.c:9578
-msgid ""
-"|\n"
-"\\"
-msgstr ""
-"|\n"
-"\\"
-
-#: ../src/interface.c:9592
-msgid " Caps "
-msgstr " Caps "
-
-#: ../src/interface.c:9597
-msgid ""
-"A\n"
-"a"
-msgstr ""
-"A\n"
-"a"
-
-#: ../src/interface.c:9603
-msgid ""
-"S\n"
-"s"
-msgstr ""
-"S\n"
-"s"
-
-#: ../src/interface.c:9609
-msgid ""
-"D\n"
-"d"
-msgstr ""
-"D\n"
-"d"
-
-#: ../src/interface.c:9615
-msgid ""
-"F\n"
-"f"
-msgstr ""
-"F\n"
-"f"
-
-#: ../src/interface.c:9621
-msgid ""
-"G\n"
-"g"
-msgstr ""
-"G\n"
-"g"
-
-#: ../src/interface.c:9627
-msgid ""
-"H\n"
-"h"
-msgstr ""
-"H\n"
-"h"
-
-#: ../src/interface.c:9633
-msgid ""
-"J\n"
-"j"
-msgstr ""
-"J\n"
-"j"
-
-#: ../src/interface.c:9639
-msgid ""
-"K\n"
-"k"
-msgstr ""
-"K\n"
-"k"
-
-#: ../src/interface.c:9645
-msgid ""
-"L\n"
-"l"
-msgstr ""
-"L\n"
-"l"
-
-#: ../src/interface.c:9651
-msgid ""
-":\n"
-";"
-msgstr ""
-":\n"
-";"
-
-#: ../src/interface.c:9657
-msgid ""
-"\"\n"
-"'"
-msgstr ""
-"\"\n"
-"'"
-
-#: ../src/interface.c:9663
-msgid " Enter "
-msgstr " Enter "
-
-#: ../src/interface.c:9678 ../src/interface.c:9743
-msgid " Shift"
-msgstr " Shift"
-
-#: ../src/interface.c:9683
-msgid ""
-"Z\n"
-"z"
-msgstr ""
-"Z\n"
-"z"
-
-#: ../src/interface.c:9689
-msgid ""
-"X\n"
-"x"
-msgstr ""
-"X\n"
-"x"
-
-#: ../src/interface.c:9695
-msgid ""
-"C\n"
-"c"
-msgstr ""
-"C\n"
-"c"
-
-#: ../src/interface.c:9701
-msgid ""
-"V\n"
-"v"
-msgstr ""
-"V\n"
-"v"
-
-#: ../src/interface.c:9707
-msgid ""
-"B\n"
-"b"
-msgstr ""
-"B\n"
-"b"
-
-#: ../src/interface.c:9713
-msgid ""
-"N\n"
-"n"
-msgstr ""
-"N\n"
-"n"
-
-#: ../src/interface.c:9719
-msgid ""
-"M\n"
-"m"
-msgstr ""
-"M\n"
-"m"
-
-#: ../src/interface.c:9725
-msgid ""
-"<\n"
-","
-msgstr ""
-"<\n"
-","
-
-#: ../src/interface.c:9731
-msgid ""
-">\n"
-"."
-msgstr ""
-">\n"
-"."
-
-#: ../src/interface.c:9737
-msgid ""
-"?\n"
-"/"
-msgstr ""
-"?\n"
-"/"
-
-#: ../src/interface.c:9752
-msgid "ToEnglish"
-msgstr "ToEnglish"
-
-#: ../src/interface.c:9758
+#: src/interface.c:9797
 msgid "Space"
 msgstr "Spatie"
 
-#: ../src/interface.c:9765
+#: src/interface.c:9804
 msgid ""
 "Select the language in which you want to write. This list contains keymaps "
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
-msgstr "Selecteer de taal waarin u wilt schrijven. Deze lijst bevat toetsenbordindelingen in de volgorde InScript, gebruiker-gedefinieerd, xkb en als laatste geopende toetsenbordindelingen die niet standaard worden vermeld."
+msgstr ""
+"Selecteer de taal waarin u wilt schrijven. Deze lijst bevat "
+"toetsenbordindelingen in de volgorde InScript, gebruiker-gedefinieerd, xkb "
+"en als laatste geopende toetsenbordindelingen die niet standaard worden "
+"vermeld."
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
-#: ../src/interface.c:11316
+#: src/interface.c:11384
 msgid "translator-credits"
 msgstr "Richard van der Luit"
 
-#: ../src/interface.c:11322
+#: src/interface.c:11390
 msgid "iok"
 msgstr "iok"
 
-#: ../src/interface.c:11323
+#: src/interface.c:11391
 msgid "GPLv2 or later\n"
 msgstr "GPLv2 of later\n"
 
-#: ../src/support.c:90 ../src/support.c:114
+#: src/support.c:90 src/support.c:114
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "Kon pixmap-bestand %s niet vinden"
