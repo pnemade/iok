@@ -7,11 +7,11 @@ msgstr ""
 "Project-Id-Version: iok.trunk.iok.as\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2009-04-01 15:00+0530\n"
-"PO-Revision-Date: 2009-04-02 17:37+0530\n"
+"PO-Revision-Date: 2009-04-02 13:56+0530\n"
 "Last-Translator: Amitakhya Phukan <aphukan@fedoraproject.org>\n"
 "Language-Team: Assamese <fedora-trans-as@redhat.com>\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Lokalize 0.3\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
@@ -30,7 +30,7 @@ msgstr "ReassignKey"
 
 #: src/interface.c:2487
 msgid "Reassign Keyvalue of Key"
-msgstr " Keyvalue   "
+msgstr "চাবিৰ Keyvalue পুনঃ বিতৰণ কৰক"
 
 #: src/interface.c:2498
 msgid "to another Key"
@@ -44,7 +44,7 @@ msgstr "পুনঃ বিতৰণ"
 
 #: src/interface.c:2517
 msgid "Cancel"
-msgstr "বাতিল কৰক"
+msgstr "বাতিল"
 
 #: src/interface.c:2774
 msgid "Open Keymap File"
@@ -52,7 +52,7 @@ msgstr "Keymap নথিপত্ৰ খোলক"
 
 #: src/interface.c:2824
 msgid "Write to Keymap File"
-msgstr "Keymap  "
+msgstr "Keymap নথিপত্ৰলৈ লিখক"
 
 #. Don't need to show menus
 #. Create the menu items
@@ -70,7 +70,7 @@ msgstr "ৰক্ষা কৰক"
 
 #: src/interface.c:9255
 msgid "Save current state of loaded keymap to a new keymap"
-msgstr "তুলি লোৱা keymap ৰ বৰ্ত্তমানৰ অৱস্থাক এটা নতুন keymap লৈ ৰক্ষা কৰক"
+msgstr "তুলি লোৱা keymap ৰ বৰ্ত্তমানৰ অৱস্থা নতুন keymap লৈ ৰক্ষা কৰক"
 
 #: src/interface.c:9258
 msgid "Quit"
@@ -100,7 +100,7 @@ msgstr "বিষয়ে"
 
 #: src/interface.c:9319
 msgid "About iok application"
-msgstr "iok  "
+msgstr "iok অনুপ্ৰয়োগৰ বিষয়ে"
 
 #: src/interface.c:9335
 msgid "Keymap"
