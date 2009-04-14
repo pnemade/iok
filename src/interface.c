@@ -178,8 +178,6 @@ GtkWidget *hbox1;
 GtkWidget *btn_reassign_reakey;
 GtkWidget *btn_cancel_reakey;
 
-GtkWidget *Open_Map;
-GtkWidget *Open_Map1;
 GtkWidget *Write_Map;
 GtkWidget *lbl_wrmap1;
 GtkWidget *wrmap_entry;
@@ -1358,7 +1356,7 @@ void get_mappings(char *mfile)
 
             int pat=0;
             pline=strchr(line,'(');
-            if (pline != NULL && strstr(pline,"\(\"V\") \(\"W\"\) \(\"Y\") \(\"Z\")")== NULL){
+            if (pline != NULL && strstr(pline,"\(\"V\") \(\"W\") \(\"Y\") \(\"Z\")")== NULL){
                 for (pat=0;pat<4;pat++)
                 {
                     pline=strchr(pline+1,'(');
@@ -1471,13 +1469,8 @@ void get_mappings(char *mfile)
 
                         if (tokcnt == 2 && strlen(result)>2){
                             GtkWidget *mdialog;
-                            Open_Map1 = gtk_window_new (GTK_WINDOW_TOPLEVEL);
-                            gtk_window_set_title (GTK_WINDOW (Open_Map1), "OpenMap");
-                            g_signal_connect (G_OBJECT (Open_Map1), "destroy",
-                                              G_CALLBACK (gtk_main_quit),
-                                              NULL);
 
-                            mdialog = gtk_message_dialog_new (GTK_WINDOW(Open_Map1),
+                            mdialog = gtk_message_dialog_new (GTK_WINDOW(IndicMapper),
                                                               GTK_DIALOG_DESTROY_WITH_PARENT,
                                                               GTK_MESSAGE_ERROR,
                                                               GTK_BUTTONS_CLOSE,
@@ -2776,14 +2769,8 @@ static void on_bt_opmap_clicked( GtkWidget *widget,
 {
     GtkWidget *dialog;
 
-    Open_Map = gtk_window_new (GTK_WINDOW_TOPLEVEL);
-    gtk_window_set_title (GTK_WINDOW (Open_Map), "OpenMap");
-    g_signal_connect (G_OBJECT (Open_Map), "destroy",
-                      G_CALLBACK (gtk_main_quit),
-                      NULL);
-
     dialog = gtk_file_chooser_dialog_new (_("Open Keymap File"),
-                                          GTK_WINDOW(Open_Map),
+                                          GTK_WINDOW(IndicMapper),
                                           GTK_FILE_CHOOSER_ACTION_OPEN,
                                           GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
                                           GTK_STOCK_OPEN, GTK_RESPONSE_ACCEPT,
@@ -2820,12 +2807,6 @@ static void on_bt_wrmap_clicked( GtkWidget *widget,
     struct stat buf;
     int ret=0;
 
-    Write_Map = gtk_window_new (GTK_WINDOW_TOPLEVEL);
-    gtk_window_set_title (GTK_WINDOW (Write_Map), "WriteMap");
-    g_signal_connect (G_OBJECT (Write_Map), "destroy",
-                      G_CALLBACK (gtk_main_quit),
-                      NULL);
-
     home_dir=getenv("HOME");
     strcpy(sdirpath,home_dir);
     strcat(sdirpath,"/.m17n/");
@@ -2839,7 +2820,7 @@ static void on_bt_wrmap_clicked( GtkWidget *widget,
     }
 
     dialog = gtk_file_chooser_dialog_new (_("Write to Keymap File"),
-                                          GTK_WINDOW(Write_Map),
+                                          GTK_WINDOW(IndicMapper),
                                           GTK_FILE_CHOOSER_ACTION_SAVE,
                                           GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
                                           GTK_STOCK_SAVE, GTK_RESPONSE_ACCEPT,
@@ -9554,7 +9535,7 @@ create_IndicMapper (int argc, char **argv)
     table2 = gtk_table_new( 1, 30, TRUE );
     gtk_container_add( GTK_CONTAINER( hbox2 ), table2 );
 
-    tab_btn = gtk_button_new_with_mnemonic (_(" Tab "));
+    tab_btn = gtk_button_new_with_mnemonic (_("Tab"));
     gtk_table_attach( GTK_TABLE( table2 ), tab_btn, 0, 3, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     gtk_widget_show (tab_btn);
@@ -9646,7 +9627,7 @@ create_IndicMapper (int argc, char **argv)
     gtk_container_add( GTK_CONTAINER( hbox3 ), table3 );
     gtk_widget_show (table3);
 
-    caps_btn = gtk_toggle_button_new_with_mnemonic (_(" Caps "));
+    caps_btn = gtk_toggle_button_new_with_mnemonic (_("Caps"));
     gtk_table_attach( GTK_TABLE( table3 ), caps_btn, 0, 4, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     gtk_widget_show (caps_btn);
@@ -9717,7 +9698,7 @@ create_IndicMapper (int argc, char **argv)
     left += 2;
     gtk_widget_show (bt_quote);
 
-    enter_btn = gtk_button_new_with_mnemonic (_(" Enter "));
+    enter_btn = gtk_button_new_with_mnemonic (_("Enter"));
     gtk_table_attach( GTK_TABLE( table3 ), enter_btn, 26, 30, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     left += 2;
@@ -9732,7 +9713,7 @@ create_IndicMapper (int argc, char **argv)
     table4 = gtk_table_new( 1, 30, TRUE );
     gtk_container_add( GTK_CONTAINER( hbox4 ), table4 );
 
-    l_shift_btn = gtk_toggle_button_new_with_mnemonic (_(" Shift"));
+    l_shift_btn = gtk_toggle_button_new_with_mnemonic (_("Shift"));
     gtk_table_attach( GTK_TABLE( table4 ), l_shift_btn, 0, left  , top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     gtk_widget_show (l_shift_btn);
@@ -9797,7 +9778,7 @@ create_IndicMapper (int argc, char **argv)
     left += 2;
     gtk_widget_show (bt_linux_slash);
 
-    r_shift_btn = gtk_toggle_button_new_with_mnemonic (_(" Shift"));
+    r_shift_btn = gtk_toggle_button_new_with_mnemonic (_("Shift"));
     gtk_table_attach( GTK_TABLE( table4 ), r_shift_btn, 25, 30, top, top + 2,
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     gtk_widget_show (r_shift_btn);
