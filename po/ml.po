@@ -1,3 +1,4 @@
+# translation of iok.trunk.ml.po to
 # translation of iok.trunk.iok.ml.po to
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
@@ -5,10 +6,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: iok.trunk.iok.ml\n"
+"Project-Id-Version: iok.trunk.ml\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2009-03-20 09:26+0530\n"
-"PO-Revision-Date: 2009-04-01 14:11+0530\n"
+"POT-Creation-Date: 2009-04-01 15:00+0530\n"
+"PO-Revision-Date: 2009-05-06 13:12+0530\n"
 "Last-Translator: \n"
 "Language-Team:  <en@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -16,152 +17,152 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: KBabel 1.11.4\n"
 
-#: src/interface.c:1475 src/interface.c:2780
-msgid "OpenMap"
-msgstr "മാപ് ഫയല്‍ തുറക്കുക"
-
-#: src/interface.c:2407
+#: src/interface.c:2402
 msgid "Select the language in which you want to write"
 msgstr "നിങ്ങള്‍ക്കു് എഴുതുവാനുള്ള ഭാഷ തെരഞ്ഞെടുക്കുക"
 
-#: src/interface.c:2409 src/interface.c:9811
+#: src/interface.c:2404 src/interface.c:9794
 msgid "Change to English Keyboard"
 msgstr "ഇംഗ്ലീഷ് കീബോര്‍ഡിലക്ക് മാറ്റുക"
 
-#: src/interface.c:2482
+#: src/interface.c:2477
 msgid "ReassignKey"
 msgstr "കീ വീണ്ടും നല്‍കുക"
 
-#: src/interface.c:2492
+#: src/interface.c:2487
 msgid "Reassign Keyvalue of Key"
 msgstr "വീണ്ടും നല്‍കിയ കീയുടെ കീമൂല്ല്യം"
 
-#: src/interface.c:2503
+#: src/interface.c:2498
 msgid "to another Key"
 msgstr "മറ്റൊരു കീയിലേക്ക്"
 
 #. Don't need to show menus
 #. Create the menu items
-#: src/interface.c:2518 src/interface.c:9308
+#: src/interface.c:2513 src/interface.c:9291
 msgid "Reassign"
 msgstr "വീണ്ടും നല്‍കുക"
 
-#: src/interface.c:2522
+#: src/interface.c:2517
 msgid "Cancel"
 msgstr "റദ്ദാക്കുക"
 
+#: src/interface.c:2774
+msgid "Open Keymap File"
+msgstr "കീമാപ്പ് ഫയല്‍ തുറക്കുക"
+
 #: src/interface.c:2824
-msgid "WriteMap"
-msgstr "മാപ്പ് ഫയലിലേക്ക് എഴുതുക"
+msgid "Write to Keymap File"
+msgstr "കീമാപ്പ് ഫയലിലേക്കു് സൂക്ഷിക്കുക"
 
 #. Don't need to show menus
 #. Create the menu items
-#: src/interface.c:9266
+#: src/interface.c:9249
 msgid "Open"
 msgstr "തുറക്കുക"
 
-#: src/interface.c:9268
+#: src/interface.c:9251
 msgid "Open a Keymap that is not listed in a combobox"
 msgstr "കോംബോ ബോക്സില്‍ ലഭ്യമല്ലാത്ത ഒരു കീമാപ്പ് തുറക്കുക"
 
-#: src/interface.c:9270
+#: src/interface.c:9253
 msgid "Save"
 msgstr "സൂക്ഷിക്കുക"
 
-#: src/interface.c:9272
-msgid "Save current state of loaded keymap to new a keymap"
-msgstr "നിലവില്‍ ലഭ്യമാക്കിയ കീബോര്‍ഡിന്റെ അവസ്ഥ മറ്റൊരു പുതിയ കീബോര്‍ഡിലേക്ക് സൂക്ഷിക്കുക"
+#: src/interface.c:9255
+msgid "Save current state of loaded keymap to a new keymap"
+msgstr "നിലവില്‍ ലഭ്യമാക്കിയ കീമാപ്പിന്റെ അവസ്ഥ മറ്റൊരു പുതിയ കീമാപ്പിലേക്കു് സൂക്ഷിക്കുക"
 
-#: src/interface.c:9275
+#: src/interface.c:9258
 msgid "Quit"
 msgstr "പുറത്തു് കടക്കുക"
 
-#: src/interface.c:9277
+#: src/interface.c:9260
 msgid "Close iok application"
 msgstr "iok പ്രയോഗം അടയ്ക്കുക"
 
-#: src/interface.c:9310
+#: src/interface.c:9293
 msgid "Reassign key value of some key to some other key"
 msgstr "ഒരു കീയുടെ മൂല്ല്യം മറ്റൊരു കീയ്ക്കു് നല്‍കുക"
 
-#: src/interface.c:9312
+#: src/interface.c:9295
 msgid "Swap"
 msgstr "സ്വാപ്പ്"
 
-#: src/interface.c:9314
+#: src/interface.c:9297
 msgid "Swap key values between any 2 keys in loaded keymap"
 msgstr "ലഭ്യമാക്കിയ കീമാപ്പിലുള്ള ഏതെങ്കിലും രണ്ടു് കീകള്‍ തമ്മില്‍ മൂല്ല്യം സ്വാപ്പ് ചെയ്യുക"
 
 #. Don't need to show menus
 #. Create the menu items
-#: src/interface.c:9334
+#: src/interface.c:9317
 msgid "About"
 msgstr "സംബന്ധിച്ചു്"
 
-#: src/interface.c:9336
+#: src/interface.c:9319
 msgid "About iok application"
 msgstr "iok പ്രയോഗം സംബന്ധിച്ചു്"
 
-#: src/interface.c:9352
+#: src/interface.c:9335
 msgid "Keymap"
 msgstr "കീമാപ്പ്"
 
-#: src/interface.c:9355
+#: src/interface.c:9338
 msgid "Keys"
 msgstr "കീകള്‍"
 
-#: src/interface.c:9358
+#: src/interface.c:9341
 msgid "Help"
 msgstr "സഹായം"
 
-#: src/interface.c:9541
+#: src/interface.c:9524
 msgid "Backspace"
 msgstr "Backspace"
 
-#: src/interface.c:9557
-msgid " Tab "
-msgstr " Tab "
+#: src/interface.c:9540
+msgid "Tab"
+msgstr "Tab"
 
-#: src/interface.c:9649
-msgid " Caps "
-msgstr " Caps "
+#: src/interface.c:9632
+msgid "Caps"
+msgstr "Caps"
 
-#: src/interface.c:9720
-msgid " Enter "
-msgstr " Enter "
+#: src/interface.c:9703
+msgid "Enter"
+msgstr "Enter"
 
-#: src/interface.c:9735 src/interface.c:9800
-msgid " Shift"
-msgstr " Shift"
+#: src/interface.c:9718 src/interface.c:9783
+msgid "Shift"
+msgstr "Shift"
 
-#: src/interface.c:9809
+#: src/interface.c:9792
 msgid "to English"
 msgstr "ഇംഗ്ലീഷിലേക്ക്"
 
-#: src/interface.c:9814
+#: src/interface.c:9797
 msgid "Space"
 msgstr "Space"
 
-#: src/interface.c:9821
+#: src/interface.c:9804
 msgid ""
 "Select the language in which you want to write. This list contains keymaps "
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
-"എഴുതുവാനുള്ള ഭാഷ തെരഞ്ഞെടുക്കുക. ഇന്‍സ്ക്രിപ്റ്റ്, ഉപയോക്താവു് സജ്ജമാക്കിയവ, "
-"xkb, സ്വതവേ വ്യക്തമാക്കിയിട്ടില്ലാത്തതും തുറന്നിട്ടുമുള്ള ഏതെങ്കിലും കീമാപ്പുകള്‍ എന്നിങ്ങനെയുള്ള "
-"ക്രമത്തിലാണു് പട്ടികയിലുള്ള കീമാപ്പുകള്‍."
+"എഴുതുവാനുള്ള ഭാഷ തെരഞ്ഞെടുക്കുക. ഇന്‍സ്ക്രിപ്റ്റ്, ഉപയോക്താവു് സജ്ജമാക്കിയവ, xkb, സ്വതവേ "
+"വ്യക്തമാക്കിയിട്ടില്ലാത്തതും തുറന്നിട്ടുമുള്ള ഏതെങ്കിലും കീമാപ്പുകള്‍ എന്നിങ്ങനെയുള്ള ക്രമത്തിലാണു് "
+"പട്ടികയിലുള്ള കീമാപ്പുകള്‍."
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
-#: src/interface.c:11401
+#: src/interface.c:11384
 msgid "translator-credits"
 msgstr "അനി പീറ്റര്‍ < apeter@redhat.com>"
 
-#: src/interface.c:11407
+#: src/interface.c:11390
 msgid "iok"
 msgstr "iok"
 
-#: src/interface.c:11408
+#: src/interface.c:11391
 msgid "GPLv2 or later\n"
 msgstr "GPLv2 അല്ലെങ്കില്‍ ശേഷമുള്ള\n"
 
