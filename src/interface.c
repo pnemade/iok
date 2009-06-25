@@ -48,6 +48,10 @@
 #include <wchar.h>
 #include <libgen.h>
 
+#include <libxml/xmlmemory.h>
+#include <libxml/parser.h>
+#include <libxml/tree.h>
+
 #define GLADE_HOOKUP_OBJECT(component,widget,name) \
   g_object_set_data_full (G_OBJECT (component), name, \
     gtk_widget_ref (widget), (GDestroyNotify) gtk_widget_unref)
@@ -1275,6 +1279,81 @@ void get_xkb_mappings(char *mfile)
     mapcnt=xmapcnt*2;
 }
 
+char* get_iso_code(char *lname)
+{
+    /*Langname to keymapname*/
+    xmlNode *cur_node;
+    char *iso639_2tcode, *iso639_1code, *iso639_name;
+
+    xmlDocPtr doc;
+    doc = xmlParseFile("/usr/share/xml/iso-codes/iso_639.xml");
+
+    if (doc == NULL)
+        printf("error: could not parse file file.xml\n");
+
+    xmlNode *root = NULL;
+    root = xmlDocGetRootElement(doc);
+
+    if ( !root ||
+            !root->name ||
+            xmlStrcmp(root->name,(const xmlChar *)"iso_639_entries") )
+    {
+        xmlFreeDoc(doc);
+        return FALSE;
+    }
+
+    for (cur_node = root->children; cur_node != NULL; cur_node = cur_node->next)
+    {
+        if ( cur_node->type == XML_ELEMENT_NODE  &&
+                !xmlStrcmp(cur_node->name, (const xmlChar *) "iso_639_entry" ) )
+        {
+            iso639_2tcode = xmlGetProp(cur_node,(const xmlChar *)"iso_639_2T_code");
+            iso639_1code = xmlGetProp(cur_node,(const xmlChar *)"iso_639_1_code");
+            iso639_name = xmlGetProp(cur_node,(const xmlChar *)"name");
+
+            if (lname && (strcmp(iso639_name,lname)==0))
+            {
+                if (iso639_1code) {
+                    return iso639_1code;
+                }
+                if (!iso639_1code && iso639_2tcode) {
+                    return iso639_2tcode;
+                }
+            }
+            else
+            {
+                if (strstr(iso639_name,";")!= NULL)
+                {
+                    char *ktoken;
+                    ktoken = strtok(iso639_name, ";");
+                    if (ktoken == NULL)
+                        break;
+                    while (ktoken!= NULL)
+                    {
+                        if (strstr(ktoken,lname)!=NULL)
+                        {
+                            if (iso639_1code) {
+                                return iso639_1code;
+                            }
+                            if (!iso639_1code && iso639_2tcode) {
+                                return iso639_2tcode;
+                            }
+                        }
+                        ktoken = strtok(NULL, ";");
+                    }
+                }
+
+            }
+            xmlFree(iso639_1code);
+            xmlFree(iso639_2tcode);
+        }
+    }
+
+    xmlFreeDoc(doc);
+    xmlCleanupParser();
+
+    return "";
+}
 void get_mappings(char *mfile)
 {
 
@@ -1299,23 +1378,7 @@ void get_mappings(char *mfile)
     }
     else
     {
-        /*Langname to keymapname*/
-        ifp= fopen("/usr/share/iso-codes/iso_639.tab", "r");
-        while (fgets(iline,80,ifp) != NULL)
-        {
-            if (strstr(iline,mfile)!=NULL)
-            {
-                char *itoken;
-                itoken = strtok(iline, "\t");
-                itoken = strtok(NULL, "\t");
-                strcpy(local,itoken);
-                itoken = strtok(NULL, "\t");
-                if (strcmp(itoken,"XX")!=0)
-                    strcpy(local,itoken);
-                break;
-            }
-        }
-        fclose(ifp);
+        strcpy(local,get_iso_code(mfile));
         sprintf(mmfile,"%s-inscript",local);
 
         if (local[0] == '\0')
@@ -1780,7 +1843,7 @@ char * display_key_value(char *key)
 }
 
 void on_l_shift_btn_clicked( GtkWidget *widget,
-                                    gpointer   data )
+                             gpointer   data )
 {
     gchar *current_mim;
 
@@ -1812,7 +1875,7 @@ void on_l_shift_btn_clicked( GtkWidget *widget,
 }
 
 void on_r_shift_btn_clicked( GtkWidget *widget,
-                                    gpointer   data )
+                             gpointer   data )
 {
     gchar *current_mim;
 

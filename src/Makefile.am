@@ -3,7 +3,7 @@
 INCLUDES = \
 	-DPACKAGE_DATA_DIR=\""$(datadir)"\" \
 	-DPACKAGE_LOCALE_DIR=\""$(prefix)/$(DATADIRNAME)/locale"\" \
-	@PACKAGE_CFLAGS@
+	@GTK2_CFLAGS@ @LIBXML2_CFLAGS@
 
 bin_PROGRAMS = iok
 
@@ -13,5 +13,5 @@ iok_SOURCES = \
 	interface.c interface.h \
 	callbacks.c callbacks.h
 
-iok_LDADD = @PACKAGE_LIBS@ $(INTLLIBS)
+iok_LDADD = @GTK2_LIBS@ @LIBXML2_LIBS@ $(INTLLIBS)
 

@@ -1,4 +1,8 @@
 
+Release 1.3.5
+---------------------
+- Fix bug for reading language names from iso-codes.
+
 Release 1.3.4
 ----------------------
 - Fix some translations strings and remove unnecessary strings.
