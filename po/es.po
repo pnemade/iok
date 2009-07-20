@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2009-04-01 15:00+0530\n"
-"PO-Revision-Date: 2009-04-01 13:25-0300\n"
+"POT-Creation-Date: 2009-07-20 14:47+0530\n"
+"PO-Revision-Date: 2009-07-20 11:36-0300\n"
 "Last-Translator: Héctor Daniel Cabrera <h.daniel.cabrera@gmail.com>\n"
 "Language-Team: Fedora Spanish <fedora-trans-es@redhat.com>\n"
 "MIME-Version: 1.0\n"
@@ -17,158 +17,164 @@ msgstr ""
 "X-Poedit-Language: Spanish\n"
 "X-Poedit-SourceCharset: utf-8\n"
 
-#: src/interface.c:2402
+#: ../iok.desktop.in.h:1
+msgid "Enter Indic characters with a virtual keyboard"
+msgstr "Ingrese caracteres indicos mediante un teclado virtual"
+
+#: ../iok.desktop.in.h:2
+msgid "Indic Onscreen Keyboard"
+msgstr "Teclado indico en pantalla"
+
+#: ../src/interface.c:2478
 msgid "Select the language in which you want to write"
 msgstr "Seleccione el idioma en el que quiere escribir"
 
-#: src/interface.c:2404
-#: src/interface.c:9794
+#: ../src/interface.c:2480
+#: ../src/interface.c:9870
 msgid "Change to English Keyboard"
 msgstr "Cambiar a Teclado Inglés"
 
-#: src/interface.c:2477
+#: ../src/interface.c:2553
 msgid "ReassignKey"
 msgstr "ReasignarTecla"
 
-#: src/interface.c:2487
+#: ../src/interface.c:2563
 msgid "Reassign Keyvalue of Key"
 msgstr "Reasignar Keyvalue de la llave"
 
-#: src/interface.c:2498
+#: ../src/interface.c:2574
 msgid "to another Key"
 msgstr "para otra llave"
 
 #. Don't need to show menus
 #. Create the menu items
-#: src/interface.c:2513
-#: src/interface.c:9291
+#: ../src/interface.c:2589
+#: ../src/interface.c:9367
 msgid "Reassign"
 msgstr "Reasignar"
 
-#: src/interface.c:2517
+#: ../src/interface.c:2593
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/interface.c:2774
+#: ../src/interface.c:2850
 msgid "Open Keymap File"
 msgstr "Abrir archivo de mapa de teclado"
 
-#: src/interface.c:2824
+#: ../src/interface.c:2900
 msgid "Write to Keymap File"
 msgstr "Escribir en el archivo de mapa de teclado"
 
 #. Don't need to show menus
 #. Create the menu items
-#: src/interface.c:9249
+#: ../src/interface.c:9325
 msgid "Open"
 msgstr "Abrir"
 
-#: src/interface.c:9251
+#: ../src/interface.c:9327
 msgid "Open a Keymap that is not listed in a combobox"
 msgstr "Abrir un mapa de teclado que no está listado en el combobox"
 
-#: src/interface.c:9253
+#: ../src/interface.c:9329
 msgid "Save"
 msgstr "Guardar"
 
-#: src/interface.c:9255
+#: ../src/interface.c:9331
 msgid "Save current state of loaded keymap to a new keymap"
 msgstr "Guardar en un mapa nuevo el estado actual del mapa de teclado cargado"
 
-#: src/interface.c:9258
+#: ../src/interface.c:9334
 msgid "Quit"
 msgstr "Salir"
 
-#: src/interface.c:9260
+#: ../src/interface.c:9336
 msgid "Close iok application"
 msgstr "Cierra la aplicación iok"
 
-#: src/interface.c:9293
+#: ../src/interface.c:9369
 msgid "Reassign key value of some key to some other key"
 msgstr "Reasignar valor de tecla de alguna tecla a otra"
 
-#: src/interface.c:9295
+#: ../src/interface.c:9371
 msgid "Swap"
 msgstr "Swap"
 
-#: src/interface.c:9297
+#: ../src/interface.c:9373
 msgid "Swap key values between any 2 keys in loaded keymap"
 msgstr "Intercambiar los valores de las teclas entre 2 teclas del mapa de teclado cargado"
 
 #. Don't need to show menus
 #. Create the menu items
-#: src/interface.c:9317
+#: ../src/interface.c:9393
 msgid "About"
 msgstr "Acerca de"
 
-#: src/interface.c:9319
+#: ../src/interface.c:9395
 msgid "About iok application"
 msgstr "Información adicional acerca de la aplicación iok"
 
-#: src/interface.c:9335
+#: ../src/interface.c:9411
 msgid "Keymap"
 msgstr "Mapa de teclado"
 
-#: src/interface.c:9338
+#: ../src/interface.c:9414
 msgid "Keys"
 msgstr "Teclas"
 
-#: src/interface.c:9341
+#: ../src/interface.c:9417
 msgid "Help"
 msgstr "Ayuda"
 
-#: src/interface.c:9524
+#: ../src/interface.c:9600
 msgid "Backspace"
 msgstr "Retroceso"
 
-#: src/interface.c:9540
+#: ../src/interface.c:9616
 msgid "Tab"
 msgstr " Tabulación"
 
-#: src/interface.c:9632
+#: ../src/interface.c:9708
 msgid "Caps"
 msgstr " Mayúscula"
 
-#: src/interface.c:9703
+#: ../src/interface.c:9779
 msgid "Enter"
 msgstr " Enter"
 
-#: src/interface.c:9718
-#: src/interface.c:9783
+#: ../src/interface.c:9794
+#: ../src/interface.c:9859
 msgid "Shift"
 msgstr " Shift"
 
-#: src/interface.c:9792
-msgid "to English"
-msgstr "a Inglés"
-
-#: src/interface.c:9797
+#: ../src/interface.c:9873
 msgid "Space"
 msgstr "Espacio"
 
-#: src/interface.c:9804
+#: ../src/interface.c:9880
 msgid "Select the language in which you want to write. This list contains keymaps in order as inscript then user defined then xkb and then any keymaps opened that are not default listed"
 msgstr "Seleccione el idioma en el que quiere escribir. Esta lista contiene los mapas de teclado en el orden en que fueron inscriptas, luegos las definidas por el usuario y finalmente los mapas de teclado abiertos que no son las listadas por defecto"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
-#: src/interface.c:11384
+#: ../src/interface.c:11460
 msgid "translator-credits"
 msgstr "Héctor Daniel Cabrera <h.daniel.cabrera@gmail.com>, 2009."
 
-#: src/interface.c:11390
+#: ../src/interface.c:11466
 msgid "iok"
 msgstr "iok"
 
-#: src/interface.c:11391
+#: ../src/interface.c:11467
 msgid "GPLv2 or later\n"
 msgstr "GPLv2 o superior\n"
 
-#: src/support.c:90
-#: src/support.c:114
+#: ../src/support.c:90
+#: ../src/support.c:114
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "No se ha podido encontrar el archivo de pixmap: %s"
 
+#~ msgid "to English"
+#~ msgstr "a Inglés"
 #~ msgid "OpenMap"
 #~ msgstr "AbrirMapa"
 #~ msgid "WriteMap"
