@@ -3,7 +3,23 @@
 SUBDIRS = src po
 
 EXTRA_DIST = \
-	autogen.sh 
+	autogen.sh \
+	iok.desktop.in \
+	intltool-extract.in  \
+        intltool-merge.in    \
+        intltool-update.in
+
+
+Applicationsdir = $(datadir)/applications
+Applications_in_files = iok.desktop.in
+Applications_DATA = $(Applications_in_files:.desktop.in=.desktop)
+@INTLTOOL_DESKTOP_RULE@
+
+DISTCLEANFILES=                                 \
+        intltool-extract                        \
+        intltool-merge                  \
+        intltool-update                 \
+        iok.desktop
 
 install-data-local:
 	@$(NORMAL_INSTALL)
@@ -25,13 +41,12 @@ dist-hook:
 	    fi \
 	  done \
 	fi
+	$(MAKE) -C "$(srcdir)/po" "$(GETTEXT_PACKAGE).pot"
+	cp "$(srcdir)/po/$(GETTEXT_PACKAGE).pot" "$(distdir)/po/"
 
 
 # iok menu icon
   menuicondir = $(datadir)/pixmaps
   dist_menuicon_DATA = share/pixmaps/iok.xpm
 
-# X11 .desktop program name and icon information
- applicationsdir = $(datadir)/applications
- dist_applications_DATA = iok.desktop
 

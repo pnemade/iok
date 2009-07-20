@@ -235,7 +235,8 @@ char *spl_sym[][2]={
     {"braceleft", "U007B"},
     {"braceright", "U007D"},
     {"gur_visarga", "U0020"},
-
+    {"less", "U003C"},
+    {"greater", "U003E"},
     {NULL,NULL}
 };
 
@@ -1198,7 +1199,7 @@ void get_xkb_mappings(char *mfile)
                             ktokenl = strtok(NULL, " ,\t");
                             if (strstr(ktokenl,"U")==NULL )
                             {
-                                for (j=0;j<31;j++)
+                                for (j=0;j<33;j++)
                                     if (strcmp(ktokenl,spl_sym[j][0])==0){
                                         strcpy(ktokenl,spl_sym[j][1]);
                                     }
@@ -1207,7 +1208,7 @@ void get_xkb_mappings(char *mfile)
                             ktokenu = strtok(NULL, " ,\t]\\");
                             if (strstr(ktokenu,"U")==NULL )
                             {
-                                for (j=0;j<31;j++)
+                                for (j=0;j<33;j++)
                                     if (strcmp(ktokenu,spl_sym[j][0])==0){
                                         strcpy(ktokenu,spl_sym[j][1]);
                                     }
@@ -1257,6 +1258,13 @@ void get_xkb_mappings(char *mfile)
             buf[len] = '\0';
             strcpy(map[c].keyvalue,buf);
         }
+        else if(strstr(xmap[ii].xkeyvaluel,"0x1000")!=NULL )
+        {
+            unidec=strtol(xmap[ii].xkeyvaluel+5, 0, 16);
+            len = g_unichar_to_utf8 ((char *)unidec, buf);
+            buf[len] = '\0';
+            strcpy(map[c].keyvalue,buf);
+        }
         else
         {
             strcpy(map[c].keyvalue,xmap[ii].xkeyvaluel);
@@ -1265,6 +1273,13 @@ void get_xkb_mappings(char *mfile)
         if (strstr(xmap[ii].xkeyvalueu,"U")!=NULL )
         {
             unidec=strtol(xmap[ii].xkeyvalueu+1, 0, 16);
+            len = g_unichar_to_utf8 ((char *)unidec, buf);
+            buf[len] = '\0';
+            strcpy(map[c+1].keyvalue,buf);
+        }
+	else if(strstr(xmap[ii].xkeyvalueu,"0x1000")!=NULL )
+        {
+            unidec=strtol(xmap[ii].xkeyvalueu+5, 0, 16);
             len = g_unichar_to_utf8 ((char *)unidec, buf);
             buf[len] = '\0';
             strcpy(map[c+1].keyvalue,buf);
