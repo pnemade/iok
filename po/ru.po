@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: ru\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2009-07-20 14:47+0530\n"
-"PO-Revision-Date: 2009-08-25 13:56+1000\n"
+"PO-Revision-Date: 2009-08-25 13:57+1000\n"
 "Last-Translator: Yulia Poyarkova <yulia.poyarkova@redhat.com>\n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -18,7 +18,7 @@ msgstr ""
 
 #: ../iok.desktop.in.h:1
 msgid "Enter Indic characters with a virtual keyboard"
-msgstr "sdfsdfsdf"
+msgstr ""
 
 #: ../iok.desktop.in.h:2
 msgid "Indic Onscreen Keyboard"
