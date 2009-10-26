@@ -39,12 +39,6 @@
 #include "keys.h"
 #include <assert.h>
 #include <dirent.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-#include <sys/stat.h>
-#include <sys/types.h>
-#include <unistd.h>
 #include <wchar.h>
 #include <libgen.h>
 
@@ -1254,14 +1248,14 @@ void get_xkb_mappings(char *mfile)
         if (strstr(xmap[ii].xkeyvaluel,"U")!=NULL )
         {
             unidec=strtol(xmap[ii].xkeyvaluel+1, 0, 16);
-            len = g_unichar_to_utf8 ((char *)unidec, buf);
+            len = g_unichar_to_utf8 ((gunichar)unidec, buf);
             buf[len] = '\0';
             strcpy(map[c].keyvalue,buf);
         }
-        else if(strstr(xmap[ii].xkeyvaluel,"0x1000")!=NULL )
+        else if (strstr(xmap[ii].xkeyvaluel,"0x1000")!=NULL )
         {
             unidec=strtol(xmap[ii].xkeyvaluel+5, 0, 16);
-            len = g_unichar_to_utf8 ((char *)unidec, buf);
+            len = g_unichar_to_utf8 ((gunichar)unidec, buf);
             buf[len] = '\0';
             strcpy(map[c].keyvalue,buf);
         }
@@ -1273,14 +1267,14 @@ void get_xkb_mappings(char *mfile)
         if (strstr(xmap[ii].xkeyvalueu,"U")!=NULL )
         {
             unidec=strtol(xmap[ii].xkeyvalueu+1, 0, 16);
-            len = g_unichar_to_utf8 ((char *)unidec, buf);
+            len = g_unichar_to_utf8 ((gunichar)unidec, buf);
             buf[len] = '\0';
             strcpy(map[c+1].keyvalue,buf);
         }
-	else if(strstr(xmap[ii].xkeyvalueu,"0x1000")!=NULL )
+        else if (strstr(xmap[ii].xkeyvalueu,"0x1000")!=NULL )
         {
             unidec=strtol(xmap[ii].xkeyvalueu+5, 0, 16);
-            len = g_unichar_to_utf8 ((char *)unidec, buf);
+            len = g_unichar_to_utf8 ((gunichar)unidec, buf);
             buf[len] = '\0';
             strcpy(map[c+1].keyvalue,buf);
         }
@@ -1798,20 +1792,6 @@ static void on_combo_mim_changed( GtkWidget *widget,
         english_mappings();
 }
 
-void check_shift_btn()
-{
-    if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn))
-    {
-        gtk_toggle_button_set_active(l_shift_btn,FALSE);
-        on_l_shift_btn_clicked(l_shift_btn,NULL);
-    }
-    if (gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
-    {
-        gtk_toggle_button_set_active(r_shift_btn,FALSE);
-        on_r_shift_btn_clicked(r_shift_btn,NULL);
-    }
-}
-
 char * display_key_value(char *key)
 {
     int c, n, len;
@@ -1920,6 +1900,21 @@ void on_r_shift_btn_clicked( GtkWidget *widget,
         }
     }
 }
+
+void check_shift_btn()
+{
+    if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn))
+    {
+        gtk_toggle_button_set_active((GtkToggleButton *)l_shift_btn,FALSE);
+        on_l_shift_btn_clicked(l_shift_btn,NULL);
+    }
+    if (gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+    {
+        gtk_toggle_button_set_active((GtkToggleButton *)r_shift_btn,FALSE);
+        on_r_shift_btn_clicked(r_shift_btn,NULL);
+    }
+}
+
 static void on_caps_btn_clicked( GtkWidget *widget,
                                  gpointer   data )
 {
@@ -2456,7 +2451,7 @@ static void on_keyswitch_btn_clicked( GtkWidget *widget,
                 english_shift_mappings(0);
         }
         gtk_button_set_label((GtkButton *)keyswitch_btn,toggle_keymap);
-        gtk_widget_set_sensitive((GtkComboBox *)combo_mim,FALSE );
+        gtk_widget_set_sensitive((GtkWidget *)combo_mim,FALSE );
         tooltips = gtk_tooltips_new ();
         memset(tt_msg,'\0',255);
         sprintf(tt_msg,"Click on Toggle button labeled %s to activate this",toggle_keymap);
@@ -2464,7 +2459,7 @@ static void on_keyswitch_btn_clicked( GtkWidget *widget,
         tooltips = gtk_tooltips_new ();
         memset(tt_msg,'\0',255);
         sprintf(tt_msg,"Switch %s keymap",toggle_keymap);
-        gtk_tooltips_set_tip (tooltips, (GtkButton *)keyswitch_btn, _(tt_msg), NULL);
+        gtk_tooltips_set_tip (tooltips, (GtkWidget *)keyswitch_btn, _(tt_msg), NULL);
 
     }
 
@@ -2473,7 +2468,7 @@ static void on_keyswitch_btn_clicked( GtkWidget *widget,
         clear_mappings();
         strcpy(map_to_read,(char *)gtk_button_get_label((GtkButton *)keyswitch_btn));
         get_mappings(map_to_read+3);
-        gtk_widget_set_sensitive((GtkComboBox *)combo_mim, TRUE);
+        gtk_widget_set_sensitive((GtkWidget *)combo_mim, TRUE);
         tooltips = gtk_tooltips_new ();
         gtk_tooltips_set_tip (tooltips, combo_mim, _("Select the language in which you want to write"), NULL);
         tooltips = gtk_tooltips_new ();
@@ -2997,7 +2992,7 @@ on_bt_back_quote_drag_data_received             (GtkWidget       *widget,
             _sdata = (gchar*)selection_data-> data;
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,ktxt);
+            gtk_button_set_label((GtkButton *)swidget,ktxt);
             for (ii=0;ii<mapcnt;ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -3132,7 +3127,7 @@ on_bt_1_drag_data_received             (GtkWidget       *widget,
             _sdata = (gchar*)selection_data-> data;
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,ktxt);
+            gtk_button_set_label((GtkButton *)swidget,ktxt);
             for (ii=0;ii<mapcnt;ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -3267,7 +3262,7 @@ on_bt_2_drag_data_received             (GtkWidget       *widget,
             _sdata = (gchar*)selection_data-> data;
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,ktxt);
+            gtk_button_set_label((GtkButton *)swidget,ktxt);
             for (ii=0;ii<mapcnt;ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -9292,6 +9287,7 @@ create_IndicMapper (int argc, char **argv)
     gchar  *ltoken;
     gint option_index = 0;
     gint c;
+    FILE *ofp;
     char *mname=NULL;
     IndicMapper = gtk_window_new (GTK_WINDOW_TOPLEVEL);
     gtk_window_set_title (GTK_WINDOW (IndicMapper), "iok - Indic Onscreen Keyboard");
@@ -9883,7 +9879,23 @@ create_IndicMapper (int argc, char **argv)
                       G_CALLBACK (on_combo_mim_changed),
                       (gpointer) combo_mim);
     add_mimfilelist();
+
+    ofp=fopen("/usr/share/m17n/ne-trad.mim","r");
+    if (ofp!= NULL)
+    {
+        mname=(char *) malloc(strlen("/usr/share/m17n/ne-trad.mim")+1 * sizeof(char));
+        strcpy(mname,"/usr/share/m17n/ne-trad.mim");
+        open_file(mname);
+    }
+    ofp=fopen("/usr/share/m17n/ne-rom.mim","r");
+    if (ofp!= NULL)
+    {
+        mname=(char *) malloc(strlen("/usr/share/m17n/ne-rom.mim")+1 * sizeof(char));
+        strcpy(mname,"/usr/share/m17n/ne-rom.mim");
+        open_file(mname);
+    }
     add_xkbmaplist();
+    gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,0);
 
 
     while ((c = getopt (argc, argv, "an:")) != -1) {
