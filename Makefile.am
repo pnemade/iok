@@ -49,4 +49,6 @@ dist-hook:
   menuicondir = $(datadir)/pixmaps
   dist_menuicon_DATA = share/pixmaps/iok.xpm
 
-
+# Manpage
+ iokmandir = $(mandir)/man1
+ dist_iokman_DATA = iok.1
