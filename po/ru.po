@@ -3,12 +3,13 @@
 # This file is distributed under the same license as the PACKAGE package.
 #
 # Yulia Poyarkova <yulia.poyarkova@redhat.com>, 2009.
+# Andrew Zaytsev <andzaytsev@gmail.com>, 2010
 msgid ""
 msgstr ""
 "Project-Id-Version: ru\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2010-02-17 17:24+0530\n"
-"PO-Revision-Date: 2009-08-25 13:57+1000\n"
+"POT-Creation-Date: 2010-02-17 17:54+0530\n"
+"PO-Revision-Date: 2009-08-25 13:57+0000\n"
 "Last-Translator: Andrew Zaytsev <andzaytsev@gmail.com>\n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -18,7 +19,7 @@ msgstr ""
 
 #: ../iok.desktop.in.h:1
 msgid "Enter Indic characters with a virtual keyboard"
-msgstr "Введите Индийские символы с помощью виртуальной клавиатуры"
+msgstr "Введите индийские символы с помощью виртуальной клавиатуры"
 
 #: ../iok.desktop.in.h:2
 msgid "Indic Onscreen Keyboard"
@@ -152,6 +153,9 @@ msgid ""
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
+"Выберите язык на котором вы хотите писать. Этот список содержит раскладки "
+"в порядке: inscript, затем определенные пользователем, затем xlb и затем любые открытые раскладки "
+"которые по-умолчанию не в списке"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
 #: ../src/interface.c:11472
@@ -169,4 +173,4 @@ msgstr "GPLv2 или позже\n"
 #: ../src/support.c:90 ../src/support.c:114
 #, c-format
 msgid "Couldn't find pixmap file: %s"
-msgstr ""
+msgstr "Невозможно найти файл карты элементов изображения: %s"
