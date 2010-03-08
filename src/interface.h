@@ -18,6 +18,6 @@ static GtkTargetEntry target_list[] = {
         { "application/x-rootwindow-drop", 0, TARGET_ROOTWIN }
 };
 
+void set_default_map_name(char *);
 static guint n_targets = G_N_ELEMENTS (target_list);
-
 
