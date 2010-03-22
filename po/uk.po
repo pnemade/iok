@@ -1,0 +1,177 @@
+# Ukrainian translation of iok
+# Copyright (C) Free Software Foundation, 2010
+# This file is distributed under the same license as the iok package.
+# Maxim Dzumanenko <dziumanenko@gmail.com>, 2010
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: iok\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2010-02-09 11:52+0530\n"
+"PO-Revision-Date: 2010-03-22 09:52+0300\n"
+"Last-Translator: Maxim V. Dziumanenko <dziumanenko@gmail.com>\n"
+"Language-Team: Ukrainian <trans-uk@lists.fedoraproject.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: ../iok.desktop.in.h:1
+msgid "Enter Indic characters with a virtual keyboard"
+msgstr "Введіть індійські символи за допомогою віртуальної клавіатури"
+
+#: ../iok.desktop.in.h:2
+msgid "Indic Onscreen Keyboard"
+msgstr "Індійська екранна клавіатура"
+
+#: ../src/interface.c:2473
+msgid "Select the language in which you want to write"
+msgstr "Виберіть мову, якою хочете писати"
+
+#: ../src/interface.c:2475 ../src/interface.c:9866
+msgid "Change to English Keyboard"
+msgstr "Змінити на англійську клавіатуру"
+
+#: ../src/interface.c:2548
+msgid "ReassignKey"
+msgstr "Перепризначити клавішу"
+
+#: ../src/interface.c:2558
+msgid "Reassign Keyvalue of Key"
+msgstr "Перепризначити значення клавіші"
+
+#: ../src/interface.c:2569
+msgid "to another Key"
+msgstr "іншій клавіші"
+
+#. Don't need to show menus
+#. Create the menu items
+#: ../src/interface.c:2584 ../src/interface.c:9363
+msgid "Reassign"
+msgstr "Перепризначити"
+
+#: ../src/interface.c:2588
+msgid "Cancel"
+msgstr "Скасувати"
+
+#: ../src/interface.c:2845
+msgid "Open Keymap File"
+msgstr "Відкрити файл розкладки"
+
+#: ../src/interface.c:2895
+msgid "Write to Keymap File"
+msgstr "Записати у файл розкладки"
+
+#. Don't need to show menus
+#. Create the menu items
+#: ../src/interface.c:9321
+msgid "Open"
+msgstr "Відкрити"
+
+#: ../src/interface.c:9323
+msgid "Open a Keymap that is not listed in a combobox"
+msgstr "Відкрити файл розкладки, якого немає у списку"
+
+#: ../src/interface.c:9325
+msgid "Save"
+msgstr "Зберегти"
+
+#: ../src/interface.c:9327
+msgid "Save current state of loaded keymap to a new keymap"
+msgstr "Сберегти поточний стан завантаженої розкладки"
+
+#: ../src/interface.c:9330
+msgid "Quit"
+msgstr "Вийти"
+
+#: ../src/interface.c:9332
+msgid "Close iok application"
+msgstr "Закрити програму iok"
+
+#: ../src/interface.c:9365
+msgid "Reassign key value of some key to some other key"
+msgstr "Перепризначити значення однієї клавіші іншій клавіші"
+
+#: ../src/interface.c:9367
+msgid "Swap"
+msgstr "Поміняти місцями"
+
+#: ../src/interface.c:9369
+msgid "Swap key values between any 2 keys in loaded keymap"
+msgstr "Поміняти місцями 2 клавіші на завантаженій розкладці"
+
+#. Don't need to show menus
+#. Create the menu items
+#: ../src/interface.c:9389
+msgid "About"
+msgstr "Про програму"
+
+#: ../src/interface.c:9391
+msgid "About iok application"
+msgstr "Про програму iok"
+
+#: ../src/interface.c:9407
+msgid "Keymap"
+msgstr "Розкладка"
+
+#: ../src/interface.c:9410
+msgid "Keys"
+msgstr "Клавіші"
+
+#: ../src/interface.c:9413
+msgid "Help"
+msgstr "Довідка"
+
+#: ../src/interface.c:9596
+msgid "Backspace"
+msgstr "Backspace"
+
+#: ../src/interface.c:9612
+msgid "Tab"
+msgstr "Tab"
+
+#: ../src/interface.c:9704
+msgid "Caps"
+msgstr "Caps"
+
+#: ../src/interface.c:9775
+msgid "Enter"
+msgstr "Enter"
+
+#: ../src/interface.c:9790 ../src/interface.c:9855
+msgid "Shift"
+msgstr "Shift"
+
+#: ../src/interface.c:9869
+msgid "Space"
+msgstr "Пробіл"
+
+#: ../src/interface.c:9876
+msgid ""
+"Select the language in which you want to write. This list contains keymaps "
+"in order as inscript then user defined then xkb and then any keymaps opened "
+"that are not default listed"
+msgstr ""
+"Виберіть мову якою ви хочете писати. Цей список містить розкладки у "
+"порядку: inscript, потім визначені користувачем, потім xlb і потім будь-які "
+"відкриті розкладки, які типово не у списку"
+
+#. TRANSLATORS: Replace this string with your names, one name per line.
+#: ../src/interface.c:11472
+msgid "translator-credits"
+msgstr ""
+"Максим Дзюманенко <dziumanenko@gmail.com>"
+
+#: ../src/interface.c:11478
+msgid "iok"
+msgstr "iok"
+
+#: ../src/interface.c:11479
+msgid "GPLv2 or later\n"
+msgstr "GPLv2 або старше\n"
+
+#: ../src/support.c:90 ../src/support.c:114
+#, c-format
+msgid "Couldn't find pixmap file: %s"
+msgstr "Неможливо знайти файл карти елементів зображення: %s"
+
+
