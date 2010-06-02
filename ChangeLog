@@ -1,3 +1,8 @@
+Release 1.3.11
+---------------------
+- Include updated translations.
+- Fix rh#598710: xkb-Tamil Keyboard with Numerals keymap issue
+
 Release 1.3.10
 ---------------------
 - Add missing libX11 DSO check in configure.in

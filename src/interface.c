@@ -165,7 +165,7 @@ GtkWidget *btn_cancel_swap;
 GtkWidget *slabel;
 wchar_t *tmpkey;
 
-char *gtxtkeya,*gtxtkeyb,toggle_keymap[35],map_to_read[35];
+char *gtxtkeya,*gtxtkeyb,toggle_keymap[50],map_to_read[50];
 wchar_t *gtxtvaluea,*gtxtvalueb;
 GtkWidget *Reassign_Key;
 GtkWidget *lbl_rk1;
@@ -1636,7 +1636,7 @@ void add_xkbmaplist()
     FILE *ifp;
     int i=0,j=0;
     char iline[80];
-    char xkfile[35];
+    char xkfile[50];
     char *ntoken;
 
     ifp= fopen("/usr/share/X11/xkb/symbols/in", "r");
