@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: iok master\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2010-02-09 11:52+0530\n"
-"PO-Revision-Date: 2010-08-21 20:54+0200\n"
+"PO-Revision-Date: 2010-08-27 22:20+0200\n"
 "Last-Translator: Göran Uddeborg <goeran@uddeborg.se>\n"
 "Language-Team: Swedish <tp-sv@listor.tp-sv.se>\n"
 "MIME-Version: 1.0\n"
@@ -18,41 +18,41 @@ msgstr ""
 
 #: ../iok.desktop.in.h:1
 msgid "Enter Indic characters with a virtual keyboard"
-msgstr ""
+msgstr "Mata in indiska tecken med ett virtuellt tangentbord"
 
 #: ../iok.desktop.in.h:2
 msgid "Indic Onscreen Keyboard"
-msgstr ""
+msgstr "Indiskt tangentbord på skärmen"
 
 #: ../src/interface.c:2473
 msgid "Select the language in which you want to write"
-msgstr ""
+msgstr "Välj språket du vill skriva på"
 
 #: ../src/interface.c:2475 ../src/interface.c:9866
 msgid "Change to English Keyboard"
-msgstr ""
+msgstr "Byt till engelskt tangentbord"
 
 #: ../src/interface.c:2548
 msgid "ReassignKey"
-msgstr ""
+msgstr "Ändra tangent"
 
 #: ../src/interface.c:2558
 msgid "Reassign Keyvalue of Key"
-msgstr ""
+msgstr "Ändra tangentvärde för tangent"
 
 #: ../src/interface.c:2569
 msgid "to another Key"
-msgstr ""
+msgstr "till en annan tangent"
 
 #. Don't need to show menus
 #. Create the menu items
 #: ../src/interface.c:2584 ../src/interface.c:9363
 msgid "Reassign"
-msgstr ""
+msgstr "Ändra"
 
 #: ../src/interface.c:2588
 msgid "Cancel"
-msgstr ""
+msgstr "Avbryt"
 
 #: ../src/interface.c:2845
 msgid "Open Keymap File"
