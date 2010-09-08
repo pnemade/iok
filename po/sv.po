@@ -3,13 +3,13 @@
 # This file is distributed under the same license as the iok package.
 # Göran Uddeborg <goeran@uddeborg.se>, 2010.
 #
-# $Revision: 1.2 $
+# $Revision: 1.3 $
 msgid ""
 msgstr ""
 "Project-Id-Version: iok master\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2010-02-09 11:52+0530\n"
-"PO-Revision-Date: 2010-09-03 22:19+0200\n"
+"PO-Revision-Date: 2010-09-08 21:51+0200\n"
 "Last-Translator: Göran Uddeborg <goeran@uddeborg.se>\n"
 "Language-Team: Swedish <tp-sv@listor.tp-sv.se>\n"
 "MIME-Version: 1.0\n"
@@ -78,7 +78,7 @@ msgstr "Spara"
 
 #: ../src/interface.c:9327
 msgid "Save current state of loaded keymap to a new keymap"
-msgstr "Spara nuvarande tillstånd av inlästa tangenmappningar till en ny tangentmappning"
+msgstr "Spara nuvarande tillstånd av inlästa tangentmappningar till en ny tangentmappning"
 
 #: ../src/interface.c:9330
 msgid "Quit"
