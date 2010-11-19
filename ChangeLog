@@ -1,3 +1,11 @@
+Release 1.3.12
+---------------------
+- Include updated translations.
+- Fix rh#608256:input fail on touch-screen with finger, while mouse click is
+working for iok
+  Now to use button drag and drop feature, one need to start this 
+  application as "iok -a"
+
 Release 1.3.11
 ---------------------
 - Include updated translations.
