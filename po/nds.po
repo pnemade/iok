@@ -1,8 +1,8 @@
-# Low German translation of iok 
+# Low German translation of iok
 # Copyright (C) 2008 iok
 # This file is distributed under the same license as the iok package.
 # Nils-Christoph Fiedler <ncfiedler@fedoraproject.org>, 2010.
-#
+# 
 msgid ""
 msgstr ""
 "Project-Id-Version: iok\n"
@@ -29,8 +29,7 @@ msgstr ""
 msgid "Select the language in which you want to write"
 msgstr ""
 
-#: ../src/interface.c:2475
-#: ../src/interface.c:9866
+#: ../src/interface.c:2475 ../src/interface.c:9866
 msgid "Change to English Keyboard"
 msgstr ""
 
@@ -42,28 +41,9 @@ msgstr ""
 msgid "Reassign Keyvalue of Key"
 msgstr ""
 
-#: ../src/interface.c:2569
-msgid "to another Key"
-msgstr ""
-
-#. Don't need to show menus
-#. Create the menu items
-#: ../src/interface.c:2584
-#: ../src/interface.c:9363
-msgid "Reassign"
-msgstr ""
-
 #: ../src/interface.c:2588
 msgid "Cancel"
 msgstr "Avbreken"
-
-#: ../src/interface.c:2845
-msgid "Open Keymap File"
-msgstr ""
-
-#: ../src/interface.c:2895
-msgid "Write to Keymap File"
-msgstr ""
 
 #. Don't need to show menus
 #. Create the menu items
@@ -93,10 +73,6 @@ msgstr "iok Programm sluten"
 
 #: ../src/interface.c:9365
 msgid "Reassign key value of some key to some other key"
-msgstr ""
-
-#: ../src/interface.c:9367
-msgid "Swap"
 msgstr ""
 
 #: ../src/interface.c:9369
@@ -141,8 +117,7 @@ msgstr ""
 msgid "Enter"
 msgstr "Enter"
 
-#: ../src/interface.c:9790
-#: ../src/interface.c:9855
+#: ../src/interface.c:9790 ../src/interface.c:9855
 msgid "Shift"
 msgstr "Shift"
 
@@ -167,16 +142,36 @@ msgstr "iok"
 msgid "GPLv2 or later\n"
 msgstr ""
 
-#: ../src/support.c:90
-#: ../src/support.c:114
+#: ../src/support.c:90 ../src/support.c:114
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr ""
 
+#: ../src/interface.c:2569
+msgid "to another Key"
+msgstr "to e'em annern Slötel"
+
+#. Don't need to show menus
+#. Create the menu items
+#: ../src/interface.c:2584 ../src/interface.c:9363
+msgid "Reassign"
+msgstr ""
+
+#: ../src/interface.c:9367
+msgid "Swap"
+msgstr "Swap"
+
+#: ../src/interface.c:2895
+msgid "Write to Keymap File"
+msgstr "In Knöppkoortdatei schrieven"
+
+#: ../src/interface.c:2845
+msgid "Open Keymap File"
+msgstr "Knöppkoortdatei opmaken"
+
 #~ msgid "to English"
 #~ msgstr "nach Englisch"
 
-#, fuzzy
 #~ msgid "OpenMap"
 #~ msgstr "OpenMap"
 
@@ -512,7 +507,6 @@ msgstr ""
 #~ "?\n"
 #~ "/"
 
-#, fuzzy
 #~ msgid "swap_window"
 #~ msgstr "swap_window"
 
