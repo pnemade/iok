@@ -77,7 +77,7 @@ msgstr "Зберегти"
 
 #: ../src/interface.c:9327
 msgid "Save current state of loaded keymap to a new keymap"
-msgstr "Сберегти поточний стан завантаженої розкладки"
+msgstr "Зберегти поточний стан завантаженої розкладки"
 
 #: ../src/interface.c:9330
 msgid "Quit"
