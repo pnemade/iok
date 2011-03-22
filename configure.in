@@ -49,7 +49,7 @@ AC_SUBST(GETTEXT_PACKAGE)
 AC_DEFINE_UNQUOTED(GETTEXT_PACKAGE,"$GETTEXT_PACKAGE", [Gettext package.])
 
 dnl Add the languages which your application supports here.
-ALL_LINGUAS="ar as bn_IN bs ca da de de_CH el es fa fr gu hi hu it ja kn ko mai ml mr nl or pa pl pt_BR pt ru sr@latin sr sv ta te th uk zh_CN zh_TW"
+ALL_LINGUAS="ar as bn_IN bs ca da de de_CH el es fa fr gu hi hu it ja kn ko mai ml mr nds nl or pa pl pt_BR pt ru sr@latin sr sv ta te th uk zh_CN zh_TW"
 AM_GLIB_GNU_GETTEXT
 
 AC_OUTPUT([
