@@ -1168,11 +1168,22 @@ void get_xkb_mappings(char *mfile)
             }
             else
             {
-                itoken = strtok(iline, " \t");
-                itoken = strtok(NULL, "=\" ");
-                itoken = strtok(NULL, " ");
-                itoken = strtok(NULL, "\";");
+                char *nntoken;
+                size_t nn=0,nn_cnt=0;
+                itoken=(char *)malloc(65*sizeof(char));
+                memset(itoken,'\0',65);
 
+                nn=strlen(iline);
+                while (nn_cnt < nn)
+                {
+                    if (iline[nn_cnt] == '\"')
+                    {
+                        strncpy(itoken,iline+nn_cnt+1,nn-nn_cnt-4);
+                        break;
+                    }
+                    else
+                        nn_cnt++;
+                }
             }
 
             //Start actual parsing of map
@@ -1287,6 +1298,10 @@ void get_xkb_mappings(char *mfile)
     }
 
     mapcnt=xmapcnt*2;
+    gtk_toggle_button_set_active((GtkToggleButton *)l_shift_btn,FALSE);
+    gtk_toggle_button_set_active((GtkToggleButton *)r_shift_btn,FALSE);
+    gtk_toggle_button_set_active((GtkToggleButton *)caps_btn,FALSE);
+
 }
 
 char* get_iso_code(char *lname)
@@ -1706,13 +1721,24 @@ void add_xkbmaplist()
             }
             if (strcmp(iline,"\tname[Group1]=\"India\";\n")!=0)
             {
-                char *itoken;
-                itoken = strtok(iline, " \t");
-                itoken = strtok(NULL, "=\" ");
-                itoken = strtok(NULL, " ");
-                itoken = strtok(NULL, "\";");
+                char *itoken,*nntoken;
+                size_t nn=0,nn_cnt=0;
+                itoken=(char *)malloc(65*sizeof(char));
+                memset(itoken,'\0',65);
+
+                nn=strlen(iline);
+                while (nn_cnt < nn)
+                {
+                    if (iline[nn_cnt] == '\"')
+                    {
+                        strncpy(itoken,iline+nn_cnt+1,nn-nn_cnt-4);
+                        break;
+                    }
+                    else
+                        nn_cnt++;
+                }
                 sprintf(xkfile,"xkb-%s", itoken);
-                if (strstr(xkfile,"Typewriter")==NULL && strstr(xkfile, "Urdu")==NULL)
+                if (strstr(xkfile,"typewriter")==NULL && strstr(xkfile, "Urdu")==NULL && strstr(xkfile, "English")==NULL)
                 {
                     gtk_combo_box_append_text ((GtkComboBox *)combo_mim, xkfile);
                     maplist[mimcnt]= (char *) malloc(strlen(xkfile)+1);
