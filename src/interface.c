@@ -2,7 +2,7 @@
 /*
  *
  * iok - Virtual onscreen keyboard for Indic Inscript keymaps.
- * Copyright (C) 2008-2010 Parag Nemade <panemade@gmail.com>
+ * Copyright (C) 2008-2011 Parag Nemade <panemade@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -1697,7 +1697,7 @@ void add_xkbmaplist()
     FILE *ifp;
     int i=0,j=0;
     char iline[80];
-    char xkfile[50];
+    char xkfile[65];
     char *ntoken;
 
     ifp= fopen("/usr/share/X11/xkb/symbols/in", "r");
@@ -1771,7 +1771,7 @@ void add_mimfilelist()
         while (cnt<n)
         {
             mimlen=strlen(namelist[cnt]->d_name);
-            if ((mimlen>=6) && (strstr(namelist[cnt]->d_name,".mim")!=NULL) && (namelist[cnt]->d_name[mimlen-1]=='m') && (strstr(namelist[cnt]->d_name,"inscript")!=NULL))
+            if ((mimlen>=6) && (strstr(namelist[cnt]->d_name,".mim")!=NULL) && (namelist[cnt]->d_name[mimlen-1]=='m') && (strstr(namelist[cnt]->d_name,"inscript.mim")!=NULL))
             {
                 char mline[80],*token,fpath[256];
                 FILE *mfp;
@@ -1827,7 +1827,7 @@ void add_mimfilelist()
         while (cnt<n)
         {
             mimlen=strlen(namelist[cnt]->d_name);
-            if ((mimlen>=6) && (strstr(namelist[cnt]->d_name,".mim")!=NULL) && (namelist[cnt]->d_name[mimlen-1]=='m') && (strstr(namelist[cnt]->d_name,"inscript")!=NULL))
+            if ((mimlen>=6) && (strstr(namelist[cnt]->d_name,".mim")!=NULL) && (namelist[cnt]->d_name[mimlen-1]=='m') && (strstr(namelist[cnt]->d_name,"inscript.mim")!=NULL))
             {
                 strncpy(mimfile,namelist[cnt]->d_name,mimlen-4);
                 mimfile[mimlen-4]='\0';
