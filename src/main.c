@@ -2,7 +2,7 @@
 /*
  *
  * iok - Virtual onscreen keyboard for Indic Inscript keymaps.
- * Copyright (C) 2008-2011 Parag Nemade <panemade@gmail.com>
+ * Copyright (C) 2008-2012 Parag Nemade <pnemade AT redhat DOT com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -27,103 +27,75 @@
 
 #include <gtk/gtk.h>
 #include <unique/unique.h>
-#include <getopt.h>
-#include <stdlib.h>
 
 #include "interface.h"
 #include "keys.h"
 #include "support.h"
-#include <string.h>
 
-enum {
-    COMMAND_0,
-    COMMAND_OPT,
-};
-
-GtkWidget *IndicMapper = NULL;
+#define COMMAND_NEW_INSTANCE 1
 
 static UniqueResponse
-unique_app_message_cb (UniqueApp *app, gint command, UniqueMessageData *message_data,
-                       guint time, gpointer user_data)
+unique_app_message_cb (UniqueApp *app, gint command, UniqueMessageData *data,
+                      guint time, gpointer user_data)
 {
-    gchar *message = NULL;
+       GtkWidget *window = user_data;
+       gboolean  visible;
 
-    /* raise the window */
-    gtk_window_present_with_time (GTK_WINDOW (IndicMapper), time);
+       if (command != COMMAND_NEW_INSTANCE)
+               return UNIQUE_RESPONSE_PASSTHROUGH;
 
-    switch (command)
-    {
-    case COMMAND_OPT:
-        message = unique_message_data_get_text (message_data);
-        set_default_map_name(message);
-        break;
-    default:
-        break;
-    }
+               gtk_window_set_screen (GTK_WINDOW (window),
+                                      unique_message_data_get_screen (data));
+               gtk_window_set_startup_id (GTK_WINDOW (window),
+                                          unique_message_data_get_startup_id (data));
+               gtk_window_present_with_time (GTK_WINDOW (window), time);
 
-    g_free (message);
 
-    return UNIQUE_RESPONSE_OK;
+       return UNIQUE_RESPONSE_OK;
 }
 
 
 int
 main (int argc, char *argv[])
 {
-    UniqueApp *unique_app = NULL;
+  GtkWidget *IndicMapper;
+  UniqueApp *unique_app = NULL;
 
 #ifdef ENABLE_NLS
-    bindtextdomain (GETTEXT_PACKAGE, PACKAGE_LOCALE_DIR);
-    bind_textdomain_codeset (GETTEXT_PACKAGE, "UTF-8");
-    textdomain (GETTEXT_PACKAGE);
+  bindtextdomain (GETTEXT_PACKAGE, PACKAGE_LOCALE_DIR);
+  bind_textdomain_codeset (GETTEXT_PACKAGE, "UTF-8");
+  textdomain (GETTEXT_PACKAGE);
 #endif
 
-    gtk_set_locale ();
-    gtk_init (&argc, &argv);
+  setlocale (LC_ALL, "");
+  gtk_init (&argc, &argv);
 
-    add_pixmap_directory (PACKAGE_DATA_DIR "/" PACKAGE "/pixmaps");
+  //add_pixmap_directory (PACKAGE_DATA_DIR "/" PACKAGE "/pixmaps");
 
-    unique_app = unique_app_new_with_commands ("org.gnome.MainMenu", NULL,
-                 "opt", COMMAND_OPT, NULL);
+  /*
+   * The following code was added by Glade to create one of each component
+   * (except popup menus), just so that you see something after building
+   * the project. Delete any components that you don't want shown initially.
+   */
+       unique_app = unique_app_new_with_commands ("org.gnome.MainMenu", NULL,
+                                                  "new_instance", COMMAND_NEW_INSTANCE, NULL);
 
-    if (unique_app_is_running (unique_app))
-    {
-        UniqueMessageData *message = NULL;
-        UniqueResponse response;
-        gint command;
-
-        char c1;
-        while ((c1 = getopt (argc, argv, "n:")) != -1) {
-            switch (c1) {
-            case 'n':
-                command = COMMAND_OPT;
-                message = unique_message_data_new ();
-                unique_message_data_set (message, (const guchar *) optarg, strlen(optarg));
-                break;
-            default:
-                exit (0);
-            }
-        }
-        if (message)
+       if (unique_app_is_running (unique_app))
         {
-            response = unique_app_send_message (unique_app, command, message);
-            unique_message_data_free (message);
+               unique_app_send_message (unique_app, COMMAND_NEW_INSTANCE, NULL);
+               g_object_unref (unique_app);
+
+               return 0;
         }
-        else
-            response = unique_app_send_message (unique_app, command, NULL);
 
-        g_object_unref (unique_app);
+  IndicMapper = create_IndicMapper (argc,argv);
+  gtk_widget_show (IndicMapper);
+  g_signal_connect (unique_app, "message-received", G_CALLBACK (unique_app_message_cb), IndicMapper);
+  
+  key_event_init();
+  gtk_main ();
+  g_object_unref (unique_app);
 
-        return 0;
-    }
-    IndicMapper = create_IndicMapper (argc,argv);
-    gtk_widget_show (IndicMapper);
-    g_signal_connect (unique_app, "message-received", G_CALLBACK (unique_app_message_cb), IndicMapper);
-
-    key_event_init();
-    gtk_main ();
-    g_object_unref (unique_app);
-
-    return 0;
+  return 0;
 }
 

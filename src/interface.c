@@ -1,8 +1,7 @@
-
 /*
  *
  * iok - Virtual onscreen keyboard for Indic Inscript keymaps.
- * Copyright (C) 2008-2011 Parag Nemade <panemade@gmail.com>
+ * Copyright (C) 2008-2012 Parag Nemade <pnemade AT redhat DOT com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -39,20 +38,13 @@
 #include "keys.h"
 #include <assert.h>
 #include <dirent.h>
+#include <stdlib.h>
 #include <wchar.h>
 #include <libgen.h>
 
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h>
 #include <libxml/tree.h>
-
-#define GLADE_HOOKUP_OBJECT(component,widget,name) \
-  g_object_set_data_full (G_OBJECT (component), name, \
-    gtk_widget_ref (widget), (GDestroyNotify) gtk_widget_unref)
-
-#define GLADE_HOOKUP_OBJECT_NO_REF(component,widget,name) \
-  g_object_set_data (G_OBJECT (component), name, widget)
-
 
 GtkWidget *IndicMapper;
 GtkWidget *vbox1;
@@ -136,13 +128,12 @@ GtkWidget *bt_dot;
 GtkWidget *bt_linux_slash;
 GtkWidget *r_shift_btn;
 GtkWidget *hbox9;
+GtkWidget *altgr_btn;
 GtkWidget *keyswitch_btn;
 GtkWidget *space_btn;
 GtkWidget *hbox8;
 GtkWidget *bt_about;
 GtkWidget *bt_wrmap;
-GtkWidget *bt_reakey;
-GtkWidget *bt_swapkey;
 GtkWidget *combo_mim;
 GtkWidget *hbox6;
 int ii=0,mimcnt=0;
@@ -153,7 +144,7 @@ char line[25];
 GtkWidget *Swap_Keys;
 GtkWidget *vbox1;
 GtkWidget *hbox2;
-GtkWidget *swap_dialog;
+GtkWidget *swap_dialog, *dnd_dialog;
 GtkWidget *keya;
 GtkWidget *keya_entry;
 GtkWidget *hbox3;
@@ -165,7 +156,7 @@ GtkWidget *btn_cancel_swap;
 GtkWidget *slabel;
 wchar_t *tmpkey;
 
-char *gtxtkeya,*gtxtkeyb,toggle_keymap[50],map_to_read[50];
+char *gtxtkeya,*gtxtkeyb,toggle_keymap[80],map_to_read[80];
 wchar_t *gtxtvaluea,*gtxtvalueb;
 GtkWidget *Reassign_Key;
 GtkWidget *lbl_rk1;
@@ -185,10 +176,11 @@ GtkWidget *btn_cancel_wrmap;
 GtkWidget *menu_bar;
 GtkWidget *file_menu,*keys_menu,*help_menu,*file_item,*keys_item,*help_item;
 GtkWidget *menu_items,*separator_item,*open_item,*save_item,*advopt_item,*quit_item,*reassign_item,*swap_item,*about_item;
-GtkTooltips *tooltips;
+GtkTooltip *tooltips;
 
-char *mlinecpy,*langname;
+char *mlinecpy,*langname,*scriptname,*mapname;
 
+FILE *f_config;
 char *row1 = "1234567890-+";
 char *row2 = "qwertyuiop[]";
 char *row3 = "asdfghjkl;'";
@@ -196,7 +188,7 @@ char *row4 = "<zxcvbnm,./";
 
 gboolean enable_dnd=0;
 
-char *maplist[50];
+char *maplist[100];
 
 char *spl_sym[][2]= {
     {"apostrophe", "U0027"},
@@ -232,6 +224,8 @@ char *spl_sym[][2]= {
     {"gur_visarga", "U0020"},
     {"less", "U003C"},
     {"greater", "U003E"},
+    {"backslash", "U005C"},
+    {"bar", "U007C"},
     {NULL,NULL}
 };
 
@@ -294,7 +288,7 @@ char *key_map[][3]= {
 typedef struct
 {
     char keyname[1];
-    wchar_t keyvalue[3];
+    wchar_t keyvalue[4];
 } Mappings;
 
 
@@ -308,10 +302,25 @@ typedef struct
     char xkeyvalueu[15];
 } xMappings;
 
-
 xMappings xmap[50];
+Mappings extmap[95];
 
-int mapcnt=0,xmapcnt=0;
+typedef struct
+{
+    char l_name[80];
+} Layouts;
+
+Layouts lout[80];
+
+typedef struct
+{
+    char locale_code[4];
+    char script_code[5];
+} loc_list;
+
+loc_list ll[100];
+
+int addmap=0,mapcnt=0,xmapcnt=0, extmapcnt=0,llcnt=0;
 
 char* srch(char *searchkey)
 {
@@ -319,13 +328,32 @@ char* srch(char *searchkey)
     int jj=0;
     for (jj=0; jj<nitems; jj++)
         if (strcmp(map[jj].keyname,searchkey)==0) {
-            if (strcmp((gchar *)map[jj].keyvalue,"‌")==0)
+            if (strcmp(map[jj].keyvalue,"‌")==0) {
                 return "ZWNJ";
-            else if (strcmp((gchar *)map[jj].keyvalue,"‍")==0)
+            }
+            else if (strcmp(map[jj].keyvalue,"‍")==0)
                 return "ZWJ";
             else
                 return map[jj].keyvalue;
         }
+    return "";
+}
+
+char* extsrch(char *searchkey)
+{
+    int nitems=extmapcnt;
+    int jj=0;
+    for (jj=0; jj<nitems; jj++) {
+        if (strcmp(extmap[jj].keyname,searchkey)==0) {
+            if (strcmp(extmap[jj].keyvalue,"‌")==0)
+                return "ZWNJ";
+            else if (strcmp(extmap[jj].keyvalue,"‍")==0)
+                return "ZWJ";
+            else {
+                return extmap[jj].keyvalue;
+            }
+        }
+    }
     return "";
 }
 
@@ -336,6 +364,8 @@ void clear_mappings()
     {
         memset(map[clr].keyname,'\0',1);
         wmemset(map[clr].keyvalue,'\0',3);
+        memset(extmap[clr].keyname,'\0',1);
+        wmemset(extmap[clr].keyvalue,'\0',3);
     }
 
     for (clr=0; clr<50; clr++)
@@ -440,6 +470,235 @@ void clear_mappings()
     strcpy(lname,"");
     gtk_button_set_label((GtkButton *)bt_dot,lname);
     strcpy(lname,"");
+    gtk_button_set_label((GtkButton *)bt_linux_slash,lname);
+
+}
+
+void load_ext_shift_mappings(int whichkey)
+{
+    if (whichkey)
+    {
+        sprintf(lname,"%s",extsrch("~"));
+        gtk_button_set_label((GtkButton *)bt_back_quote,lname);
+        sprintf(lname,"%s",extsrch("!"));
+        gtk_button_set_label((GtkButton *)bt_1,lname);
+        sprintf(lname,"%s",extsrch("@"));
+        gtk_button_set_label((GtkButton *)bt_2,lname);
+        sprintf(lname,"%s",extsrch("#"));
+        gtk_button_set_label((GtkButton *)bt_3,lname);
+        sprintf(lname,"%s",extsrch("$"));
+        gtk_button_set_label((GtkButton *)bt_4,lname);
+        sprintf(lname,"%s",extsrch("%"));
+        gtk_button_set_label((GtkButton *)bt_5,lname);
+        sprintf(lname,"%s",extsrch("^"));
+        gtk_button_set_label((GtkButton *)bt_6,lname);
+        sprintf(lname,"%s",extsrch("&"));
+        gtk_button_set_label((GtkButton *)bt_7,lname);
+        sprintf(lname,"%s",extsrch("*"));
+        gtk_button_set_label((GtkButton *)bt_8,lname);
+        sprintf(lname,"%s",extsrch("("));
+        gtk_button_set_label((GtkButton *)bt_9,lname);
+        sprintf(lname,"%s",extsrch(")"));
+        gtk_button_set_label((GtkButton *)bt_0,lname);
+        sprintf(lname,"%s",extsrch("_"));
+        gtk_button_set_label((GtkButton *)bt_dash,lname);
+        sprintf(lname,"%s",extsrch("+"));
+        gtk_button_set_label((GtkButton *)bt_equal,lname);
+    }
+    else
+    {
+        sprintf(lname,"%s",extsrch("`"));
+        gtk_button_set_label((GtkButton *)bt_back_quote,lname);
+        sprintf(lname,"%s",extsrch("1"));
+        gtk_button_set_label((GtkButton *)bt_1,lname);
+        sprintf(lname,"%s",extsrch("2"));
+        gtk_button_set_label((GtkButton *)bt_2,lname);
+        sprintf(lname,"%s",extsrch("3"));
+        gtk_button_set_label((GtkButton *)bt_3,lname);
+        sprintf(lname,"%s",extsrch("4"));
+        gtk_button_set_label((GtkButton *)bt_4,lname);
+        sprintf(lname,"%s",extsrch("5"));
+        gtk_button_set_label((GtkButton *)bt_5,lname);
+        sprintf(lname,"%s",extsrch("6"));
+        gtk_button_set_label((GtkButton *)bt_6,lname);
+        sprintf(lname,"%s",extsrch("7"));
+        gtk_button_set_label((GtkButton *)bt_7,lname);
+        sprintf(lname,"%s",extsrch("8"));
+        gtk_button_set_label((GtkButton *)bt_8,lname);
+        sprintf(lname,"%s",extsrch("9"));
+        gtk_button_set_label((GtkButton *)bt_9,lname);
+        sprintf(lname,"%s",extsrch("0"));
+        gtk_button_set_label((GtkButton *)bt_0,lname);
+        sprintf(lname,"%s",extsrch("-"));
+        gtk_button_set_label((GtkButton *)bt_dash,lname);
+        sprintf(lname,"%s",extsrch("="));
+        gtk_button_set_label((GtkButton *)bt_equal,lname);
+    }
+    sprintf(lname,"%s",extsrch("Q"));
+    gtk_button_set_label((GtkButton *)bt_q,lname);
+    sprintf(lname,"%s",extsrch("W"));
+    gtk_button_set_label((GtkButton *)bt_w,lname);
+    sprintf(lname,"%s",extsrch("E"));
+    gtk_button_set_label((GtkButton *)bt_e,lname);
+    sprintf(lname,"%s",extsrch("R"));
+    gtk_button_set_label((GtkButton *)bt_r,lname);
+    sprintf(lname,"%s",extsrch("T"));
+    gtk_button_set_label((GtkButton *)bt_t,lname);
+    sprintf(lname,"%s",extsrch("Y"));
+    gtk_button_set_label((GtkButton *)bt_y,lname);
+    sprintf(lname,"%s",extsrch("U"));
+    gtk_button_set_label((GtkButton *)bt_u,lname);
+    sprintf(lname,"%s",extsrch("I"));
+    gtk_button_set_label((GtkButton *)bt_i,lname);
+    sprintf(lname,"%s",extsrch("O"));
+    gtk_button_set_label((GtkButton *)bt_o,lname);
+    sprintf(lname,"%s",extsrch("P"));
+    gtk_button_set_label((GtkButton *)bt_p,lname);
+    sprintf(lname,"%s",extsrch("{"));
+    gtk_button_set_label((GtkButton *)bt_sq_bra_left,lname);
+    sprintf(lname,"%s",extsrch("}"));
+    gtk_button_set_label((GtkButton *)bt_sq_bra_right,lname);
+    sprintf(lname,"%s",extsrch("|"));
+    gtk_button_set_label((GtkButton *)bt_win_slash,lname);
+    sprintf(lname,"%s",extsrch("A"));
+    gtk_button_set_label((GtkButton *)bt_a,lname);
+    sprintf(lname,"%s",extsrch("S"));
+    gtk_button_set_label((GtkButton *)bt_s,lname);
+    sprintf(lname,"%s",extsrch("D"));
+    gtk_button_set_label((GtkButton *)bt_d,lname);
+    sprintf(lname,"%s",extsrch("F"));
+    gtk_button_set_label((GtkButton *)bt_f,lname);
+    sprintf(lname,"%s",extsrch("G"));
+    gtk_button_set_label((GtkButton *)bt_g,lname);
+    sprintf(lname,"%s",extsrch("H"));
+    gtk_button_set_label((GtkButton *)bt_h,lname);
+    sprintf(lname,"%s",extsrch("J"));
+    gtk_button_set_label((GtkButton *)bt_j,lname);
+    sprintf(lname,"%s",extsrch("K"));
+    gtk_button_set_label((GtkButton *)bt_k,lname);
+    sprintf(lname,"%s",extsrch("L"));
+    gtk_button_set_label((GtkButton *)bt_l,lname);
+    sprintf(lname,"%s",extsrch(":"));
+    gtk_button_set_label((GtkButton *)bt_semi_colon,lname);
+    sprintf(lname,"%s",extsrch("\""));
+    gtk_button_set_label((GtkButton *)bt_quote,lname);
+    sprintf(lname,"%s",extsrch("Z"));
+    gtk_button_set_label((GtkButton *)bt_z,lname);
+    sprintf(lname,"%s",extsrch("X"));
+    gtk_button_set_label((GtkButton *)bt_x,lname);
+    sprintf(lname,"%s",extsrch("C"));
+    gtk_button_set_label((GtkButton *)bt_c,lname);
+    sprintf(lname,"%s",extsrch("V"));
+    gtk_button_set_label((GtkButton *)bt_v,lname);
+    sprintf(lname,"%s",extsrch("B"));
+    gtk_button_set_label((GtkButton *)bt_b,lname);
+    sprintf(lname,"%s",extsrch("N"));
+    gtk_button_set_label((GtkButton *)bt_n,lname);
+    sprintf(lname,"%s",extsrch("M"));
+    gtk_button_set_label((GtkButton *)bt_m,lname);
+    sprintf(lname,"%s",extsrch("<"));
+    gtk_button_set_label((GtkButton *)bt_coma,lname);
+    sprintf(lname,"%s",extsrch(">"));
+    gtk_button_set_label((GtkButton *)bt_dot,lname);
+    sprintf(lname,"%s",extsrch("?"));
+    gtk_button_set_label((GtkButton *)bt_linux_slash,lname);
+
+}
+void load_ext_mappings()
+{
+    sprintf(lname,"%s",extsrch("`"));
+    gtk_button_set_label((GtkButton *)bt_back_quote,lname);
+    sprintf(lname,"%s",extsrch("1"));
+    gtk_button_set_label((GtkButton *)bt_1,lname);
+    sprintf(lname,"%s",extsrch("2"));
+    gtk_button_set_label((GtkButton *)bt_2,lname);
+    sprintf(lname,"%s",extsrch("3"));
+    gtk_button_set_label((GtkButton *)bt_3,lname);
+    sprintf(lname,"%s",extsrch("4"));
+    gtk_button_set_label((GtkButton *)bt_4,lname);
+    sprintf(lname,"%s",extsrch("5"));
+    gtk_button_set_label((GtkButton *)bt_5,lname);
+    sprintf(lname,"%s",extsrch("6"));
+    gtk_button_set_label((GtkButton *)bt_6,lname);
+    sprintf(lname,"%s",extsrch("7"));
+    gtk_button_set_label((GtkButton *)bt_7,lname);
+    sprintf(lname,"%s",extsrch("8"));
+    gtk_button_set_label((GtkButton *)bt_8,lname);
+    sprintf(lname,"%s",extsrch("9"));
+    gtk_button_set_label((GtkButton *)bt_9,lname);
+    sprintf(lname,"%s",extsrch("0"));
+    gtk_button_set_label((GtkButton *)bt_0,lname);
+    sprintf(lname,"%s",extsrch("-"));
+    gtk_button_set_label((GtkButton *)bt_dash,lname);
+    sprintf(lname,"%s",extsrch("="));
+    gtk_button_set_label((GtkButton *)bt_equal,lname);
+    sprintf(lname,"%s",extsrch("q"));
+    gtk_button_set_label((GtkButton *)bt_q,lname);
+    sprintf(lname,"%s",extsrch("w"));
+    gtk_button_set_label((GtkButton *)bt_w,lname);
+    sprintf(lname,"%s",extsrch("e"));
+    gtk_button_set_label((GtkButton *)bt_e,lname);
+    sprintf(lname,"%s",extsrch("r"));
+    gtk_button_set_label((GtkButton *)bt_r,lname);
+    sprintf(lname,"%s",extsrch("t"));
+    gtk_button_set_label((GtkButton *)bt_t,lname);
+    sprintf(lname,"%s",extsrch("y"));
+    gtk_button_set_label((GtkButton *)bt_y,lname);
+    sprintf(lname,"%s",extsrch("u"));
+    gtk_button_set_label((GtkButton *)bt_u,lname);
+    sprintf(lname,"%s",extsrch("i"));
+    gtk_button_set_label((GtkButton *)bt_i,lname);
+    sprintf(lname,"%s",extsrch("o"));
+    gtk_button_set_label((GtkButton *)bt_o,lname);
+    sprintf(lname,"%s",extsrch("p"));
+    gtk_button_set_label((GtkButton *)bt_p,lname);
+    sprintf(lname,"%s",extsrch("["));
+    gtk_button_set_label((GtkButton *)bt_sq_bra_left,lname);
+    sprintf(lname,"%s",extsrch("]"));
+    gtk_button_set_label((GtkButton *)bt_sq_bra_right,lname);
+    sprintf(lname,"%s",extsrch("\\"));
+    gtk_button_set_label((GtkButton *)bt_win_slash,lname);
+    sprintf(lname,"%s",extsrch("a"));
+    gtk_button_set_label((GtkButton *)bt_a,lname);
+    sprintf(lname,"%s",extsrch("s"));
+    gtk_button_set_label((GtkButton *)bt_s,lname);
+    sprintf(lname,"%s",extsrch("d"));
+    gtk_button_set_label((GtkButton *)bt_d,lname);
+    sprintf(lname,"%s",extsrch("f"));
+    gtk_button_set_label((GtkButton *)bt_f,lname);
+    sprintf(lname,"%s",extsrch("g"));
+    gtk_button_set_label((GtkButton *)bt_g,lname);
+    sprintf(lname,"%s",extsrch("h"));
+    gtk_button_set_label((GtkButton *)bt_h,lname);
+    sprintf(lname,"%s",extsrch("j"));
+    gtk_button_set_label((GtkButton *)bt_j,lname);
+    sprintf(lname,"%s",extsrch("k"));
+    gtk_button_set_label((GtkButton *)bt_k,lname);
+    sprintf(lname,"%s",extsrch("l"));
+    gtk_button_set_label((GtkButton *)bt_l,lname);
+    sprintf(lname,"%s",extsrch(";"));
+    gtk_button_set_label((GtkButton *)bt_semi_colon,lname);
+    sprintf(lname,"%s",extsrch("'"));
+    gtk_button_set_label((GtkButton *)bt_quote,lname);
+    sprintf(lname,"%s",extsrch("z"));
+    gtk_button_set_label((GtkButton *)bt_z,lname);
+    sprintf(lname,"%s",extsrch("x"));
+    gtk_button_set_label((GtkButton *)bt_x,lname);
+    sprintf(lname,"%s",extsrch("c"));
+    gtk_button_set_label((GtkButton *)bt_c,lname);
+    sprintf(lname,"%s",extsrch("v"));
+    gtk_button_set_label((GtkButton *)bt_v,lname);
+    sprintf(lname,"%s",extsrch("b"));
+    gtk_button_set_label((GtkButton *)bt_b,lname);
+    sprintf(lname,"%s",extsrch("n"));
+    gtk_button_set_label((GtkButton *)bt_n,lname);
+    sprintf(lname,"%s",extsrch("m"));
+    gtk_button_set_label((GtkButton *)bt_m,lname);
+    sprintf(lname,"%s",extsrch(","));
+    gtk_button_set_label((GtkButton *)bt_coma,lname);
+    sprintf(lname,"%s",extsrch("."));
+    gtk_button_set_label((GtkButton *)bt_dot,lname);
+    sprintf(lname,"%s",extsrch("/"));
     gtk_button_set_label((GtkButton *)bt_linux_slash,lname);
 
 }
@@ -806,334 +1065,337 @@ void english_shift_mappings(int whichkey)
 void english_mappings()
 {
     mapcnt=0;
+    extmapcnt=0;
     strcpy(lname,"`");
     gtk_button_set_label((GtkButton *)bt_back_quote,lname);
     strncpy(map[mapcnt].keyname,"~",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"~");
+    strcpy(map[mapcnt++].keyvalue,"~");
     strncpy(map[mapcnt].keyname,"`",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"`");
+    strcpy(map[mapcnt++].keyvalue,"`");
 
     strcpy(lname,"1");
     gtk_button_set_label((GtkButton *)bt_1,lname);
     strncpy(map[mapcnt].keyname,"!",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"!");
+    strcpy(map[mapcnt++].keyvalue,"!");
     strncpy(map[mapcnt].keyname,"1",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"1");
+    strcpy(map[mapcnt++].keyvalue,"1");
 
     strcpy(lname,"2");
     gtk_button_set_label((GtkButton *)bt_2,lname);
     strncpy(map[mapcnt].keyname,"@",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"@");
+    strcpy(map[mapcnt++].keyvalue,"@");
     strncpy(map[mapcnt].keyname,"2",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"2");
+    strcpy(map[mapcnt++].keyvalue,"2");
 
     strcpy(lname,"3");
     gtk_button_set_label((GtkButton *)bt_3,lname);
     strncpy(map[mapcnt].keyname,"#",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"#");
+    strcpy(map[mapcnt++].keyvalue,"#");
     strncpy(map[mapcnt].keyname,"3",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"3");
+    strcpy(map[mapcnt++].keyvalue,"3");
 
     strcpy(lname,"4");
     gtk_button_set_label((GtkButton *)bt_4,lname);
     strncpy(map[mapcnt].keyname,"$",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"$");
+    strcpy(map[mapcnt++].keyvalue,"$");
     strncpy(map[mapcnt].keyname,"4",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"4");
+    strcpy(map[mapcnt++].keyvalue,"4");
+    strncpy(extmap[extmapcnt].keyname,"4",1);
+    strcpy(extmap[extmapcnt++].keyvalue,"₹");
 
     strcpy(lname,"5");
     gtk_button_set_label((GtkButton *)bt_5,lname);
     strncpy(map[mapcnt].keyname,"%",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"%");
+    strcpy(map[mapcnt++].keyvalue,"%");
     strncpy(map[mapcnt].keyname,"5",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"5");
+    strcpy(map[mapcnt++].keyvalue,"5");
 
     strcpy(lname,"6");
     gtk_button_set_label((GtkButton *)bt_6,lname);
     strncpy(map[mapcnt].keyname,"^",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"^");
+    strcpy(map[mapcnt++].keyvalue,"^");
     strncpy(map[mapcnt].keyname,"6",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"6");
+    strcpy(map[mapcnt++].keyvalue,"6");
 
     strcpy(lname,"7");
     gtk_button_set_label((GtkButton *)bt_7,lname);
     strncpy(map[mapcnt].keyname,"&",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"&");
+    strcpy(map[mapcnt++].keyvalue,"&");
     strncpy(map[mapcnt].keyname,"7",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"7");
+    strcpy(map[mapcnt++].keyvalue,"7");
 
     strcpy(lname,"8");
     gtk_button_set_label((GtkButton *)bt_8,lname);
     strncpy(map[mapcnt].keyname,"*",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"*");
+    strcpy(map[mapcnt++].keyvalue,"*");
     strncpy(map[mapcnt].keyname,"8",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"8");
+    strcpy(map[mapcnt++].keyvalue,"8");
 
     strcpy(lname,"9");
     gtk_button_set_label((GtkButton *)bt_9,lname);
     strncpy(map[mapcnt].keyname,"(",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"(");
+    strcpy(map[mapcnt++].keyvalue,"(");
     strncpy(map[mapcnt].keyname,"9",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"9");
+    strcpy(map[mapcnt++].keyvalue,"9");
 
     strcpy(lname,"0");
     gtk_button_set_label((GtkButton *)bt_0,lname);
     strncpy(map[mapcnt].keyname,")",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,")");
+    strcpy(map[mapcnt++].keyvalue,")");
     strncpy(map[mapcnt].keyname,"0",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"0");
+    strcpy(map[mapcnt++].keyvalue,"0");
 
     strcpy(lname,"-");
     gtk_button_set_label((GtkButton *)bt_dash,lname);
     strncpy(map[mapcnt].keyname,"_",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"_");
+    strcpy(map[mapcnt++].keyvalue,"_");
     strncpy(map[mapcnt].keyname,"-",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"-");
+    strcpy(map[mapcnt++].keyvalue,"-");
 
     strcpy(lname,"=");
     gtk_button_set_label((GtkButton *)bt_equal,lname);
     strncpy(map[mapcnt].keyname,"+",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"+");
+    strcpy(map[mapcnt++].keyvalue,"+");
     strncpy(map[mapcnt].keyname,"=",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"=");
+    strcpy(map[mapcnt++].keyvalue,"=");
 
     strcpy(lname,"q");
     gtk_button_set_label((GtkButton *)bt_q,lname);
     strncpy(map[mapcnt].keyname,"Q",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"Q");
+    strcpy(map[mapcnt++].keyvalue,"Q");
     strncpy(map[mapcnt].keyname,"q",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"q");
+    strcpy(map[mapcnt++].keyvalue,"q");
 
     strcpy(lname,"w");
     gtk_button_set_label((GtkButton *)bt_w,lname);
     strncpy(map[mapcnt].keyname,"W",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"W");
+    strcpy(map[mapcnt++].keyvalue,"W");
     strncpy(map[mapcnt].keyname,"w",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"w");
+    strcpy(map[mapcnt++].keyvalue,"w");
 
     strcpy(lname,"e");
     gtk_button_set_label((GtkButton *)bt_e,lname);
     strncpy(map[mapcnt].keyname,"E",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"E");
+    strcpy(map[mapcnt++].keyvalue,"E");
     strncpy(map[mapcnt].keyname,"e",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"e");
+    strcpy(map[mapcnt++].keyvalue,"e");
 
     strcpy(lname,"r");
     gtk_button_set_label((GtkButton *)bt_r,lname);
     strncpy(map[mapcnt].keyname,"R",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"R");
+    strcpy(map[mapcnt++].keyvalue,"R");
     strncpy(map[mapcnt].keyname,"r",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"r");
+    strcpy(map[mapcnt++].keyvalue,"r");
 
     strcpy(lname,"t");
     gtk_button_set_label((GtkButton *)bt_t,lname);
     strncpy(map[mapcnt].keyname,"T",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"T");
+    strcpy(map[mapcnt++].keyvalue,"T");
     strncpy(map[mapcnt].keyname,"t",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"t");
+    strcpy(map[mapcnt++].keyvalue,"t");
 
     strcpy(lname,"y");
     gtk_button_set_label((GtkButton *)bt_y,lname);
     strncpy(map[mapcnt].keyname,"Y",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"Y");
+    strcpy(map[mapcnt++].keyvalue,"Y");
     strncpy(map[mapcnt].keyname,"y",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"y");
+    strcpy(map[mapcnt++].keyvalue,"y");
 
     strcpy(lname,"u");
     gtk_button_set_label((GtkButton *)bt_u,lname);
     strncpy(map[mapcnt].keyname,"U",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"U");
+    strcpy(map[mapcnt++].keyvalue,"U");
     strncpy(map[mapcnt].keyname,"u",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"u");
+    strcpy(map[mapcnt++].keyvalue,"u");
 
     strcpy(lname,"i");
     gtk_button_set_label((GtkButton *)bt_i,lname);
     strncpy(map[mapcnt].keyname,"I",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"I");
+    strcpy(map[mapcnt++].keyvalue,"I");
     strncpy(map[mapcnt].keyname,"i",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"i");
+    strcpy(map[mapcnt++].keyvalue,"i");
 
     strcpy(lname,"o");
     gtk_button_set_label((GtkButton *)bt_o,lname);
     strncpy(map[mapcnt].keyname,"O",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"O");
+    strcpy(map[mapcnt++].keyvalue,"O");
     strncpy(map[mapcnt].keyname,"o",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"o");
+    strcpy(map[mapcnt++].keyvalue,"o");
 
     strcpy(lname,"p");
     gtk_button_set_label((GtkButton *)bt_p,lname);
     strncpy(map[mapcnt].keyname,"P",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"P");
+    strcpy(map[mapcnt++].keyvalue,"P");
     strncpy(map[mapcnt].keyname,"p",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"p");
+    strcpy(map[mapcnt++].keyvalue,"p");
 
     strcpy(lname,"[");
     gtk_button_set_label((GtkButton *)bt_sq_bra_left,lname);
     strncpy(map[mapcnt].keyname,"{",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"{");
+    strcpy(map[mapcnt++].keyvalue,"{");
     strncpy(map[mapcnt].keyname,"[",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"[");
+    strcpy(map[mapcnt++].keyvalue,"[");
 
     strcpy(lname,"]");
     gtk_button_set_label((GtkButton *)bt_sq_bra_right,lname);
     strncpy(map[mapcnt].keyname,"}",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"}");
+    strcpy(map[mapcnt++].keyvalue,"}");
     strncpy(map[mapcnt].keyname,"]",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"]");
+    strcpy(map[mapcnt++].keyvalue,"]");
 
     strcpy(lname,"\\");
     gtk_button_set_label((GtkButton *)bt_win_slash,lname);
     strncpy(map[mapcnt].keyname,"|",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"|");
+    strcpy(map[mapcnt++].keyvalue,"|");
     strncpy(map[mapcnt].keyname,"\\",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"\\");
+    strcpy(map[mapcnt++].keyvalue,"\\");
 
     strcpy(lname,"a");
     gtk_button_set_label((GtkButton *)bt_a,lname);
     strncpy(map[mapcnt].keyname,"A",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"A");
+    strcpy(map[mapcnt++].keyvalue,"A");
     strncpy(map[mapcnt].keyname,"a",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"a");
+    strcpy(map[mapcnt++].keyvalue,"a");
 
     strcpy(lname,"s");
     gtk_button_set_label((GtkButton *)bt_s,lname);
     strncpy(map[mapcnt].keyname,"S",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"S");
+    strcpy(map[mapcnt++].keyvalue,"S");
     strncpy(map[mapcnt].keyname,"s",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"s");
+    strcpy(map[mapcnt++].keyvalue,"s");
 
     strcpy(lname,"d");
     gtk_button_set_label((GtkButton *)bt_d,lname);
     strncpy(map[mapcnt].keyname,"D",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"D");
+    strcpy(map[mapcnt++].keyvalue,"D");
     strncpy(map[mapcnt].keyname,"d",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"d");
+    strcpy(map[mapcnt++].keyvalue,"d");
 
     strcpy(lname,"f");
     gtk_button_set_label((GtkButton *)bt_f,lname);
     strncpy(map[mapcnt].keyname,"F",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"F");
+    strcpy(map[mapcnt++].keyvalue,"F");
     strncpy(map[mapcnt].keyname,"f",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"f");
+    strcpy(map[mapcnt++].keyvalue,"f");
 
     strcpy(lname,"g");
     gtk_button_set_label((GtkButton *)bt_g,lname);
     strncpy(map[mapcnt].keyname,"G",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"G");
+    strcpy(map[mapcnt++].keyvalue,"G");
     strncpy(map[mapcnt].keyname,"g",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"g");
+    strcpy(map[mapcnt++].keyvalue,"g");
 
     strcpy(lname,"h");
     gtk_button_set_label((GtkButton *)bt_h,lname);
     strncpy(map[mapcnt].keyname,"H",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"H");
+    strcpy(map[mapcnt++].keyvalue,"H");
     strncpy(map[mapcnt].keyname,"h",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"h");
+    strcpy(map[mapcnt++].keyvalue,"h");
 
     strcpy(lname,"j");
     gtk_button_set_label((GtkButton *)bt_j,lname);
     strncpy(map[mapcnt].keyname,"J",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"J");
+    strcpy(map[mapcnt++].keyvalue,"J");
     strncpy(map[mapcnt].keyname,"j",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"j");
+    strcpy(map[mapcnt++].keyvalue,"j");
 
     strcpy(lname,"k");
     gtk_button_set_label((GtkButton *)bt_k,lname);
     strncpy(map[mapcnt].keyname,"K",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"K");
+    strcpy(map[mapcnt++].keyvalue,"K");
     strncpy(map[mapcnt].keyname,"k",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"k");
+    strcpy(map[mapcnt++].keyvalue,"k");
 
     strcpy(lname,"l");
     gtk_button_set_label((GtkButton *)bt_l,lname);
     strncpy(map[mapcnt].keyname,"L",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"L");
+    strcpy(map[mapcnt++].keyvalue,"L");
     strncpy(map[mapcnt].keyname,"l",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"l");
+    strcpy(map[mapcnt++].keyvalue,"l");
 
     strcpy(lname,";");
     gtk_button_set_label((GtkButton *)bt_semi_colon,lname);
     strncpy(map[mapcnt].keyname,":",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,":");
+    strcpy(map[mapcnt++].keyvalue,":");
     strncpy(map[mapcnt].keyname,";",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,";");
+    strcpy(map[mapcnt++].keyvalue,";");
 
     strcpy(lname,"'");
     gtk_button_set_label((GtkButton *)bt_quote,lname);
     strncpy(map[mapcnt].keyname,"\"",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"\"");
+    strcpy(map[mapcnt++].keyvalue,"\"");
     strncpy(map[mapcnt].keyname,"'",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"'");
+    strcpy(map[mapcnt++].keyvalue,"'");
 
     strcpy(lname,"z");
     gtk_button_set_label((GtkButton *)bt_z,lname);
     strncpy(map[mapcnt].keyname,"Z",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"Z");
+    strcpy(map[mapcnt++].keyvalue,"Z");
     strncpy(map[mapcnt].keyname,"z",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"z");
+    strcpy(map[mapcnt++].keyvalue,"z");
 
     strcpy(lname,"x");
     gtk_button_set_label((GtkButton *)bt_x,lname);
     strncpy(map[mapcnt].keyname,"X",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"X");
+    strcpy(map[mapcnt++].keyvalue,"X");
     strncpy(map[mapcnt].keyname,"x",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"x");
+    strcpy(map[mapcnt++].keyvalue,"x");
 
     strcpy(lname,"c");
     gtk_button_set_label((GtkButton *)bt_c,lname);
     strncpy(map[mapcnt].keyname,"C",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"C");
+    strcpy(map[mapcnt++].keyvalue,"C");
     strncpy(map[mapcnt].keyname,"c",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"c");
+    strcpy(map[mapcnt++].keyvalue,"c");
 
     strcpy(lname,"v");
     gtk_button_set_label((GtkButton *)bt_v,lname);
     strncpy(map[mapcnt].keyname,"V",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"V");
+    strcpy(map[mapcnt++].keyvalue,"V");
     strncpy(map[mapcnt].keyname,"v",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"v");
+    strcpy(map[mapcnt++].keyvalue,"v");
 
     strcpy(lname,"b");
     gtk_button_set_label((GtkButton *)bt_b,lname);
     strncpy(map[mapcnt].keyname,"B",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"B");
+    strcpy(map[mapcnt++].keyvalue,"B");
     strncpy(map[mapcnt].keyname,"b",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"b");
+    strcpy(map[mapcnt++].keyvalue,"b");
 
     strcpy(lname,"n");
     gtk_button_set_label((GtkButton *)bt_n,lname);
     strncpy(map[mapcnt].keyname,"N",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"N");
+    strcpy(map[mapcnt++].keyvalue,"N");
     strncpy(map[mapcnt].keyname,"n",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"n");
+    strcpy(map[mapcnt++].keyvalue,"n");
 
     strcpy(lname,"m");
     gtk_button_set_label((GtkButton *)bt_m,lname);
     strncpy(map[mapcnt].keyname,"M",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"M");
+    strcpy(map[mapcnt++].keyvalue,"M");
     strncpy(map[mapcnt].keyname,"m",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"m");
+    strcpy(map[mapcnt++].keyvalue,"m");
 
     strcpy(lname,",");
     gtk_button_set_label((GtkButton *)bt_coma,lname);
     strncpy(map[mapcnt].keyname,"<",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"<");
+    strcpy(map[mapcnt++].keyvalue,"<");
     strncpy(map[mapcnt].keyname,",",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,",");
+    strcpy(map[mapcnt++].keyvalue,",");
 
     strcpy(lname,".");
     gtk_button_set_label((GtkButton *)bt_dot,lname);
     strncpy(map[mapcnt].keyname,">",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,">");
+    strcpy(map[mapcnt++].keyvalue,">");
     strncpy(map[mapcnt].keyname,".",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,".");
+    strcpy(map[mapcnt++].keyvalue,".");
 
     strcpy(lname,"/");
     gtk_button_set_label((GtkButton *)bt_linux_slash,lname);
     strncpy(map[mapcnt].keyname,"?",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"?");
+    strcpy(map[mapcnt++].keyvalue,"?");
     strncpy(map[mapcnt].keyname,"/",1);
-    strcpy((gchar *)map[mapcnt++].keyvalue,"/");
+    strcpy(map[mapcnt++].keyvalue,"/");
 }
 
 void get_xkb_mappings(char *mfile)
@@ -1203,23 +1465,34 @@ void get_xkb_mappings(char *mfile)
                             ktokenn = strtok(NULL, " <>");
                             ktoken = strtok(NULL, " \t{}");
                             ktokenl = strtok(NULL, " ,\t");
-                            if (strstr(ktokenl,"U")==NULL )
+
+                            /* Apostrophe rules for some keymaps are written like [apostrope,
+                            * we need to parse this as a special case */
+                            if (strcmp(ktoken,"[apostrophe,")==0)
                             {
-                                for (j=0; j<33; j++)
-                                    if (strcmp(ktokenl,spl_sym[j][0])==0) {
-                                        strcpy(ktokenl,spl_sym[j][1]);
-                                    }
+                                strcpy(ktokenl,"'");
+                                strcpy(ktokenu,"\"");
                             }
 
-                            ktokenu = strtok(NULL, " ,\t]\\");
-                            if (strstr(ktokenu,"U")==NULL )
+                            else
                             {
-                                for (j=0; j<33; j++)
-                                    if (strcmp(ktokenu,spl_sym[j][0])==0) {
-                                        strcpy(ktokenu,spl_sym[j][1]);
-                                    }
-                            }
+                                if (strstr(ktokenl,"U")==NULL )
+                                {
+                                    for (j=0; j<35; j++)
+                                        if (strcmp(ktokenl,spl_sym[j][0])==0) {
+                                            strcpy(ktokenl,spl_sym[j][1]);
+                                        }
+                                }
 
+                                ktokenu = strtok(NULL, " ,\t]\\");
+                                if (strstr(ktokenu,"U")==NULL )
+                                {
+                                    for (j=0; j<35; j++)
+                                        if (strcmp(ktokenu,spl_sym[j][0])==0) {
+                                            strcpy(ktokenu,spl_sym[j][1]);
+                                        }
+                                }
+                            }
                             if (strstr(ktokenn,"AE")!=NULL || strstr(ktokenn,"AD")!=NULL || strstr(ktokenn,"BKSL")!=NULL || strstr(ktokenn,"AC")!=NULL || (strstr(ktokenn,"AB")!=NULL && strstr(ktokenn,"TAB")==NULL ) || strstr(ktokenn,"TLDE")!=NULL )
                             {
                                 for (j=0; j<47; j++)
@@ -1232,8 +1505,9 @@ void get_xkb_mappings(char *mfile)
                                     strcpy(xmap[xmapcnt].xkeyvaluel,ktokenl);
                                 else
                                     strcpy(xmap[xmapcnt].xkeyvaluel,"");
-                                if (strcmp(ktokenu,"]")!=0 && strcmp(ktokenu,"};\n")!=0 )
+                                if (strcmp(ktokenu,"]")!=0 && strcmp(ktokenu,"};")!=0 && strcmp(ktokenu,"};\n")!=0 ) {
                                     strcpy(xmap[xmapcnt].xkeyvalueu,ktokenu);
+                                }
                                 else
                                     strcpy(xmap[xmapcnt].xkeyvalueu,"");
 
@@ -1264,6 +1538,13 @@ void get_xkb_mappings(char *mfile)
             buf[len] = '\0';
             strcpy(map[c].keyvalue,buf);
         }
+        else if (strstr(xmap[ii].xkeyvaluel,"0x1002")!=NULL )
+        {
+            unidec=strtol(xmap[ii].xkeyvaluel+4, 0, 16);
+            len = g_unichar_to_utf8 ((gunichar)unidec, buf);
+            buf[len] = '\0';
+            strcpy(map[c].keyvalue,buf);
+        }
         else if (strstr(xmap[ii].xkeyvaluel,"0x1000")!=NULL )
         {
             unidec=strtol(xmap[ii].xkeyvaluel+5, 0, 16);
@@ -1279,6 +1560,13 @@ void get_xkb_mappings(char *mfile)
         if (strstr(xmap[ii].xkeyvalueu,"U")!=NULL )
         {
             unidec=strtol(xmap[ii].xkeyvalueu+1, 0, 16);
+            len = g_unichar_to_utf8 ((gunichar)unidec, buf);
+            buf[len] = '\0';
+            strcpy(map[c+1].keyvalue,buf);
+        }
+        else if (strstr(xmap[ii].xkeyvalueu,"0x1002")!=NULL )
+        {
+            unidec=strtol(xmap[ii].xkeyvalueu+4, 0, 16);
             len = g_unichar_to_utf8 ((gunichar)unidec, buf);
             buf[len] = '\0';
             strcpy(map[c+1].keyvalue,buf);
@@ -1301,6 +1589,7 @@ void get_xkb_mappings(char *mfile)
     gtk_toggle_button_set_active((GtkToggleButton *)l_shift_btn,FALSE);
     gtk_toggle_button_set_active((GtkToggleButton *)r_shift_btn,FALSE);
     gtk_toggle_button_set_active((GtkToggleButton *)caps_btn,FALSE);
+    gtk_toggle_button_set_active((GtkToggleButton *)altgr_btn,FALSE);
 
 }
 
@@ -1308,20 +1597,19 @@ char* get_iso_code(char *lname)
 {
     /*Langname to keymapname*/
     xmlNode *cur_node;
-    char *iso639_2tcode, *iso639_1code, *iso639_name;
+    char *iso639_3_id, *iso639_part1_code, *iso639_3_name;
 
     xmlDocPtr doc;
-    doc = xmlParseFile("/usr/share/xml/iso-codes/iso_639.xml");
+    doc = xmlParseFile("/usr/share/xml/iso-codes/iso_639_3.xml");
 
     if (doc == NULL)
         printf("error: could not parse file file.xml\n");
 
+
     xmlNode *root = NULL;
     root = xmlDocGetRootElement(doc);
 
-    if ( !root ||
-            !root->name ||
-            xmlStrcmp(root->name,(const xmlChar *)"iso_639_entries") )
+    if (!root || !root->name || xmlStrcmp(root->name,(const xmlChar *)"iso_639_3_entries"))
     {
         xmlFreeDoc(doc);
         return FALSE;
@@ -1330,38 +1618,45 @@ char* get_iso_code(char *lname)
     for (cur_node = root->children; cur_node != NULL; cur_node = cur_node->next)
     {
         if ( cur_node->type == XML_ELEMENT_NODE  &&
-                !xmlStrcmp(cur_node->name, (const xmlChar *) "iso_639_entry" ) )
+                !xmlStrcmp(cur_node->name, (const xmlChar *) "iso_639_3_entry" ) )
         {
-            iso639_2tcode = xmlGetProp(cur_node,(const xmlChar *)"iso_639_2T_code");
-            iso639_1code = xmlGetProp(cur_node,(const xmlChar *)"iso_639_1_code");
-            iso639_name = xmlGetProp(cur_node,(const xmlChar *)"name");
+            iso639_3_id = xmlGetProp(cur_node,(const xmlChar *)"id");
+            iso639_part1_code = xmlGetProp(cur_node,(const xmlChar *)"part1_code");
+            iso639_3_name = xmlGetProp(cur_node,(const xmlChar *)"name");
 
-            if (lname && (strcmp(iso639_name,lname)==0))
+            if (lname && (strcmp(iso639_3_name,lname)==0))
             {
-                if (iso639_1code) {
-                    return iso639_1code;
+                if (iso639_part1_code) {
+                    return iso639_part1_code;
                 }
-                if (!iso639_1code && iso639_2tcode) {
-                    return iso639_2tcode;
+                if (!iso639_part1_code && iso639_3_id) {
+                    return iso639_3_id;
                 }
-            }
-            else
+            } else if ((lname && (strstr(iso639_3_name,lname)!=NULL)) && ((strstr(iso639_3_name,"India")!=NULL) || (strstr(iso639_3_name,"macrolanguage")!=NULL)))
             {
-                if (strstr(iso639_name,";")!= NULL)
+                if (iso639_part1_code) {
+                    return iso639_part1_code;
+                }
+                if (!iso639_part1_code && iso639_3_id) {
+                    return iso639_3_id;
+                }
+            } else
+            {
+                if (strstr(iso639_3_name,";")!= NULL)
                 {
                     char *ktoken;
-                    ktoken = strtok(iso639_name, ";");
+                    ktoken = strtok(iso639_3_name, ";");
                     if (ktoken == NULL)
                         break;
                     while (ktoken!= NULL)
                     {
                         if (strstr(ktoken,lname)!=NULL)
                         {
-                            if (iso639_1code) {
-                                return iso639_1code;
+                            if (iso639_part1_code) {
+                                return iso639_part1_code;
                             }
-                            if (!iso639_1code && iso639_2tcode) {
-                                return iso639_2tcode;
+                            if (!iso639_part1_code && iso639_3_id) {
+                                return iso639_3_id;
                             }
                         }
                         ktoken = strtok(NULL, ";");
@@ -1369,32 +1664,40 @@ char* get_iso_code(char *lname)
                 }
 
             }
-            xmlFree(iso639_1code);
-            xmlFree(iso639_2tcode);
+
+            xmlFree(iso639_3_id);
+            xmlFree(iso639_part1_code);
+            xmlFree(iso639_3_name);
         }
     }
 
     xmlFreeDoc(doc);
     xmlCleanupParser();
-
     return "";
 }
+
 void get_mappings(char *mfile)
 {
-
-
     FILE *fp,*ifp;
     char line[80],iline[80];
     char mfile_path[80],hfile_path[80];
     char *home_dir;
     const char delims[] = "\" ()";
-    char *result = NULL,*res1=NULL;
-    int linelen=0,tokcnt=0;
-    char *ptr,local[4],mmfile[15];
-    mapcnt=0;
+    char *result = NULL,*res1=NULL,*res2=NULL;
+    int linelen=0,tokcnt=0,k=0,i=0;
+    char *ptr,local[4],mmfile[20],*langcode,*scriptcode,mfilesplit[80];
+    mapcnt=0,extmapcnt=0;
 
     memset(local,'\0',4);
-    memset(mmfile,'\0',15);
+    memset(mmfile,'\0',20);
+    memset(mfilesplit,'\0',80);
+    memset(mfile_path,'\0',80);
+    memset(hfile_path,'\0',80);
+
+    strcpy(mfilesplit,mfile);
+
+    langcode=strtok(mfilesplit,"-");
+    scriptcode=strtok(NULL,"-");
 
     if (strstr(mfile,"xkb-")!=NULL)
     {
@@ -1403,9 +1706,50 @@ void get_mappings(char *mfile)
     }
     else
     {
-        strcpy(local,get_iso_code(mfile));
-        sprintf(mmfile,"%s-inscript",local);
+        /*##  tweak Punjabi lang code as its spelled as Panjabi in /usr/share/xml/iso-codes/iso_639_3.xml */
+        if (strcmp(langcode,"Punjabi")==0)
+        {
+            strcpy(local,"pa");
 
+            if(strcmp(scriptcode,"inscript")==0 ) {
+                sprintf(mmfile,"%s-inscript",local);
+                scriptcode=NULL;
+            }
+            else if(strcmp(scriptcode,"inscript2")==0)
+            {
+                sprintf(mmfile,"%s-inscript2",local);
+                scriptcode=NULL;
+            } else
+                sprintf(mmfile,"%s-inscript2",local);
+
+
+            if (scriptcode != NULL)
+            {
+                strcat(mmfile,"-");
+                strcat(mmfile,scriptcode);
+            }
+        }
+        else
+        {
+            strcpy(local,get_iso_code(langcode));
+            if(strcmp(scriptcode,"inscript")==0 ) {
+                sprintf(mmfile,"%s-inscript",local);
+                scriptcode=NULL;
+            }
+            else if(strcmp(scriptcode,"inscript2")==0)
+            {
+                sprintf(mmfile,"%s-inscript2",local);
+                scriptcode=NULL;
+            } else
+                sprintf(mmfile,"%s-inscript2",local);
+
+            if (scriptcode != NULL)
+            {
+                strcat(mmfile,"-");
+                strcat(mmfile,scriptcode);
+            }
+
+        }
         if (local[0] == '\0')
         {
             home_dir=getenv("HOME");
@@ -1431,7 +1775,12 @@ void get_mappings(char *mfile)
         else if ( stat ( hfile_path, &buf ) == 0 )
             fp = fopen(hfile_path, "r");
         else
+        {
+            printf("Not a standard keymap file in standard path\n");
             exit(0);
+        }
+
+
         while (fgets(line,80,fp) != NULL)
         {
             linelen=strlen(line);
@@ -1452,21 +1801,55 @@ void get_mappings(char *mfile)
                         break;
                 }
             }
+            if (pline == NULL && strstr(line,"G-")!= NULL )
+            {
+                char delime1[]="( )\"G-";
+
+                res1=strtok( line, delime1 );
+                if(strstr(line,"G--")!= NULL)
+                    strncpy(extmap[extmapcnt].keyname,"-",1);
+                else if(strstr(line,"G-G")!= NULL) {
+                    strncpy(extmap[extmapcnt].keyname,"G",1);
+                }
+                else if(strstr(line,"G-\"")!= NULL)
+                    strncpy(extmap[extmapcnt].keyname,"\"",1);
+                else if(strstr(line,"G-(")!= NULL)
+                    strncpy(extmap[extmapcnt].keyname,"(",1);
+                else if(strstr(line,"G-)")!= NULL)
+                    strncpy(extmap[extmapcnt].keyname,")",1);
+                else
+                    strncpy(extmap[extmapcnt].keyname,res1,1);
+                res2=strtok( NULL, delime1 );
+
+                if (res2==NULL)
+                    strcpy(extmap[extmapcnt].keyvalue,res1);
+                else
+                    strcpy(extmap[extmapcnt].keyvalue,res2);
+                extmapcnt++;
+            }
+
             // Only parse valid lines with 1:1 keypair
-            if (pline == NULL && strstr(line,"(\"")!= NULL && strstr(line,"delete")==NULL)
+            if (pline == NULL && strstr(line,"(\"")!= NULL && strstr(line,"delete")==NULL && strstr(line,"toggle")==NULL)
             {
                 tokcnt=0;
                 if (strstr(line,"(\"(\"")!=NULL) {
                     char delim1[]="\" )";
                     strncpy(map[mapcnt].keyname,"(",1);
-                    res1=strtok( line, delim1 );
-                    if (res1[0]=='?'&& strlen(res1)!=1) {
-                        ptr=strchr(res1,'?');
-                        *ptr++='\0';
-                        strcpy(map[mapcnt].keyvalue,ptr);
+                    if (strstr(mmfile,"inscript2")!= NULL)
+                    {
+                        strcpy(map[mapcnt].keyvalue,"(");
+                        res1=strtok( line, delim1 );
                     }
                     else {
-                        strcpy(map[mapcnt].keyvalue,res1);
+                        res1=strtok( line, delim1 );
+                        if (res1[0]=='?'&& strlen(res1)!=1) {
+                            ptr=strchr(res1,'?');
+                            *ptr++='\0';
+                            strcpy(map[mapcnt].keyvalue,ptr);
+                        }
+                        else {
+                            strcpy(map[mapcnt].keyvalue,res1);
+                        }
                     }
                     mapcnt++;
 
@@ -1474,14 +1857,21 @@ void get_mappings(char *mfile)
                 if (strstr(line,"(\")\"")!=NULL) {
                     char delim1[]="\" (";
                     strncpy(map[mapcnt].keyname,")",1);
-                    res1=strtok( line, delim1 );
-                    if (res1[0]=='?'&& strlen(res1)!=1) {
-                        ptr=strchr(res1,'?');
-                        *ptr++='\0';
-                        strcpy(map[mapcnt].keyvalue,ptr);
+                    if (strstr(mmfile,"inscript2")!= NULL)
+                    {
+                        strcpy(map[mapcnt].keyvalue,")");
+                        res1=strtok( line, delim1 );
                     }
                     else {
-                        strcpy(map[mapcnt].keyvalue,res1);
+                        res1=strtok( line, delim1 );
+                        if (res1[0]=='?'&& strlen(res1)!=1) {
+                            ptr=strchr(res1,'?');
+                            *ptr++='\0';
+                            strcpy(map[mapcnt].keyvalue,ptr);
+                        }
+                        else {
+                            strcpy(map[mapcnt].keyvalue,res1);
+                        }
                     }
                     mapcnt++;
                 }
@@ -1529,8 +1919,9 @@ void get_mappings(char *mfile)
 
                 result = strtok( line, delims );
                 while ( result != NULL && tokcnt<2 ) {
-                    if (strstr(result," (")!=NULL || strstr(result,"\\")!=NULL)
+                    if (strstr(result,"\\;") != NULL || strstr(result," (")!=NULL || strstr(result,"\\")!=NULL) {
                         result = strtok( NULL, delims );
+                    }
                     else {
                         if (tokcnt == 0) {
                             if (strlen(result)>1)
@@ -1580,12 +1971,15 @@ void get_mappings(char *mfile)
         gtk_toggle_button_set_active((GtkToggleButton *)l_shift_btn,FALSE);
         gtk_toggle_button_set_active((GtkToggleButton *)r_shift_btn,FALSE);
         gtk_toggle_button_set_active((GtkToggleButton *)caps_btn,FALSE);
+        gtk_toggle_button_set_active((GtkToggleButton *)altgr_btn,FALSE);
 
         load_mappings();
+
 NotValidKeymap:
         fclose(fp);
     }
 }
+
 void print_xkb_map()
 {
     int i=0;
@@ -1609,7 +2003,6 @@ void print_xkb_map()
                 x1 = wctomb(p1, wp1[c1]);
                 if (x1>0) p1[x1]=0;
                 sprintf(unichar1, "%04X", wp1[c1]);
-
                 printf(" U%04X",strtol(unichar1, 0, 16));
             }
         }
@@ -1628,6 +2021,35 @@ void print_xkb_map()
                 printf(", U%04X",strtol(unichar2, 0, 16));
             }
         }
+        entry_text3=extsrch(key_map[i][1]);
+        n1 = strlen(entry_text3) * sizeof(wchar_t);
+        wp3 = (wchar_t *)malloc(n1);
+        len1 = mbstowcs(wp3, entry_text3, n1);
+        if (strcmp(entry_text3,"ZWNJ")!=0 && strcmp(entry_text3,"ZWJ")!=0)
+        {
+            for (c1=0; c1<len1; c1++) {
+                int x1;
+                x1 = wctomb(p3, wp3[c1]);
+                if (x1>0) p3[x1]=0;
+                sprintf(unichar3, "%04X", wp3[c1]);
+                printf(", U%04X",strtol(unichar3, 0, 16));
+            }
+        }
+        entry_text4=extsrch(key_map[i][2]);
+        n1 = strlen(entry_text4) * sizeof(wchar_t);
+        wp4 = (wchar_t *)malloc(n1);
+        len1 = mbstowcs(wp4, entry_text4, n1);
+        if (strcmp(entry_text4,"ZWNJ")!=0 && strcmp(entry_text4,"ZWJ")!=0)
+        {
+            for (c1=0; c1<len1; c1++) {
+                int x1;
+                x1 = wctomb(p4, wp4[c1]);
+                if (x1>0) p4[x1]=0;
+                sprintf(unichar4, "%04X", wp4[c1]);
+                printf(", U%04X",strtol(unichar4, 0, 16));
+            }
+        }
+
         printf("] };\n");
     }
 }
@@ -1637,47 +2059,101 @@ void set_default_map_name(char *lcode)
     gint i=0;
     char filetopen[256];
     FILE *mfp;
-    char mline[80],*mimname,*token;
+    char mline[80],*mimname,*mname,*token,*scrtoken;
     char *mlinecpy;
 
     strcpy(filetopen,"/usr/share/m17n/");
-    strcat(filetopen,lcode);
-    strcat(filetopen,"-inscript.mim");
+    if (strstr(lcode,"-")!= NULL)
+    {
+        scrtoken=strtok(lcode,"-");
+        strcat(filetopen,scrtoken);
+        strcat(filetopen,"-inscript2-");
+        scrtoken=strtok(NULL,"-");
+        strcat(filetopen,scrtoken);
+        strcat(filetopen,".mim");
+    }
+    else
+    {
+        scrtoken= NULL;
+        strcat(filetopen,lcode);
+        strcat(filetopen,"-inscript2.mim");
+    }
+
     mfp = fopen(filetopen, "r");
 
+    if ( mfp == NULL)
+    {
+        g_debug("Please check if you have keymap file %s is installed",filetopen);
+        g_debug("See if the language keymap also uses script code");
+        g_debug("Eg. Punjabi keymap using Gurumukhi script, keymap name will be pa-guru");
+        exit(0);
+    }
     if ( mfp != NULL )
     {
         if (fgets(mline,80,mfp) != NULL)
         {
             mlinecpy=(char *)malloc(80*sizeof(char));
             langname=(char *)malloc(20*sizeof(char));
+            scriptname= (char *)malloc(5*sizeof(char));
+            mapname=(char *)malloc(30*sizeof(char));
             memset(mlinecpy,'\0',80);
             memset(langname,'\0',20);
+            memset(scriptname,'\0',5);
+            memset(mapname,'\0',30);
 
             strcpy(mlinecpy,mline);
             token = strtok(mline, "-; ");
-
-            if (strlen(token)==2)
+            if (strlen(token)==2 && scrtoken ==NULL)
             {
                 int ccnt=23;
-                while (mlinecpy[ccnt++]!=' ');
-
-                strncpy(langname,mlinecpy+22,ccnt-23);
-                langname[ccnt-23]='\0';
-            }
-            if (strlen(token)==3)
-            {
-                int ccnt=24;
                 while (mlinecpy[ccnt++]!=' ');
 
                 strncpy(langname,mlinecpy+23,ccnt-24);
                 langname[ccnt-24]='\0';
             }
+            if (strlen(token)==2 && scrtoken !=NULL)
+            {
+                int ccnt=28;
+                while (mlinecpy[ccnt++]!=' ');
+
+                strncpy(langname,mlinecpy+28,ccnt-29);
+                langname[ccnt-29]='\0';
+            }
+
+            if (strlen(token)==3 && scrtoken ==NULL)
+            {
+                int ccnt=24;
+                while (mlinecpy[ccnt++]!=' ');
+
+                strncpy(langname,mlinecpy+24,ccnt-25);
+                langname[ccnt-25]='\0';
+            }
+            if (strlen(token)==3 && scrtoken !=NULL)
+            {
+                int ccnt=29;
+                while (mlinecpy[ccnt++]!=' ');
+
+                strncpy(langname,mlinecpy+29,ccnt-30);
+                langname[ccnt-30]='\0';
+            }
+
+            strcpy(mapname,langname);
+
+            if (scrtoken !=NULL)
+            {
+                strncpy(scriptname,scrtoken,4);
+                strcat(mapname,"-");
+                strcat(mapname,scriptname);
+
+            }
+
         }
+
+        strcat(mapname,"-inscript2");
 
         for ( ii=0; ii<mimcnt; ii++)
         {
-            if (strcmp(maplist[ii],langname)==0)
+            if (strcmp(maplist[ii],mapname)==0)
             {
                 gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,ii+1);
                 break;
@@ -1715,7 +2191,9 @@ void add_xkbmaplist()
             if (strcmp(iline,"\tname[Group1]=\"India\";\n")==0)
             {
                 sprintf(xkfile,"xkb-%s", "India");
-                gtk_combo_box_append_text ((GtkComboBox *)combo_mim, xkfile);
+                gtk_combo_box_text_append_text ((GtkComboBoxText *)combo_mim, xkfile);
+                strcpy(lout[addmap].l_name,xkfile);
+                addmap++;
                 maplist[mimcnt]= (char *) malloc(strlen(xkfile)+1);
                 strcpy(maplist[mimcnt++],xkfile);
             }
@@ -1740,7 +2218,9 @@ void add_xkbmaplist()
                 sprintf(xkfile,"xkb-%s", itoken);
                 if (strstr(xkfile,"typewriter")==NULL && strstr(xkfile, "Urdu")==NULL && strstr(xkfile, "English")==NULL)
                 {
-                    gtk_combo_box_append_text ((GtkComboBox *)combo_mim, xkfile);
+                    gtk_combo_box_text_append_text ((GtkComboBoxText *)combo_mim, xkfile);
+                    strcpy(lout[addmap].l_name,xkfile);
+                    addmap++;
                     maplist[mimcnt]= (char *) malloc(strlen(xkfile)+1);
                     strcpy(maplist[mimcnt++],xkfile);
                 }
@@ -1753,14 +2233,14 @@ void add_mimfilelist()
     char* std_dir_path;
     char* home_dir;
     char custom_dir_path[256];
-    char mimfile[PATH_MAX+1];
+    char mimfile[PATH_MAX+1],locale_name[4];
     int mimlen=0;
     struct dirent **namelist;
     int n,cnt=0;
 
     std_dir_path ="/usr/share/m17n/";
 
-    gtk_combo_box_insert_text ((GtkComboBox *)combo_mim,0, _("English"));
+    gtk_combo_box_text_insert ((GtkComboBoxText *)combo_mim,0,NULL, _("English"));
     gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,0);
 
     n = scandir(std_dir_path, &namelist, 0, alphasort);
@@ -1771,42 +2251,119 @@ void add_mimfilelist()
         while (cnt<n)
         {
             mimlen=strlen(namelist[cnt]->d_name);
-            if ((mimlen>=6) && (strstr(namelist[cnt]->d_name,".mim")!=NULL) && (namelist[cnt]->d_name[mimlen-1]=='m') && (strstr(namelist[cnt]->d_name,"inscript.mim")!=NULL))
+
+            if ((mimlen>=6) && (strstr(namelist[cnt]->d_name,".mim")!=NULL) && (namelist[cnt]->d_name[mimlen-1]=='m') && (strstr(namelist[cnt]->d_name,"inscript")!=NULL))
             {
-                char mline[80],*token,fpath[256];
+                char mline[80],*token,*scrtoken,fpath[256],mname[80];
                 FILE *mfp;
+
                 sprintf(fpath,"%s%s",std_dir_path,namelist[cnt]->d_name);
+                strcpy(mname,namelist[cnt]->d_name);
+
                 mfp = fopen(fpath, "r");
 
                 if (fgets(mline,80,mfp) != NULL)
                 {
                     mlinecpy=(char *)malloc(80*sizeof(char));
                     langname=(char *)malloc(20*sizeof(char));
+                    scriptname= (char *)malloc(5*sizeof(char));
+                    mapname=(char *)malloc(30*sizeof(char));
+                    memset(mlinecpy,'\0',80);
+                    memset(langname,'\0',20);
+                    memset(scriptname,'\0',5);
+                    memset(mapname,'\0',30);
 
                     strcpy(mlinecpy,mline);
                     token = strtok(mline, "-; ");
+                    strcpy(locale_name,token);
 
-                    if (strlen(token)==2)
+                    scrtoken = strtok (mname,"-");
+                    scrtoken = strtok (NULL, "-");
+                    scrtoken = strtok (NULL, "-");
+
+                    if (strlen(token)==2 && scrtoken ==NULL)
                     {
                         int ccnt=23;
                         while (mlinecpy[ccnt++]!=' ');
 
-                        strncpy(langname,mlinecpy+22,ccnt-23);
-                        langname[ccnt-23]='\0';
+                        if (strstr(namelist[cnt]->d_name,"inscript2")!=NULL)
+                        {
+                            strncpy(langname,mlinecpy+23,ccnt-24);
+                            strcat(langname,"-inscript2");
+                            langname[ccnt-14]='\0';
+                        }
+                        else
+                        {
+                            strncpy(langname,mlinecpy+22,ccnt-23);
+                            strcat(langname,"-inscript");
+                            langname[ccnt-14]='\0';
+                        }
                     }
-                    if (strlen(token)==3)
+                    if (strlen(token)==2 && scrtoken !=NULL)
+                    {
+                        int ccnt=28;
+                        while (mlinecpy[ccnt++]!=' ');
+
+                        strncpy(langname,mlinecpy+28,ccnt-29);
+                        langname[ccnt-29]='\0';
+                    }
+
+                    if (strlen(token)==3 && scrtoken ==NULL)
                     {
                         int ccnt=24;
                         while (mlinecpy[ccnt++]!=' ');
 
-                        strncpy(langname,mlinecpy+23,ccnt-24);
-                        langname[ccnt-24]='\0';
+                        if (strstr(namelist[cnt]->d_name,"inscript2")!=NULL)
+                        {
+                            strncpy(langname,mlinecpy+24,ccnt-25);
+                            strcat(langname,"-inscript2");
+                            langname[ccnt-15]='\0';
+                        }
+                        else
+                        {
+                            strncpy(langname,mlinecpy+23,ccnt-24);
+                            strcat(langname,"-inscript");
+                            langname[ccnt-15]='\0';
+                        }
+                    }
+                    if (strlen(token)==3 && scrtoken !=NULL)
+                    {
+                        int ccnt=29;
+                        while (mlinecpy[ccnt++]!=' ');
+
+                        strncpy(langname,mlinecpy+29,ccnt-30);
+                        langname[ccnt-30]='\0';
+                    }
+
+                    strcpy(mapname,langname);
+
+                    if (scrtoken !=NULL)
+                    {
+                        strncpy(scriptname,scrtoken,4);
+                        strcat(mapname,"-");
+                        strcat(mapname,scriptname);
+                        if (strstr(namelist[cnt]->d_name,"inscript2")!=NULL)
+                        {
+                            strcat(mapname,"-inscript2");
+                        }
+
+                    }
+
+                    /* Add only if we found inscript2 map*/
+                    if (strstr(namelist[cnt]->d_name,"inscript2")!=NULL)
+                    {
+                        strcpy(ll[llcnt].locale_code,locale_name);
+                        strcpy(ll[llcnt].script_code,scriptname);
+                        llcnt++;
                     }
 
                     maplist[mimcnt]= (char *) malloc(strlen(langname)+1);
-                    strcpy(maplist[mimcnt],langname);
-                    gtk_combo_box_append_text ((GtkComboBox *)combo_mim, langname);
+                    strcpy(maplist[mimcnt],mapname);
+
+                    gtk_combo_box_text_append_text ((GtkComboBoxText *)combo_mim, mapname);
+                    strcpy(lout[addmap].l_name,mapname);
                     mimcnt++;
+                    addmap++;
                 }
             }
             free(namelist[cnt++]);
@@ -1821,19 +2378,19 @@ void add_mimfilelist()
 
     n = scandir(custom_dir_path, &namelist, 0, alphasort);
     if (n < 0)
-        perror("scandir");
+        printf("No custom keymaps present\n");
     else
     {
         while (cnt<n)
         {
             mimlen=strlen(namelist[cnt]->d_name);
-            if ((mimlen>=6) && (strstr(namelist[cnt]->d_name,".mim")!=NULL) && (namelist[cnt]->d_name[mimlen-1]=='m') && (strstr(namelist[cnt]->d_name,"inscript.mim")!=NULL))
+            if ((mimlen>=6) && (strstr(namelist[cnt]->d_name,".mim")!=NULL) && (namelist[cnt]->d_name[mimlen-1]=='m') && (strstr(namelist[cnt]->d_name,"inscript2")!=NULL))
             {
                 strncpy(mimfile,namelist[cnt]->d_name,mimlen-4);
                 mimfile[mimlen-4]='\0';
                 maplist[mimcnt]= (char *) malloc(strlen(mimfile)+1);
                 strcpy(maplist[mimcnt],mimfile);
-                gtk_combo_box_append_text ((GtkComboBox *)combo_mim, mimfile);
+                gtk_combo_box_text_append_text ((GtkComboBoxText *)combo_mim, mimfile);
                 mimcnt++;
             }
             free(namelist[cnt++]);
@@ -1846,7 +2403,7 @@ void clear_mimfilelist()
 {
 
     for ( ii=0; ii<mimcnt; ii++)
-        gtk_combo_box_remove_text((GtkComboBox *)combo_mim,ii);
+        gtk_combo_box_text_remove((GtkComboBoxText *)combo_mim,ii);
     add_mimfilelist();
 }
 
@@ -1855,25 +2412,30 @@ static void on_combo_mim_changed( GtkWidget *widget,
 {
     gchar *current_mim;
 
-    current_mim= gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
+    current_mim= gtk_combo_box_text_get_active_text((GtkComboBoxText *)combo_mim);
     clear_mappings();
 
-    if (strcmp(current_mim,"English")!=0)
-        get_mappings(current_mim);
-    else
-        english_mappings();
+    if( current_mim != NULL) {
+        if (strcmp(current_mim,"English")!=0)
+            get_mappings(current_mim);
+        else
+            english_mappings();
+    }
 }
+
 
 void on_l_shift_btn_clicked( GtkWidget *widget,
                              gpointer   data )
 {
     gchar *current_mim;
 
-    current_mim= gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
+    current_mim= gtk_combo_box_text_get_active_text((GtkComboBoxText *)combo_mim);
     if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn))
     {
-        if (strcmp(current_mim,"English")!=0 )
+        if (strcmp(current_mim,"English")!=0 && !gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
             load_shift_mappings(1);
+        else if (strcmp(current_mim,"English")!=0 && gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
+            load_ext_shift_mappings(1);
         else
             english_shift_mappings(1);
     }
@@ -1881,15 +2443,19 @@ void on_l_shift_btn_clicked( GtkWidget *widget,
     {
         if (!gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn) )
         {
-            if (strcmp(current_mim,"English")!=0 )
+            if (strcmp(current_mim,"English")!=0 && !gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
                 load_mappings();
+            else if (strcmp(current_mim,"English")!=0 && gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
+                load_ext_mappings();
             else
                 english_mappings();
         }
         if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn))
         {
-            if (strcmp(current_mim,"English")!=0 )
+            if (strcmp(current_mim,"English")!=0 && !gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
                 load_shift_mappings(0);
+            else if (strcmp(current_mim,"English")!=0 && gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
+                load_ext_shift_mappings(0);
             else
                 english_shift_mappings(0);
         }
@@ -1901,11 +2467,13 @@ void on_r_shift_btn_clicked( GtkWidget *widget,
 {
     gchar *current_mim;
 
-    current_mim= gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
+    current_mim= gtk_combo_box_text_get_active_text((GtkComboBoxText *)combo_mim);
     if (gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
     {
-        if (strcmp(current_mim,"English")!=0 )
+        if (strcmp(current_mim,"English")!=0 && !gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
             load_shift_mappings(1);
+        else if (strcmp(current_mim,"English")!=0 && gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
+            load_ext_shift_mappings(1);
         else
             english_shift_mappings(1);
     }
@@ -1913,20 +2481,77 @@ void on_r_shift_btn_clicked( GtkWidget *widget,
     {
         if (!gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn))
         {
-            if (strcmp(current_mim,"English")!=0 )
+            if (strcmp(current_mim,"English")!=0&& !gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
                 load_mappings();
+            else if (strcmp(current_mim,"English")!=0 && gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
+                load_ext_mappings();
             else
                 english_mappings();
         }
         if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn))
         {
-            if (strcmp(current_mim,"English")!=0 )
+            if (strcmp(current_mim,"English")!=0 && !gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
                 load_shift_mappings(0);
+            else if (strcmp(current_mim,"English")!=0 && gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
+                load_ext_shift_mappings(0);
             else
                 english_shift_mappings(0);
         }
     }
 }
+static void on_caps_btn_clicked( GtkWidget *widget,
+                                 gpointer   data )
+{
+    gchar *current_mim;
+
+    current_mim= gtk_combo_box_text_get_active_text((GtkComboBoxText *)combo_mim);
+// clear_mappings();
+    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn))
+    {
+        if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn)|| gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        {
+            if (strcmp(current_mim,"English")!=0 && !gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
+                load_shift_mappings(1);
+            else if (strcmp(current_mim,"English")!=0 && gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
+                load_ext_shift_mappings(1);
+            else
+                english_shift_mappings(1);
+        }
+        else
+        {
+            if (strcmp(current_mim,"English")!=0 && !gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
+                load_shift_mappings(0);
+            else if (strcmp(current_mim,"English")!=0 && gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
+                load_ext_shift_mappings(0);
+            else
+                english_shift_mappings(0);
+        }
+    }
+    else
+    {
+        if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn)|| gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+        {
+            if (strcmp(current_mim,"English")!=0&& !gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
+                load_shift_mappings(1);
+            else if (strcmp(current_mim,"English")!=0 && gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
+                load_ext_shift_mappings(1);
+            else
+                english_shift_mappings(1);
+        }
+        else
+        {
+            if (strcmp(current_mim,"English")!=0 && !gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
+                load_mappings();
+            else if (strcmp(current_mim,"English")!=0 && gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
+                load_ext_mappings();
+            else
+                english_mappings();
+        }
+
+    }
+
+}
+
 
 void check_shift_btn()
 {
@@ -1942,49 +2567,6 @@ void check_shift_btn()
     }
 }
 
-static void on_caps_btn_clicked( GtkWidget *widget,
-                                 gpointer   data )
-{
-    gchar *current_mim;
-
-    current_mim= gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
-// clear_mappings();
-    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn))
-    {
-        if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn)|| gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
-        {
-            if (strcmp(current_mim,"English")!=0 )
-                load_shift_mappings(1);
-            else
-                english_shift_mappings(1);
-        }
-        else
-        {
-            if (strcmp(current_mim,"English")!=0 )
-                load_shift_mappings(0);
-            else
-                english_shift_mappings(0);
-        }
-    }
-    else
-    {
-        if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn)|| gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
-        {
-            if (strcmp(current_mim,"English")!=0 )
-                load_shift_mappings(1);
-            else
-                english_shift_mappings(1);
-        }
-        else
-        {
-            if (strcmp(current_mim,"English")!=0 )
-                load_mappings();
-            else
-                english_mappings();
-        }
-    }
-}
-
 char * display_key_value(char *key)
 {
     int c, n, len;
@@ -1994,7 +2576,10 @@ char * display_key_value(char *key)
     char joiner[5];
     char *entry_text;
 
-    entry_text=srch(key);
+    if (gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
+        entry_text=extsrch(key);
+    else
+        entry_text=srch(key);
     if (strcmp(entry_text,"ZWNJ")==0)
     {
         strcpy(joiner,"‌");
@@ -2014,7 +2599,6 @@ char * display_key_value(char *key)
         n = strlen(entry_text) * sizeof(wchar_t);
         wp = (wchar_t *)malloc(n);
         len = mbstowcs(wp, entry_text, n);
-
     }
 
     for (c=0; c<len; c++) {
@@ -2026,7 +2610,10 @@ char * display_key_value(char *key)
         key_event_send_char(strtol(unichar, 0, 16));
     }
     check_shift_btn();
-    return srch(key);
+    if (gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
+        return extsrch(key);
+    else
+        return srch(key);
 
 }
 
@@ -2499,6 +3086,26 @@ static void on_bt_f12_clicked( GtkWidget *widget,
     key_event_send_f12();
 }
 
+static void on_altgr_btn_clicked( GtkWidget *widget,
+                                  gpointer   data )
+{
+
+    if (gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
+    {
+        gtk_toggle_button_set_active((GtkToggleButton *)l_shift_btn,FALSE);
+        gtk_toggle_button_set_active((GtkToggleButton *)r_shift_btn,FALSE);
+        gtk_toggle_button_set_active((GtkToggleButton *)caps_btn,FALSE);
+        load_ext_mappings();
+    }
+    else
+    {
+        gtk_toggle_button_set_active((GtkToggleButton *)l_shift_btn,FALSE);
+        gtk_toggle_button_set_active((GtkToggleButton *)r_shift_btn,FALSE);
+        gtk_toggle_button_set_active((GtkToggleButton *)caps_btn,FALSE);
+        load_mappings();
+    }
+}
+
 static void on_keyswitch_btn_clicked( GtkWidget *widget,
                                       gpointer   data )
 {
@@ -2506,13 +3113,14 @@ static void on_keyswitch_btn_clicked( GtkWidget *widget,
     gint i=0;
     gchar tt_msg[255];
 
-    current_mim= gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
+    current_mim= gtk_combo_box_text_get_active_text((GtkComboBoxText *)combo_mim);
     strcpy(toggle_keymap,"to ");
     strcat(toggle_keymap,current_mim);
     if (strcmp(current_mim,"English")!=0 && strcmp(gtk_button_get_label((GtkButton *)keyswitch_btn),"to English")==0)
     {
         clear_mappings();
         gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,0);
+        gtk_toggle_button_set_active((GtkToggleButton *)altgr_btn,0);
 
         if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
             english_shift_mappings(1);
@@ -2522,15 +3130,13 @@ static void on_keyswitch_btn_clicked( GtkWidget *widget,
                 english_shift_mappings(0);
         }
         gtk_button_set_label((GtkButton *)keyswitch_btn,toggle_keymap);
-        gtk_widget_set_sensitive((GtkWidget *)combo_mim,FALSE );
-        tooltips = gtk_tooltips_new ();
+        gtk_widget_set_sensitive(combo_mim,FALSE );
         memset(tt_msg,'\0',255);
         sprintf(tt_msg,"Click on Toggle button labeled %s to activate this",toggle_keymap);
-        gtk_tooltips_set_tip (tooltips, combo_mim, _(tt_msg), NULL);
-        tooltips = gtk_tooltips_new ();
+        gtk_widget_set_tooltip_text (combo_mim, _(tt_msg));
         memset(tt_msg,'\0',255);
         sprintf(tt_msg,"Switch %s keymap",toggle_keymap);
-        gtk_tooltips_set_tip (tooltips, (GtkWidget *)keyswitch_btn, _(tt_msg), NULL);
+        gtk_widget_set_tooltip_text (keyswitch_btn, _(tt_msg));
 
     }
 
@@ -2539,11 +3145,11 @@ static void on_keyswitch_btn_clicked( GtkWidget *widget,
         clear_mappings();
         strcpy(map_to_read,(char *)gtk_button_get_label((GtkButton *)keyswitch_btn));
         get_mappings(map_to_read+3);
-        gtk_widget_set_sensitive((GtkWidget *)combo_mim, TRUE);
-        tooltips = gtk_tooltips_new ();
-        gtk_tooltips_set_tip (tooltips, combo_mim, _("Select the language in which you want to write"), NULL);
-        tooltips = gtk_tooltips_new ();
-        gtk_tooltips_set_tip (tooltips, keyswitch_btn, _("Change to English Keyboard"), NULL);
+        gtk_widget_set_sensitive(combo_mim, TRUE);
+
+        gtk_widget_set_tooltip_text (combo_mim, _("Select the language in which you want to write"));
+
+        gtk_widget_set_tooltip_text (keyswitch_btn, _("Change to English Keyboard"));
 
         for ( ii=0; ii<mimcnt; ii++)
         {
@@ -2554,7 +3160,7 @@ static void on_keyswitch_btn_clicked( GtkWidget *widget,
             }
         }
 
-        gtk_button_set_label((GtkButton *)keyswitch_btn,"to English");
+        gtk_button_set_label((GtkButton *)keyswitch_btn,_("to English"));
         if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn))
             load_shift_mappings(1);
         else
@@ -2684,44 +3290,50 @@ on_entry1_activate                     (GtkEntry        *entry,
 static void on_bt_swapkey_clicked( GtkWidget *widget,
                                    gpointer   data )
 {
-
+    GtkWidget *content_area;
+    GtkWidget *hbox;
+    GtkWidget *stock;
+    GtkWidget *table;
     swap_dialog = gtk_dialog_new_with_buttons("Swap Keys", NULL, 0,
                   GTK_STOCK_CANCEL,
                   GTK_RESPONSE_CANCEL,
                   GTK_STOCK_OK,
                   GTK_RESPONSE_OK,
                   NULL);
-    gtk_dialog_set_has_separator(GTK_DIALOG(swap_dialog), FALSE);
-    gtk_dialog_set_default_response(GTK_DIALOG(swap_dialog), GTK_RESPONSE_OK);
 
-    hbox2 = gtk_hbox_new (FALSE, 0);
-    gtk_container_add(GTK_CONTAINER(GTK_DIALOG(swap_dialog)->vbox), hbox2);
+    content_area = gtk_dialog_get_content_area (GTK_DIALOG (swap_dialog));
 
-    keya = gtk_label_new ("English Key 1");
-    gtk_box_pack_start (GTK_BOX (hbox2), keya, TRUE, TRUE, 0);
+    hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
+    gtk_container_set_border_width (GTK_CONTAINER (hbox), 8);
+    gtk_box_pack_start (GTK_BOX (content_area), hbox, FALSE, FALSE, 0);
+
+    stock = gtk_image_new_from_stock (GTK_STOCK_DIALOG_QUESTION, GTK_ICON_SIZE_DIALOG);
+    gtk_box_pack_start (GTK_BOX (hbox), stock, FALSE, FALSE, 0);
+
+    table = gtk_grid_new ();
+    gtk_grid_set_row_spacing (GTK_GRID (table), 4);
+    gtk_grid_set_column_spacing (GTK_GRID (table), 4);
+    gtk_box_pack_start (GTK_BOX (hbox), table, TRUE, TRUE, 0);
+
+    keya = gtk_label_new_with_mnemonic ("First Key");
+    gtk_grid_attach (GTK_GRID (table), keya, 0, 0, 1, 1);
 
     keya_entry = gtk_entry_new ();
-    gtk_box_pack_start (GTK_BOX (hbox2), keya_entry, TRUE, TRUE, 0);
+    gtk_grid_attach (GTK_GRID (table), keya_entry, 1, 0, 1, 1);
+    gtk_label_set_mnemonic_widget (GTK_LABEL (keya), keya_entry);
     gtk_entry_set_max_length (GTK_ENTRY (keya_entry), 1);
 
-    hbox3 = gtk_hbox_new (FALSE, 0);
-    gtk_container_add(GTK_CONTAINER(GTK_DIALOG(swap_dialog)->vbox), hbox3);
-
-    keyb = gtk_label_new ("English Key 2");
-    gtk_box_pack_start (GTK_BOX (hbox3), keyb, TRUE, TRUE, 0);
+    keyb = gtk_label_new_with_mnemonic ("Second Key");
+    gtk_grid_attach (GTK_GRID (table), keyb, 0, 1, 1, 1);
 
     keyb_entry = gtk_entry_new ();
-    gtk_entry_set_activates_default(GTK_ENTRY(keyb_entry), TRUE);
-    gtk_box_pack_start (GTK_BOX (hbox3), keyb_entry, TRUE, TRUE, 0);
+    gtk_grid_attach (GTK_GRID (table), keyb_entry, 1, 1, 1, 1);
+    gtk_label_set_mnemonic_widget (GTK_LABEL (keyb), keyb_entry);
     gtk_entry_set_max_length (GTK_ENTRY (keyb_entry), 1);
 
-    g_signal_connect ((gpointer) keya_entry, "activate",
-                      G_CALLBACK (on_entry1_activate),
-                      NULL);
-
-    gtk_widget_show_all(swap_dialog);
-
+    gtk_widget_show_all (hbox);
     gint result = gtk_dialog_run (GTK_DIALOG (swap_dialog));
+
     switch (result)
     {
     case GTK_RESPONSE_OK:
@@ -2735,6 +3347,8 @@ static void on_bt_swapkey_clicked( GtkWidget *widget,
         for (ii=0; ii<mapcnt; ii++) {
             if (strcmp(map[ii].keyname,gtxtkeya)==0)
                 strcpy(map[ii].keyvalue,gtxtvalueb);
+        }
+        for (ii=0; ii<mapcnt; ii++) {
             if (strcmp(map[ii].keyname,gtxtkeyb)==0)
                 strcpy(map[ii].keyvalue,tmpkey);
         }
@@ -2750,17 +3364,19 @@ static void on_btn_writemap_clicked(gchar *filenameprefix)
 {
     char *current_mim,*lc,imname[256];
     FILE *fpm;
-    char *home_dir;
+    char *home_dir,*langcode;
     char nfilepath[80],hdirpath[80];
     struct stat buf;
     int ret=0;
 
     home_dir=getenv("HOME");
 
-    current_mim = (char *)gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
+    current_mim= gtk_combo_box_text_get_active_text((GtkComboBoxText *)combo_mim);
 
-    lc=get_iso_code(current_mim);
-    sprintf(imname,"(input-method %s %s-inscript)\n\n",lc,filenameprefix);
+    langcode=strtok(current_mim,"-");
+
+    lc=get_iso_code(langcode);
+    sprintf(imname,"(input-method %s %s-inscript2)\n\n",lc,filenameprefix);
     strcpy(hdirpath,home_dir);
     strcat(hdirpath,"/.m17n.d/");
 
@@ -2773,7 +3389,7 @@ static void on_btn_writemap_clicked(gchar *filenameprefix)
 
     }
 
-    sprintf(nfilepath,"%s/.m17n.d/%s-%s-inscript.mim",home_dir,lc,filenameprefix);
+    sprintf(nfilepath,"%s/.m17n.d/%s-%s-inscript2.mim",home_dir,lc,filenameprefix);
     nfilepath[strlen(nfilepath)]='\0';
     fpm = fopen(nfilepath, "w+");
 
@@ -2834,6 +3450,25 @@ static void on_btn_writemap_clicked(gchar *filenameprefix)
         }
         fputs(line,fpm);
     }
+    for (ii=0; ii<extmapcnt; ii++) {
+        if (strcmp(extmap[ii].keyname,"\"")==0 && strcmp((gchar *)extmap[ii].keyvalue,"\"")!=0) {
+            sprintf(line, "  ((G-\\%s) \"%s\")\n", extmap[ii].keyname,extmap[ii].keyvalue);
+        }
+        else if (strcmp(extmap[ii].keyname,"\"")==0 && strcmp((gchar *)extmap[ii].keyvalue,"\"")==0) {
+            sprintf(line, "  ((G-\\%s) \"\\%s\")\n", extmap[ii].keyname,extmap[ii].keyvalue);
+        }
+        else if (strcmp(extmap[ii].keyname,"\\")==0 && strcmp((gchar *)extmap[ii].keyvalue,"\\")!=0 ) {
+            sprintf(line, "  ((G-\\%s) \"%s\")\n", extmap[ii].keyname,extmap[ii].keyvalue);
+        }
+        else if (strcmp(extmap[ii].keyname,"\\")==0 && strcmp((gchar *)extmap[ii].keyvalue,"\\")==0 ) {
+            sprintf(line, "  ((G-\\%s) \"\\%s\")\n", extmap[ii].keyname,extmap[ii].keyvalue);
+        }
+        else {
+            sprintf(line, "  ((G-%s) \"%s\")\n", extmap[ii].keyname,extmap[ii].keyvalue);
+        }
+        fputs(line,fpm);
+    }
+
     fputs(" ))\n",fpm);
     fputs("\n",fpm);
     fputs("(state\n",fpm);
@@ -2841,27 +3476,26 @@ static void on_btn_writemap_clicked(gchar *filenameprefix)
     fputs("    (trans)))\n",fpm);
     fclose(fpm);
     gtk_widget_hide(Write_Map);
-
 }
 
-void open_file(char *mapname)
+void open_file(char *keymapname)
 {
     int maplen=0, FOUND=0;
-    char omimfile[15];
+    char omimfile[16];
     char *result=NULL;
     gchar *cmim;
 
-    result = strtok(mapname,"/");
-    while ( strcmp(result,"m17n")!=0) {
-        result = strtok( NULL, "/" );
-    }
+    char *getfilename = strrchr(keymapname, '/');
+    if (getfilename == NULL)
+        getfilename = keymapname;
+    else
+        getfilename++;
 
-    result = strtok( NULL, "/" );
-    maplen=strlen(result);
-    strncpy(omimfile,result,maplen-4);
+    maplen=strlen(getfilename);
+    strncpy(omimfile,getfilename,maplen-4);
     omimfile[maplen-4]='\0';
 
-    cmim= gtk_combo_box_get_active_text((GtkComboBox *)combo_mim);
+    cmim= gtk_combo_box_text_get_active_text((GtkComboBoxText *)combo_mim);
 
     if (strcmp(cmim,"English")==0 && strcmp(gtk_button_get_label((GtkButton *)keyswitch_btn),"to English")!=0)
         on_keyswitch_btn_clicked((gpointer) keyswitch_btn, NULL);
@@ -2878,7 +3512,7 @@ void open_file(char *mapname)
 
     if (FOUND==0)
     {
-        gtk_combo_box_append_text ((GtkComboBox *)combo_mim, omimfile);
+        gtk_combo_box_text_append_text ((GtkComboBoxText *)combo_mim, omimfile);
         gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,mimcnt+1);
         maplist[mimcnt]= (char *) malloc(strlen(omimfile)+1);
         strcpy(maplist[mimcnt++],omimfile);
@@ -2968,9 +3602,7 @@ static void on_bt_wrmap_clicked( GtkWidget *widget,
     {
         gtk_widget_destroy (dialog);
     }
-
 }
-
 
 void
 on_bt_back_quote_drag_data_get                  (GtkWidget       *widget,
@@ -2986,11 +3618,11 @@ on_bt_back_quote_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -3011,7 +3643,7 @@ on_bt_back_quote_drag_data_received             (GtkWidget       *widget,
         guint            time,
         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -3021,26 +3653,29 @@ on_bt_back_quote_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label((GtkButton *)swidget,ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -3088,15 +3723,17 @@ on_bt_back_quote_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -3121,11 +3758,11 @@ on_bt_1_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -3146,7 +3783,7 @@ on_bt_1_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -3156,26 +3793,55 @@ on_bt_1_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label((GtkButton *)swidget,ktxt);
+            gtk_button_set_label(swidget,ktxt);
+            if (gtk_toggle_button_get_active((GtkToggleButton *)altgr_btn))
+            {
+                for (ii=0; ii<extmapcnt; ii++)
+                {
+                    if (strcmp(extmap[ii].keyvalue,_sdata)==0)
+                    {
+                        strcpy(sbtname,extmap[ii].keyname);
+                    }
+                    if (gtk_toggle_button_get_active((GtkToggleButton *)caps_btn) || gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn) || gtk_toggle_button_get_active((GtkToggleButton *)r_shift_btn))
+                    {
+                        if ( strcmp(extmap[ii].keyname,"!")==0)
+                        {
+                            strcpy(extmap[ii].keyvalue,_sdata);
+                        }
+                    }
+                    else if (strcmp(extmap[ii].keyname,"1")==0)
+                    {
+                        strcpy(extmap[ii].keyvalue,_sdata);
+                    }
+                }
+                for (ii=0; ii<extmapcnt; ii++) {
+                    if (strcmp(extmap[ii].keyname,sbtname)==0) {
+                        strcpy(extmap[ii].keyvalue,ktxt);
+                    }
+                }
+            }
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -3223,15 +3889,17 @@ on_bt_1_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -3256,11 +3924,11 @@ on_bt_2_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -3281,7 +3949,7 @@ on_bt_2_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -3291,29 +3959,32 @@ on_bt_2_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label((GtkButton *)swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
-                if (strcmp((char *)map[ii].keyvalue,_sdata)==0)
+                if (strcmp(map[ii].keyvalue,_sdata)==0)
                 {
                     strcpy(sbtname,map[ii].keyname);
                 }
@@ -3321,17 +3992,17 @@ on_bt_2_drag_data_received             (GtkWidget       *widget,
                 {
                     if ( strcmp(map[ii].keyname,"@")==0)
                     {
-                        strcpy((char *)map[ii].keyvalue,_sdata);
+                        strcpy(map[ii].keyvalue,_sdata);
                     }
                 }
                 else if (strcmp(map[ii].keyname,"2")==0)
                 {
-                    strcpy((char *)map[ii].keyvalue,_sdata);
+                    strcpy(map[ii].keyvalue,_sdata);
                 }
             }
             for (ii=0; ii<mapcnt; ii++) {
                 if (strcmp(map[ii].keyname,sbtname)==0) {
-                    wcscpy(map[ii].keyvalue,ktxt);
+                    strcpy(map[ii].keyvalue,ktxt);
                 }
             }
             dnd_success = TRUE;
@@ -3358,15 +4029,17 @@ on_bt_2_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -3391,11 +4064,11 @@ on_bt_3_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -3416,7 +4089,7 @@ on_bt_3_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -3426,29 +4099,32 @@ on_bt_3_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
-                if (strcmp((char *)map[ii].keyvalue,_sdata)==0)
+                if (strcmp(map[ii].keyvalue,_sdata)==0)
                 {
                     strcpy(sbtname,map[ii].keyname);
                 }
@@ -3456,17 +4132,17 @@ on_bt_3_drag_data_received             (GtkWidget       *widget,
                 {
                     if ( strcmp(map[ii].keyname,"#")==0)
                     {
-                        strcpy((char *)map[ii].keyvalue,_sdata);
+                        strcpy(map[ii].keyvalue,_sdata);
                     }
                 }
                 else if (strcmp(map[ii].keyname,"3")==0)
                 {
-                    strcpy((char *)map[ii].keyvalue,_sdata);
+                    strcpy(map[ii].keyvalue,_sdata);
                 }
             }
             for (ii=0; ii<mapcnt; ii++) {
                 if (strcmp(map[ii].keyname,sbtname)==0) {
-                    wcscpy(map[ii].keyvalue,ktxt);
+                    strcpy(map[ii].keyvalue,ktxt);
                 }
             }
             dnd_success = TRUE;
@@ -3493,15 +4169,17 @@ on_bt_3_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -3526,11 +4204,11 @@ on_bt_4_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -3551,7 +4229,7 @@ on_bt_4_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -3561,26 +4239,29 @@ on_bt_4_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -3628,15 +4309,17 @@ on_bt_4_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -3661,11 +4344,11 @@ on_bt_5_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -3686,7 +4369,7 @@ on_bt_5_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -3696,26 +4379,29 @@ on_bt_5_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -3763,15 +4449,17 @@ on_bt_5_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -3796,11 +4484,11 @@ on_bt_6_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -3821,7 +4509,7 @@ on_bt_6_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -3831,26 +4519,29 @@ on_bt_6_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -3898,15 +4589,17 @@ on_bt_6_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -3931,11 +4624,11 @@ on_bt_7_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -3956,7 +4649,7 @@ on_bt_7_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -3966,26 +4659,29 @@ on_bt_7_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -4033,15 +4729,17 @@ on_bt_7_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -4066,11 +4764,11 @@ on_bt_8_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -4091,7 +4789,7 @@ on_bt_8_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -4101,26 +4799,29 @@ on_bt_8_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -4168,15 +4869,17 @@ on_bt_8_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -4201,11 +4904,11 @@ on_bt_9_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -4226,7 +4929,7 @@ on_bt_9_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -4236,26 +4939,29 @@ on_bt_9_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -4303,15 +5009,17 @@ on_bt_9_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -4336,11 +5044,11 @@ on_bt_0_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -4361,7 +5069,7 @@ on_bt_0_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -4371,26 +5079,29 @@ on_bt_0_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -4438,15 +5149,17 @@ on_bt_0_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -4471,11 +5184,11 @@ on_bt_dash_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -4496,7 +5209,7 @@ on_bt_dash_drag_data_received             (GtkWidget       *widget,
         guint            time,
         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -4506,26 +5219,29 @@ on_bt_dash_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -4573,15 +5289,17 @@ on_bt_dash_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -4606,11 +5324,11 @@ on_bt_equal_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -4631,7 +5349,7 @@ on_bt_equal_drag_data_received             (GtkWidget       *widget,
         guint            time,
         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -4641,26 +5359,29 @@ on_bt_equal_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -4708,15 +5429,17 @@ on_bt_equal_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -4741,11 +5464,11 @@ on_bt_q_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -4766,7 +5489,7 @@ on_bt_q_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -4776,26 +5499,29 @@ on_bt_q_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -4843,15 +5569,17 @@ on_bt_q_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -4876,11 +5604,11 @@ on_bt_w_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -4901,7 +5629,7 @@ on_bt_w_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -4911,26 +5639,29 @@ on_bt_w_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -4978,15 +5709,17 @@ on_bt_w_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -5011,11 +5744,11 @@ on_bt_e_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -5036,7 +5769,7 @@ on_bt_e_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -5046,26 +5779,29 @@ on_bt_e_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -5113,15 +5849,17 @@ on_bt_e_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -5146,11 +5884,11 @@ on_bt_r_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -5171,7 +5909,7 @@ on_bt_r_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -5181,26 +5919,29 @@ on_bt_r_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -5248,15 +5989,17 @@ on_bt_r_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -5281,11 +6024,11 @@ on_bt_t_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -5306,7 +6049,7 @@ on_bt_t_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -5316,26 +6059,29 @@ on_bt_t_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -5383,15 +6129,17 @@ on_bt_t_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -5416,11 +6164,11 @@ on_bt_y_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -5441,7 +6189,7 @@ on_bt_y_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -5451,26 +6199,29 @@ on_bt_y_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -5518,15 +6269,17 @@ on_bt_y_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -5551,11 +6304,11 @@ on_bt_u_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -5576,7 +6329,7 @@ on_bt_u_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -5586,26 +6339,29 @@ on_bt_u_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -5653,15 +6409,17 @@ on_bt_u_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -5686,11 +6444,11 @@ on_bt_i_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -5711,7 +6469,7 @@ on_bt_i_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -5721,26 +6479,29 @@ on_bt_i_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -5788,15 +6549,17 @@ on_bt_i_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -5821,11 +6584,11 @@ on_bt_o_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -5846,7 +6609,7 @@ on_bt_o_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -5856,26 +6619,29 @@ on_bt_o_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -5923,15 +6689,17 @@ on_bt_o_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -5956,11 +6724,11 @@ on_bt_p_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -5981,7 +6749,7 @@ on_bt_p_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -5991,26 +6759,29 @@ on_bt_p_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -6058,15 +6829,17 @@ on_bt_p_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -6091,11 +6864,11 @@ on_bt_sq_bra_left_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -6116,7 +6889,7 @@ on_bt_sq_bra_left_drag_data_received             (GtkWidget       *widget,
         guint            time,
         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -6126,26 +6899,29 @@ on_bt_sq_bra_left_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -6193,15 +6969,17 @@ on_bt_sq_bra_left_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -6226,11 +7004,11 @@ on_bt_sq_bra_right_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -6251,7 +7029,7 @@ on_bt_sq_bra_right_drag_data_received             (GtkWidget       *widget,
         guint            time,
         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -6261,26 +7039,29 @@ on_bt_sq_bra_right_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -6328,15 +7109,17 @@ on_bt_sq_bra_right_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -6361,11 +7144,11 @@ on_bt_win_slash_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -6386,7 +7169,7 @@ on_bt_win_slash_drag_data_received             (GtkWidget       *widget,
         guint            time,
         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -6396,26 +7179,29 @@ on_bt_win_slash_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -6463,15 +7249,17 @@ on_bt_win_slash_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -6496,11 +7284,11 @@ on_bt_a_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -6521,7 +7309,7 @@ on_bt_a_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -6531,26 +7319,29 @@ on_bt_a_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -6598,15 +7389,17 @@ on_bt_a_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -6631,11 +7424,11 @@ on_bt_s_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -6656,7 +7449,7 @@ on_bt_s_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -6666,26 +7459,29 @@ on_bt_s_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -6733,15 +7529,17 @@ on_bt_s_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -6766,11 +7564,11 @@ on_bt_d_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -6791,7 +7589,7 @@ on_bt_d_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -6801,26 +7599,29 @@ on_bt_d_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -6868,15 +7669,17 @@ on_bt_d_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -6901,11 +7704,11 @@ on_bt_f_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -6926,7 +7729,7 @@ on_bt_f_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -6936,26 +7739,29 @@ on_bt_f_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -7003,15 +7809,17 @@ on_bt_f_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -7036,11 +7844,11 @@ on_bt_g_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -7061,7 +7869,7 @@ on_bt_g_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -7071,26 +7879,29 @@ on_bt_g_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -7138,15 +7949,17 @@ on_bt_g_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -7171,11 +7984,11 @@ on_bt_h_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -7196,7 +8009,7 @@ on_bt_h_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -7206,26 +8019,29 @@ on_bt_h_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -7273,15 +8089,17 @@ on_bt_h_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -7306,11 +8124,11 @@ on_bt_j_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -7331,7 +8149,7 @@ on_bt_j_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -7341,26 +8159,29 @@ on_bt_j_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -7408,15 +8229,17 @@ on_bt_j_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -7441,11 +8264,11 @@ on_bt_k_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -7466,7 +8289,7 @@ on_bt_k_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -7476,26 +8299,29 @@ on_bt_k_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -7543,15 +8369,17 @@ on_bt_k_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -7576,11 +8404,11 @@ on_bt_l_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -7601,7 +8429,7 @@ on_bt_l_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -7611,26 +8439,29 @@ on_bt_l_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -7678,15 +8509,17 @@ on_bt_l_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -7711,11 +8544,11 @@ on_bt_semi_colon_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -7736,7 +8569,7 @@ on_bt_semi_colon_drag_data_received             (GtkWidget       *widget,
         guint            time,
         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -7746,26 +8579,29 @@ on_bt_semi_colon_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -7813,15 +8649,17 @@ on_bt_semi_colon_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -7846,11 +8684,11 @@ on_bt_quote_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -7871,7 +8709,7 @@ on_bt_quote_drag_data_received             (GtkWidget       *widget,
         guint            time,
         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -7881,26 +8719,29 @@ on_bt_quote_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -7948,15 +8789,17 @@ on_bt_quote_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -7981,11 +8824,11 @@ on_bt_z_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -8006,7 +8849,7 @@ on_bt_z_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -8016,26 +8859,29 @@ on_bt_z_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -8083,15 +8929,17 @@ on_bt_z_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -8116,11 +8964,11 @@ on_bt_x_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -8141,7 +8989,7 @@ on_bt_x_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -8151,26 +8999,29 @@ on_bt_x_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -8218,15 +9069,17 @@ on_bt_x_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -8251,11 +9104,11 @@ on_bt_c_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -8276,7 +9129,7 @@ on_bt_c_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -8286,26 +9139,29 @@ on_bt_c_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -8353,15 +9209,17 @@ on_bt_c_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -8386,11 +9244,11 @@ on_bt_v_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -8411,7 +9269,7 @@ on_bt_v_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -8421,26 +9279,29 @@ on_bt_v_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -8488,15 +9349,17 @@ on_bt_v_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -8521,11 +9384,11 @@ on_bt_b_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -8546,7 +9409,7 @@ on_bt_b_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -8556,26 +9419,29 @@ on_bt_b_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -8623,15 +9489,17 @@ on_bt_b_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -8656,11 +9524,11 @@ on_bt_n_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -8681,7 +9549,7 @@ on_bt_n_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -8691,26 +9559,29 @@ on_bt_n_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -8758,15 +9629,17 @@ on_bt_n_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -8791,11 +9664,11 @@ on_bt_m_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -8816,7 +9689,7 @@ on_bt_m_drag_data_received             (GtkWidget       *widget,
                                         guint            time,
                                         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -8826,26 +9699,29 @@ on_bt_m_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -8893,15 +9769,17 @@ on_bt_m_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -8926,11 +9804,11 @@ on_bt_coma_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -8951,7 +9829,7 @@ on_bt_coma_drag_data_received             (GtkWidget       *widget,
         guint            time,
         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -8961,26 +9839,29 @@ on_bt_coma_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -9028,15 +9909,17 @@ on_bt_coma_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -9061,11 +9944,11 @@ on_bt_dot_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -9086,7 +9969,7 @@ on_bt_dot_drag_data_received             (GtkWidget       *widget,
         guint            time,
         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -9096,26 +9979,29 @@ on_bt_dot_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -9163,15 +10049,17 @@ on_bt_dot_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -9196,11 +10084,11 @@ on_bt_linux_slash_drag_data_get                  (GtkWidget       *widget,
     g_assert (selection_data != NULL);
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
     switch (target_type)
     {
     case TARGET_STRING:
-        gtk_selection_data_set(selection_data,selection_data-> target,_DWORD,(guchar*) ktxt,sizeof (ktxt));
+        gtk_selection_data_set(selection_data,gtk_selection_data_get_target(selection_data),_DWORD,(guchar*) ktxt,sizeof (ktxt));
         break;
 
     case TARGET_ROOTWIN:
@@ -9221,7 +10109,7 @@ on_bt_linux_slash_drag_data_received             (GtkWidget       *widget,
         guint            time,
         gpointer         user_data) {
 
-    int ii=0;
+    gint ii=0,len=0;
     gchar   *_sdata;
     GtkButton *swidget;
     wchar_t ktxt[3];
@@ -9231,26 +10119,29 @@ on_bt_linux_slash_drag_data_received             (GtkWidget       *widget,
     gboolean delete_selection_data = FALSE;
 
     sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
-    strcpy((char *)ktxt,sbtn);
+    strcpy(ktxt,sbtn);
 
-    if ((selection_data != NULL) && (selection_data-> length >= 0))
+    len = gtk_selection_data_get_length (selection_data);
+    if ((selection_data != NULL) && (len >= 0))
     {
-        if (context-> action == GDK_ACTION_ASK)
+        GdkDragAction action;
+        action = gdk_drag_context_get_selected_action(context);
+        if (action == GDK_ACTION_ASK)
         {
             /* Ask the user to move or copy, then set the context action. */
         }
 
-        if (context-> action == GDK_ACTION_MOVE)
+        if (action == GDK_ACTION_MOVE)
             delete_selection_data = TRUE;
 
         switch (target_type)
         {
         case TARGET_STRING:
             memset(sbtname,'\0',2);
-            _sdata = (gchar*)selection_data-> data;
+            _sdata = (gchar*)gtk_selection_data_get_data (selection_data);
             gtk_button_set_label((GtkButton *)widget,_sdata);
             swidget = (GtkButton *)gtk_drag_get_source_widget(context);
-            gtk_button_set_label(swidget,(char *)ktxt);
+            gtk_button_set_label(swidget,ktxt);
             for (ii=0; ii<mapcnt; ii++)
             {
                 if (strcmp(map[ii].keyvalue,_sdata)==0)
@@ -9298,15 +10189,17 @@ on_bt_linux_slash_drag_drop  (GtkWidget       *widget,
 
     gboolean        is_valid_drop_site;
     GdkAtom         target_type;
+    GList           *lst;
 
     is_valid_drop_site = TRUE;
-    if (context-> targets)
+    lst=gdk_drag_context_list_targets(context);
+    if (lst)
     {
         gchar *sbtn;
         sbtn = (gchar *) gtk_button_get_label(GTK_BUTTON(widget));
 
         target_type = GDK_POINTER_TO_ATOM
-                      (g_list_nth_data (context-> targets, TARGET_STRING));
+                      (g_list_nth_data (lst, TARGET_STRING));
         gtk_drag_get_data(widget,context,target_type,time);
     }
     else
@@ -9317,6 +10210,7 @@ on_bt_linux_slash_drag_drop  (GtkWidget       *widget,
     return  is_valid_drop_site;
 }
 
+
 static void
 _print_usage (FILE *fp, gchar *name)
 {
@@ -9324,7 +10218,7 @@ _print_usage (FILE *fp, gchar *name)
              "Usage:\n"
              " %s --help            Show this message\n"
              "    --open -n          Set keymap file\n"
-             "    --gen-xkb -g        Generate xkb keymap file\n"
+             "    --enable DnD -d 1   enable Drag N Drop feature of keys\n"
              "    --advanced -a        Show advanced options\n",
              name);
 }
@@ -9332,11 +10226,13 @@ _print_usage (FILE *fp, gchar *name)
 GtkWidget*
 create_IndicMapper (int argc, char **argv)
 {
-    gint       left, top;
-    gchar  *ltoken;
-    gint c;
+    gint left, top;
+    gchar *ltoken;
+    gint option_index = 0;
+    gint c,result,cn=0,adv_mode=0;
     FILE *ofp;
-    char *mname=NULL;
+    char *mname=NULL,config_file[255],conf_line[80];
+
     IndicMapper = gtk_window_new (GTK_WINDOW_TOPLEVEL);
     gtk_window_set_title (GTK_WINDOW (IndicMapper), "iok - Indic Onscreen Keyboard");
     gtk_window_set_position (GTK_WINDOW (IndicMapper), GTK_WIN_POS_CENTER);
@@ -9345,12 +10241,52 @@ create_IndicMapper (int argc, char **argv)
     gtk_window_set_accept_focus(GTK_WINDOW(IndicMapper), FALSE);
     gtk_window_set_resizable (GTK_WINDOW (IndicMapper), FALSE);
     gtk_window_set_keep_above(GTK_WINDOW(IndicMapper), TRUE);
-
     g_signal_connect (G_OBJECT (IndicMapper), "destroy",
                       G_CALLBACK (gtk_main_quit),
                       NULL);
     localename = getenv("LANG");
     ltoken = strtok(localename, "_");
+
+    strcpy(config_file,getenv("HOME"));
+    strcat(config_file,"/.m17n.d/config");
+
+    /* Following is disabled for now as we assume people don't frequently use DnD */
+    /*f_config=fopen(config_file,"r");
+    if (f_config== NULL)
+    {
+
+        f_config=fopen(config_file,"w+");
+
+        dnd_dialog = gtk_message_dialog_new ((GtkWindow *)IndicMapper,
+                                             GTK_DIALOG_DESTROY_WITH_PARENT,
+                                             GTK_MESSAGE_QUESTION,
+                                             GTK_BUTTONS_YES_NO,
+                                             "This is one time asked setting: Do you want to enable Drag N Drop feature to swap keys?");
+        result = gtk_dialog_run (GTK_DIALOG (dnd_dialog));
+        gtk_widget_destroy (dnd_dialog);
+
+        switch (result)
+        {
+        case GTK_RESPONSE_YES:
+            enable_dnd=1;
+            fputs("enable_dnd=1",f_config);
+            break;
+        case GTK_RESPONSE_NO:
+            fputs("enable_dnd=0",f_config);
+            break;
+        default:
+            break;
+        }
+    }
+    else
+    {
+        fgets(conf_line,80,f_config);
+        if(strcmp(conf_line,"enable_dnd=0")==0)
+            enable_dnd=0;
+        if(strcmp(conf_line,"enable_dnd=1")==0)
+            enable_dnd=1;
+
+    }*/
 
     vbox1 = gtk_vbox_new (FALSE, 0);
     gtk_widget_show (vbox1);
@@ -9367,17 +10303,15 @@ create_IndicMapper (int argc, char **argv)
 
     /* Create the menu items */
     open_item = gtk_menu_item_new_with_mnemonic (_("Open"));
-    tooltips = gtk_tooltips_new ();
-    gtk_tooltips_set_tip (tooltips, open_item, _("Open a Keymap that is not listed in a combobox"), NULL);
+    gtk_widget_set_tooltip_text (open_item, _("Open a Keymap that is not listed in a combobox"));
 
     save_item = gtk_menu_item_new_with_mnemonic (_("Save"));
-    tooltips = gtk_tooltips_new ();
-    gtk_tooltips_set_tip (tooltips, save_item, _("Save current state of loaded keymap to a new keymap"), NULL);
+    gtk_widget_set_tooltip_text (save_item, _("Save current state of loaded keymap to a new keymap"));
 
     separator_item = gtk_separator_menu_item_new ();
     quit_item = gtk_menu_item_new_with_mnemonic (_("Quit"));
-    tooltips = gtk_tooltips_new ();
-    gtk_tooltips_set_tip (tooltips, quit_item, _("Close iok application"), NULL);
+
+    gtk_widget_set_tooltip_text (quit_item, _("Close iok application"));
 
     /* Add them to the menu */
     gtk_menu_shell_append (GTK_MENU_SHELL (file_menu), open_item);
@@ -9409,12 +10343,12 @@ create_IndicMapper (int argc, char **argv)
 
     /* Create the menu items */
     reassign_item = gtk_menu_item_new_with_mnemonic (_("Reassign"));
-    tooltips = gtk_tooltips_new ();
-    gtk_tooltips_set_tip (tooltips, reassign_item, _("Reassign key value of some key to some other key"), NULL);
+
+    gtk_widget_set_tooltip_text (reassign_item, _("Reassign key value of some key to some other key"));
 
     swap_item = gtk_menu_item_new_with_mnemonic (_("Swap"));
-    tooltips = gtk_tooltips_new ();
-    gtk_tooltips_set_tip (tooltips, swap_item, _("Swap key values between any 2 keys in loaded keymap"), NULL);
+
+    gtk_widget_set_tooltip_text (swap_item, _("Swap key values between any 2 keys in loaded keymap"));
 
     /* Add them to the menu */
     gtk_menu_shell_append (GTK_MENU_SHELL (keys_menu), reassign_item);
@@ -9428,7 +10362,6 @@ create_IndicMapper (int argc, char **argv)
                               G_CALLBACK (on_bt_swapkey_clicked),
                               (gpointer) swap_item);
 
-
     gtk_widget_show (reassign_item);
     gtk_widget_show (swap_item);
 
@@ -9436,8 +10369,8 @@ create_IndicMapper (int argc, char **argv)
 
     /* Create the menu items */
     about_item = gtk_menu_item_new_with_mnemonic (_("About"));
-    tooltips = gtk_tooltips_new ();
-    gtk_tooltips_set_tip (tooltips, about_item, _("About iok application"), NULL);
+
+    gtk_widget_set_tooltip_text (about_item, _("About iok application"));
 
 
     /* Add them to the menu */
@@ -9455,13 +10388,13 @@ create_IndicMapper (int argc, char **argv)
 
     file_item = gtk_menu_item_new_with_mnemonic(_("Keymap"));
     gtk_menu_item_set_submenu (GTK_MENU_ITEM (file_item), file_menu);
-    gtk_menu_bar_append (GTK_MENU_BAR (menu_bar), file_item);
+    gtk_menu_shell_append ((GtkMenuShell *)menu_bar, file_item);
     keys_item = gtk_menu_item_new_with_mnemonic(_("Keys"));
     gtk_menu_item_set_submenu (GTK_MENU_ITEM (keys_item), keys_menu);
-    gtk_menu_bar_append (GTK_MENU_BAR (menu_bar), keys_item);
+    gtk_menu_shell_append ((GtkMenuShell *) menu_bar, keys_item);
     help_item = gtk_menu_item_new_with_mnemonic(_("Help"));
     gtk_menu_item_set_submenu (GTK_MENU_ITEM (help_item), help_menu);
-    gtk_menu_bar_append (GTK_MENU_BAR (menu_bar), help_item);
+    gtk_menu_shell_append ((GtkMenuShell *)menu_bar, help_item);
 
     gtk_widget_show (file_item);
     gtk_widget_show (keys_item);
@@ -9911,8 +10844,8 @@ create_IndicMapper (int argc, char **argv)
     gtk_box_pack_start (GTK_BOX (vbox1), hbox9, TRUE, TRUE, 0);
 
     keyswitch_btn = gtk_button_new_with_label (_("to English"));
-    tooltips = gtk_tooltips_new ();
-    gtk_tooltips_set_tip (tooltips, keyswitch_btn, _("Change to English Keyboard"), NULL);
+
+    gtk_widget_set_tooltip_text (keyswitch_btn, _("Change to English Keyboard"));
     gtk_box_pack_start (GTK_BOX (hbox9), keyswitch_btn, TRUE, TRUE, 0);
 
     space_btn = gtk_button_new_with_mnemonic (_("Space"));
@@ -9920,14 +10853,41 @@ create_IndicMapper (int argc, char **argv)
     gtk_box_pack_start (GTK_BOX (hbox9), space_btn, TRUE, TRUE, 0);
     gtk_widget_set_size_request (space_btn, 325, -1);
 
-    combo_mim = gtk_combo_box_new_text ();
-    tooltips = gtk_tooltips_new ();
-    gtk_tooltips_set_tip (tooltips, combo_mim, _("Select the language in which you want to write. This list contains keymaps in order as inscript then user defined then xkb and then any keymaps opened that are not default listed"), NULL);
+    altgr_btn = gtk_toggle_button_new_with_label ("AltGr");
+
+    gtk_widget_set_tooltip_text (altgr_btn, _("Change to Extended layer Keyboard"));
+    gtk_box_pack_start (GTK_BOX (hbox9), altgr_btn, TRUE, TRUE, 0);
+    gtk_widget_show (altgr_btn);
+
+    combo_mim = gtk_combo_box_text_new ();
+
+    gtk_widget_set_tooltip_text (combo_mim, _("Select the language in which you want to write. This list contains keymaps in order as inscript then user defined then xkb and then any keymaps opened that are not default listed"));
     gtk_box_pack_start (GTK_BOX (hbox9), combo_mim, TRUE, TRUE, 0);
     g_signal_connect (G_OBJECT (combo_mim), "changed",
                       G_CALLBACK (on_combo_mim_changed),
                       (gpointer) combo_mim);
     add_mimfilelist();
+
+    /* Code to check supported locales*/
+    for(cn=0; cn<llcnt; cn++)
+    {
+        if(strcmp(ll[cn].locale_code,ltoken)==0)
+        {
+            adv_mode=0;
+            if(ll[cn].script_code != NULL) {
+                strcat(ltoken,"-");
+                strcat(ltoken,ll[cn].script_code);
+            }
+            break;
+        }
+        else {
+            adv_mode=1;
+        }
+    }
+
+    if(adv_mode==1)
+        strcpy(ltoken,"en");
+
 
     ofp=fopen("/usr/share/m17n/ne-trad.mim","r");
     if (ofp!= NULL)
@@ -9943,17 +10903,23 @@ create_IndicMapper (int argc, char **argv)
         strcpy(mname,"/usr/share/m17n/ne-rom.mim");
         open_file(mname);
     }
+
     add_xkbmaplist();
     gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,0);
 
 
-    while ((c = getopt (argc, argv, "ag:n:?")) != -1) {
+    while ((c = getopt (argc, argv, "ad:g:n:?")) != -1) {
         switch (c) {
         case 'a':
             gtk_widget_show (menu_bar);
             gtk_widget_show (combo_mim);
             gtk_widget_show (keyswitch_btn);
-            enable_dnd=1;
+            break;
+        case 'd':
+            if(strcmp(optarg,"0")==0)
+                enable_dnd=0;
+            if(strcmp(optarg,"1")==0)
+                enable_dnd=1;
             break;
         case 'g':
             ltoken=optarg;
@@ -10101,6 +11067,8 @@ create_IndicMapper (int argc, char **argv)
                       G_CALLBACK (on_tab_btn_clicked), (gpointer) tab_btn);
     g_signal_connect (G_OBJECT (keyswitch_btn), "clicked",
                       G_CALLBACK (on_keyswitch_btn_clicked), (gpointer) keyswitch_btn);
+    g_signal_connect (G_OBJECT (altgr_btn), "toggled",
+                      G_CALLBACK (on_altgr_btn_clicked), (gpointer) altgr_btn);
     g_signal_connect (G_OBJECT (space_btn), "clicked",
                       G_CALLBACK (on_space_btn_clicked), (gpointer) space_btn);
 
@@ -11450,70 +12418,6 @@ create_IndicMapper (int argc, char **argv)
                           NULL);
     }
 
-    /* Store pointers to all widgets, for use by lookup_widget(). */
-    GLADE_HOOKUP_OBJECT_NO_REF (IndicMapper, IndicMapper, "IndicMapper");
-    GLADE_HOOKUP_OBJECT (IndicMapper, vbox1, "vbox1");
-    GLADE_HOOKUP_OBJECT (IndicMapper, hbox1, "hbox1");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_back_quote, "bt_back_quote");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_1, "bt_1");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_2, "bt_2");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_3, "bt_3");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_4, "bt_4");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_5, "bt_5");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_6, "bt_6");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_7, "bt_7");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_8, "bt_8");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_9, "bt_9");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_0, "bt_0");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_dash, "bt_dash");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_equal, "bt_equal");
-    GLADE_HOOKUP_OBJECT (IndicMapper, backspace_btn, "backspace_btn");
-    GLADE_HOOKUP_OBJECT (IndicMapper, hbox2, "hbox2");
-    GLADE_HOOKUP_OBJECT (IndicMapper, tab_btn, "tab_btn");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_q, "bt_q");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_w, "bt_w");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_e, "bt_e");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_r, "bt_r");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_t, "bt_t");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_y, "bt_y");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_u, "bt_u");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_i, "bt_i");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_o, "bt_o");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_p, "bt_p");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_sq_bra_left, "bt_sq_bra_left");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_sq_bra_right, "bt_sq_bra_right");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_win_slash, "bt_win_slash");
-    GLADE_HOOKUP_OBJECT (IndicMapper, hbox3, "hbox3");
-    GLADE_HOOKUP_OBJECT (IndicMapper, caps_btn, "caps_btn");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_a, "bt_a");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_s, "bt_s");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_d, "bt_d");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_f, "bt_f");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_g, "bt_g");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_h, "bt_h");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_j, "bt_j");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_k, "bt_k");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_l, "bt_l");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_semi_colon, "bt_semi_colon");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_quote, "bt_quote");
-    GLADE_HOOKUP_OBJECT (IndicMapper, enter_btn, "enter_btn");
-    GLADE_HOOKUP_OBJECT (IndicMapper, hbox4, "hbox4");
-    GLADE_HOOKUP_OBJECT (IndicMapper, l_shift_btn, "l_shift_btn");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_z, "bt_z");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_x, "bt_x");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_c, "bt_c");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_v, "bt_v");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_b, "bt_b");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_n, "bt_n");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_m, "bt_m");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_coma, "bt_coma");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_dot, "bt_dot");
-    GLADE_HOOKUP_OBJECT (IndicMapper, bt_linux_slash, "bt_linux_slash");
-    GLADE_HOOKUP_OBJECT (IndicMapper, r_shift_btn, "r_shift_btn");
-    GLADE_HOOKUP_OBJECT (IndicMapper, hbox9, "hbox9");
-    GLADE_HOOKUP_OBJECT (IndicMapper, space_btn, "space_btn");
-    GLADE_HOOKUP_OBJECT (IndicMapper, combo_mim, "combo_mim");
-
     return IndicMapper;
 }
 
@@ -11533,16 +12437,13 @@ create_IndicMapper_aboutdialog (void)
     gtk_container_set_border_width (GTK_CONTAINER (IndicMapper_aboutdialog), 5);
     gtk_window_set_destroy_with_parent (GTK_WINDOW (IndicMapper_aboutdialog), TRUE);
     gtk_about_dialog_set_version (GTK_ABOUT_DIALOG (IndicMapper_aboutdialog), VERSION);
-    gtk_about_dialog_set_name (GTK_ABOUT_DIALOG (IndicMapper_aboutdialog), _("iok"));
+    gtk_about_dialog_set_program_name (GTK_ABOUT_DIALOG (IndicMapper_aboutdialog), _("iok"));
     gtk_about_dialog_set_license (GTK_ABOUT_DIALOG (IndicMapper_aboutdialog), _("GPLv2 or later\n"));
     gtk_about_dialog_set_authors (GTK_ABOUT_DIALOG (IndicMapper_aboutdialog), authors);
     gtk_about_dialog_set_translator_credits (GTK_ABOUT_DIALOG (IndicMapper_aboutdialog), translators);
 
     g_signal_connect (IndicMapper_aboutdialog, "response", G_CALLBACK (gtk_widget_destroy), IndicMapper_aboutdialog);
 
-
-    /* Store pointers to all widgets, for use by lookup_widget(). */
-    GLADE_HOOKUP_OBJECT_NO_REF (IndicMapper_aboutdialog, IndicMapper_aboutdialog, "IndicMapper_aboutdialog");
 
     return IndicMapper_aboutdialog;
 }
