@@ -10874,7 +10874,7 @@ create_IndicMapper (int argc, char **argv)
         if(strcmp(ll[cn].locale_code,ltoken)==0)
         {
             adv_mode=0;
-            if(ll[cn].script_code != NULL) {
+            if(strcmp(ll[cn].script_code,"\0") != 0) {
                 strcat(ltoken,"-");
                 strcat(ltoken,ll[cn].script_code);
             }
