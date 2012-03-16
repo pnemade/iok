@@ -30,7 +30,7 @@ msgstr "印度語螢幕鍵盤"
 
 #: ../src/interface.c:2243
 msgid "English"
-msgstr ""
+msgstr "英語"
 
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
@@ -42,7 +42,7 @@ msgstr "更換為英文鍵盤"
 
 #: ../src/interface.c:3163 ../src/interface.c:10846
 msgid "to English"
-msgstr ""
+msgstr "英語"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"

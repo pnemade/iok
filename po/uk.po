@@ -30,7 +30,7 @@ msgstr "Індійська екранна клавіатура"
 
 #: ../src/interface.c:2243
 msgid "English"
-msgstr ""
+msgstr "англійську"
 
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
@@ -42,7 +42,7 @@ msgstr "Змінити розкладку на англійську"
 
 #: ../src/interface.c:3163 ../src/interface.c:10846
 msgid "to English"
-msgstr ""
+msgstr "на англійську"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"

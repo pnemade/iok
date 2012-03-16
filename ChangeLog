@@ -1,3 +1,8 @@
+Release 2.1.1
+--------------------
+- Fix default language code setting when iok run in Inscript2 supported locale
+- Added updated translations
+
 Release 2.1.0
 ---------------------
 - Rewritten parser to include Inscript2 keymap support

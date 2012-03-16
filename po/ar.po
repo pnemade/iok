@@ -29,7 +29,7 @@ msgstr "لوحة المفاتيح على الشاشة الخاصة بالهند�
 
 #: ../src/interface.c:2243
 msgid "English"
-msgstr ""
+msgstr "الإنجليزية"
 
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
@@ -41,7 +41,7 @@ msgstr "تغيير لوحة المفاتيح إلى اللغة الإنجليز�
 
 #: ../src/interface.c:3163 ../src/interface.c:10846
 msgid "to English"
-msgstr ""
+msgstr "إلى أنجليزي"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"

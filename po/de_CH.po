@@ -22,11 +22,11 @@ msgstr ""
 
 #: ../iok.desktop.in.h:1
 msgid "Enter Indic characters with a virtual keyboard"
-msgstr ""
+msgstr "Indische Zeichen mit der virtuellen Tastatur eingeben"
 
 #: ../iok.desktop.in.h:2
 msgid "Indic Onscreen Keyboard"
-msgstr ""
+msgstr "Indische Bildschirm-Tastatur"
 
 #: ../src/interface.c:2243
 #, fuzzy

@@ -31,7 +31,7 @@ msgstr "印度语屏幕键盘"
 
 #: ../src/interface.c:2243
 msgid "English"
-msgstr ""
+msgstr "英语"
 
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
@@ -43,7 +43,7 @@ msgstr "更改至英文键盘"
 
 #: ../src/interface.c:3163 ../src/interface.c:10846
 msgid "to English"
-msgstr ""
+msgstr "英语"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"

@@ -26,7 +26,7 @@ msgstr "Indic Onscreen Keyboard"
 
 #: ../src/interface.c:2243
 msgid "English"
-msgstr ""
+msgstr "Αγγλική"
 
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
@@ -38,7 +38,7 @@ msgstr "Αλλαγή σε Αγγλική διάταξη"
 
 #: ../src/interface.c:3163 ../src/interface.c:10846
 msgid "to English"
-msgstr ""
+msgstr "στα Αγγλική"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"

@@ -27,7 +27,7 @@ msgstr "Indiai Virtuális Billetyűzet"
 
 #: ../src/interface.c:2243
 msgid "English"
-msgstr ""
+msgstr "angol"
 
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
@@ -39,7 +39,7 @@ msgstr "Váltás angol billentyűzetre"
 
 #: ../src/interface.c:3163 ../src/interface.c:10846
 msgid "to English"
-msgstr ""
+msgstr "angolra"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
