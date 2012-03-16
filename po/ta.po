@@ -7,10 +7,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok.trunk.ta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2009-07-20 14:47+0530\n"
+"POT-Creation-Date: 2012-03-16 11:46+0530\n"
 "PO-Revision-Date: 2009-08-31 22:40+0530\n"
 "Last-Translator: I. Felix <ifelix@redhat.com>\n"
 "Language-Team: Tamil <fedora-trans-ta@redhat.com>\n"
+"Language: ta\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -29,129 +30,142 @@ msgstr "இந்திய எழுத்துக்களை ஒரு மெ
 msgid "Indic Onscreen Keyboard"
 msgstr "இந்திய ஆன்ஸ்க்ரீன் விசைப்பலகை"
 
-#: ../src/interface.c:2478
+#: ../src/interface.c:2243
+msgid "English"
+msgstr ""
+
+#: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "நீங்கள் எழுதுவதற்கு எந்த மொழி வேண்டுமென தேர்ந்தெடுக்கவும்"
 
-#: ../src/interface.c:2480 ../src/interface.c:9870
+#: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "ஆங்கில விசைப்பலகைக்கு மாற்றவும்"
 
-#: ../src/interface.c:2553
+#: ../src/interface.c:3163 ../src/interface.c:10846
+msgid "to English"
+msgstr ""
+
+#: ../src/interface.c:3225
 msgid "ReassignKey"
 msgstr "மறுநியமிக்கப்பட்ட விசை"
 
-#: ../src/interface.c:2563
+#: ../src/interface.c:3235
 msgid "Reassign Keyvalue of Key"
 msgstr "விசையின் விசைமதிப்பை மறுநியமித்தல்"
 
-#: ../src/interface.c:2574
+#: ../src/interface.c:3246
 msgid "to another Key"
 msgstr "மற்றொரு விசைக்கு"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:2589 ../src/interface.c:9367
+#: ../src/interface.c:3261 ../src/interface.c:10345
 msgid "Reassign"
 msgstr "மறுநியமம்"
 
-#: ../src/interface.c:2593
+#: ../src/interface.c:3265
 msgid "Cancel"
 msgstr "ரத்து"
 
-#: ../src/interface.c:2850
+#: ../src/interface.c:3527
 msgid "Open Keymap File"
 msgstr "கீமேப் கோப்பினை திற"
 
-#: ../src/interface.c:2900
+#: ../src/interface.c:3577
 msgid "Write to Keymap File"
 msgstr "கீமேப் கோப்பில் எழுது"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:9325
+#: ../src/interface.c:10305
 msgid "Open"
 msgstr "திற"
 
-#: ../src/interface.c:9327
+#: ../src/interface.c:10306
 msgid "Open a Keymap that is not listed in a combobox"
 msgstr "காம்போ பெட்டியில் பட்டியலிடப்படாத ஒரு கீமேப்பை திற"
 
-#: ../src/interface.c:9329
+#: ../src/interface.c:10308
 msgid "Save"
 msgstr "சேமி"
 
-#: ../src/interface.c:9331
+#: ../src/interface.c:10309
 msgid "Save current state of loaded keymap to a new keymap"
 msgstr "ஏற்றப்பட்ட நடப்பு நிலை கீமேப்பை புதிய கீமேப்பால் சேமி"
 
-#: ../src/interface.c:9334
+#: ../src/interface.c:10312
 msgid "Quit"
 msgstr "வெளியேறு"
 
-#: ../src/interface.c:9336
+#: ../src/interface.c:10314
 msgid "Close iok application"
 msgstr "iok பயன்பாட்டை மூடவும்"
 
-#: ../src/interface.c:9369
+#: ../src/interface.c:10347
 msgid "Reassign key value of some key to some other key"
 msgstr "சில விசையின் விசை மதிப்பை வேறு சிர விசைக்கு மீண்டும் ஒதுக்கு"
 
-#: ../src/interface.c:9371
+#: ../src/interface.c:10349
 msgid "Swap"
 msgstr "துடைத்தல்"
 
-#: ../src/interface.c:9373
+#: ../src/interface.c:10351
 msgid "Swap key values between any 2 keys in loaded keymap"
 msgstr "ஏற்றப்பட்ட கீமேப்பிலும் எந்த 2 விசைகளுக்கிடையேயும் மாற்று விசை மதிப்புகள்"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:9393
+#: ../src/interface.c:10371
 msgid "About"
 msgstr "பற்றி"
 
-#: ../src/interface.c:9395
+#: ../src/interface.c:10373
 msgid "About iok application"
 msgstr "iok பயன்பாடு பற்றி"
 
-#: ../src/interface.c:9411
+#: ../src/interface.c:10389
 msgid "Keymap"
 msgstr "கீமேப்"
 
-#: ../src/interface.c:9414
+#: ../src/interface.c:10392
 msgid "Keys"
 msgstr "விசைகள்"
 
-#: ../src/interface.c:9417
+#: ../src/interface.c:10395
 msgid "Help"
 msgstr "உதவி"
 
-#: ../src/interface.c:9600
+#: ../src/interface.c:10578
 msgid "Backspace"
 msgstr "Backspace"
 
-#: ../src/interface.c:9616
+#: ../src/interface.c:10594
 msgid "Tab"
 msgstr "Tab"
 
-#: ../src/interface.c:9708
+#: ../src/interface.c:10686
 msgid "Caps"
 msgstr "Caps "
 
-#: ../src/interface.c:9779
+#: ../src/interface.c:10757
 msgid "Enter"
 msgstr "Enter"
 
-#: ../src/interface.c:9794 ../src/interface.c:9859
+#: ../src/interface.c:10772 ../src/interface.c:10837
 msgid "Shift"
 msgstr "Shift"
 
-#: ../src/interface.c:9873
+#: ../src/interface.c:10851
 msgid "Space"
 msgstr "இடைவெளி"
 
-#: ../src/interface.c:9880
+#: ../src/interface.c:10858
+#, fuzzy
+msgid "Change to Extended layer Keyboard"
+msgstr "ஆங்கில விசைப்பலகைக்கு மாற்றவும்"
+
+#: ../src/interface.c:10864
 msgid ""
 "Select the language in which you want to write. This list contains keymaps "
 "in order as inscript then user defined then xkb and then any keymaps opened "
@@ -162,15 +176,15 @@ msgstr ""
 "பட்டியலிடப்படாது"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
-#: ../src/interface.c:11460
+#: ../src/interface.c:12434
 msgid "translator-credits"
 msgstr "I. Felix <ifelix@redhat.com>"
 
-#: ../src/interface.c:11466
+#: ../src/interface.c:12440
 msgid "iok"
 msgstr "iok"
 
-#: ../src/interface.c:11467
+#: ../src/interface.c:12441
 msgid "GPLv2 or later\n"
 msgstr "GPLv2 அல்லது பின்னர்\n"
 
@@ -178,4 +192,3 @@ msgstr "GPLv2 அல்லது பின்னர்\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "pixmap கோப்பினை காண முடியவில்லை: %s"
-

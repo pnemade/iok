@@ -7,15 +7,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok.trunk.te\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2009-07-20 14:47+0530\n"
+"POT-Creation-Date: 2012-03-16 11:46+0530\n"
 "PO-Revision-Date: 2009-09-09 16:50+0530\n"
 "Last-Translator: Krishna Babu K <kkrothap@redhat.com>\n"
 "Language-Team: Telugu <en@li.org>\n"
+"Language: te\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: KBabel 1.11.4\n"
-"Plural-Forms: nplurals=2; plural=(n!=1);\n\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+"\n"
 "\n"
 
 #: ../iok.desktop.in.h:1
@@ -26,129 +28,142 @@ msgstr "వర్చ్యువల్ కీబోర్డుతో యిం�
 msgid "Indic Onscreen Keyboard"
 msgstr "ఇండిక్ ఆన్‌స్క్రీన్ కీబోర్డు"
 
-#: ../src/interface.c:2478
+#: ../src/interface.c:2243
+msgid "English"
+msgstr ""
+
+#: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "మీరు ఏ భాషనందు వ్రాయాలని అనుకొనుచున్నారో ఆ భాషను యెంపికచేయుము"
 
-#: ../src/interface.c:2480 ../src/interface.c:9870
+#: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "ఇంగ్లీషు కీబోర్డునకు మారుము"
 
-#: ../src/interface.c:2553
+#: ../src/interface.c:3163 ../src/interface.c:10846
+msgid "to English"
+msgstr ""
+
+#: ../src/interface.c:3225
 msgid "ReassignKey"
 msgstr "మరలాపెట్టినకీ"
 
-#: ../src/interface.c:2563
+#: ../src/interface.c:3235
 msgid "Reassign Keyvalue of Key"
 msgstr "కీ యొక్క కీవిలువను మరలాపెట్టుము"
 
-#: ../src/interface.c:2574
+#: ../src/interface.c:3246
 msgid "to another Key"
 msgstr "వేరొక కీ నకు"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:2589 ../src/interface.c:9367
+#: ../src/interface.c:3261 ../src/interface.c:10345
 msgid "Reassign"
 msgstr "మరలాపెట్టుము"
 
-#: ../src/interface.c:2593
+#: ../src/interface.c:3265
 msgid "Cancel"
 msgstr "రద్దుచేయి"
 
-#: ../src/interface.c:2850
+#: ../src/interface.c:3527
 msgid "Open Keymap File"
 msgstr "కీమాప్ దస్త్రమును తెరువుము"
 
-#: ../src/interface.c:2900
+#: ../src/interface.c:3577
 msgid "Write to Keymap File"
 msgstr "కీమాప్ దస్త్రమునకు వ్రాయుము"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:9325
+#: ../src/interface.c:10305
 msgid "Open"
 msgstr "తెరువుము"
 
-#: ../src/interface.c:9327
+#: ../src/interface.c:10306
 msgid "Open a Keymap that is not listed in a combobox"
 msgstr "కాంబోపెట్టె నందు జాబితాచేయని కీమాప్‌ను తెరువుము"
 
-#: ../src/interface.c:9329
+#: ../src/interface.c:10308
 msgid "Save"
 msgstr "దాయి"
 
-#: ../src/interface.c:9331
+#: ../src/interface.c:10309
 msgid "Save current state of loaded keymap to a new keymap"
 msgstr "లోడైన కీమాప్ యొక్క ప్రస్తుత స్థితిని కొత్త కీమాప్‌కు దాయుము"
 
-#: ../src/interface.c:9334
+#: ../src/interface.c:10312
 msgid "Quit"
 msgstr "నిష్క్రమించుము"
 
-#: ../src/interface.c:9336
+#: ../src/interface.c:10314
 msgid "Close iok application"
 msgstr "iok అనువర్తనమును మూయుము"
 
-#: ../src/interface.c:9369
+#: ../src/interface.c:10347
 msgid "Reassign key value of some key to some other key"
 msgstr "ఒక కీ యొక్క కీ విలువను మరియొక కీకు మరలాపెట్టుము"
 
-#: ../src/interface.c:9371
+#: ../src/interface.c:10349
 msgid "Swap"
 msgstr "అటుదిటు మార్చు"
 
-#: ../src/interface.c:9373
+#: ../src/interface.c:10351
 msgid "Swap key values between any 2 keys in loaded keymap"
 msgstr "లోడైన కీమాప్ నందు ఏవైనా రెండు కీల కీవిలువలను అటుదిటు మార్చుము"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:9393
+#: ../src/interface.c:10371
 msgid "About"
 msgstr "గురించి"
 
-#: ../src/interface.c:9395
+#: ../src/interface.c:10373
 msgid "About iok application"
 msgstr "iok అనువర్తనము గురించి"
 
-#: ../src/interface.c:9411
+#: ../src/interface.c:10389
 msgid "Keymap"
 msgstr "కీమాప్"
 
-#: ../src/interface.c:9414
+#: ../src/interface.c:10392
 msgid "Keys"
 msgstr "కీలు"
 
-#: ../src/interface.c:9417
+#: ../src/interface.c:10395
 msgid "Help"
 msgstr "సహాయము"
 
-#: ../src/interface.c:9600
+#: ../src/interface.c:10578
 msgid "Backspace"
 msgstr "Backspace"
 
-#: ../src/interface.c:9616
+#: ../src/interface.c:10594
 msgid "Tab"
 msgstr "Tab"
 
-#: ../src/interface.c:9708
+#: ../src/interface.c:10686
 msgid "Caps"
 msgstr "Caps"
 
-#: ../src/interface.c:9779
+#: ../src/interface.c:10757
 msgid "Enter"
 msgstr "Enter"
 
-#: ../src/interface.c:9794 ../src/interface.c:9859
+#: ../src/interface.c:10772 ../src/interface.c:10837
 msgid "Shift"
 msgstr "Shift"
 
-#: ../src/interface.c:9873
+#: ../src/interface.c:10851
 msgid "Space"
 msgstr "Space"
 
-#: ../src/interface.c:9880
+#: ../src/interface.c:10858
+#, fuzzy
+msgid "Change to Extended layer Keyboard"
+msgstr "ఇంగ్లీషు కీబోర్డునకు మారుము"
+
+#: ../src/interface.c:10864
 msgid ""
 "Select the language in which you want to write. This list contains keymaps "
 "in order as inscript then user defined then xkb and then any keymaps opened "
@@ -158,15 +173,15 @@ msgstr ""
 "inscript తరువాత వినియోగదారి మలచిన తరువాత xkb తరువాత అప్రమేయంగా జాబితాకాక తెరువబడిన కీమాప్‌లు"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
-#: ../src/interface.c:11460
+#: ../src/interface.c:12434
 msgid "translator-credits"
 msgstr "కృష్ణబాబు కె <kkrothap@redhat.com> 2009."
 
-#: ../src/interface.c:11466
+#: ../src/interface.c:12440
 msgid "iok"
 msgstr "iok"
 
-#: ../src/interface.c:11467
+#: ../src/interface.c:12441
 msgid "GPLv2 or later\n"
 msgstr "GPLv2 లేదా తరువాతి\n"
 
@@ -174,4 +189,3 @@ msgstr "GPLv2 లేదా తరువాతి\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "pixmap దస్త్రమును కనుగొనలేక పోయింది: %s"
-

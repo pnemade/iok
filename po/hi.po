@@ -8,15 +8,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok.trunk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2009-07-20 14:47+0530\n"
+"POT-Creation-Date: 2012-03-16 11:46+0530\n"
 "PO-Revision-Date: 2009-07-29 11:01+0530\n"
 "Last-Translator: Rajesh Ranjan <rajesh672@gmail.com>\n"
 "Language-Team: Hindi <hindi.sf.net>\n"
+"Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: KBabel 1.11.4\n"
-"Plural-Forms: nplurals=2; plural=(n!=1);\n\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+"\n"
 "\n"
 
 #: ../iok.desktop.in.h:1
@@ -27,129 +29,142 @@ msgstr "वर्चुअल कुंजीपट से भारतीय �
 msgid "Indic Onscreen Keyboard"
 msgstr "इंडिक ऑनस्क्रीन कुंजीपट"
 
-#: ../src/interface.c:2478
+#: ../src/interface.c:2243
+msgid "English"
+msgstr ""
+
+#: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "वह भाषा चुनें जिसमें आप लिखना चाहते हैं"
 
-#: ../src/interface.c:2480 ../src/interface.c:9870
+#: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "अंग्रेजी कुंजीपट में बदलें"
 
-#: ../src/interface.c:2553
+#: ../src/interface.c:3163 ../src/interface.c:10846
+msgid "to English"
+msgstr ""
+
+#: ../src/interface.c:3225
 msgid "ReassignKey"
 msgstr "कुंजी फिर नियत करें"
 
-#: ../src/interface.c:2563
+#: ../src/interface.c:3235
 msgid "Reassign Keyvalue of Key"
 msgstr "कुंजी का कुंजीमान फिर नियत करें"
 
-#: ../src/interface.c:2574
+#: ../src/interface.c:3246
 msgid "to another Key"
 msgstr "किसी दूसरे कुंजी में"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:2589 ../src/interface.c:9367
+#: ../src/interface.c:3261 ../src/interface.c:10345
 msgid "Reassign"
 msgstr "फिर नियत करें"
 
-#: ../src/interface.c:2593
+#: ../src/interface.c:3265
 msgid "Cancel"
 msgstr "रद्द करें"
 
-#: ../src/interface.c:2850
+#: ../src/interface.c:3527
 msgid "Open Keymap File"
 msgstr "कुंजी मैप फाइल खोलें"
 
-#: ../src/interface.c:2900
+#: ../src/interface.c:3577
 msgid "Write to Keymap File"
 msgstr "कुंजीमैप फाइल में लिखें"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:9325
+#: ../src/interface.c:10305
 msgid "Open"
 msgstr "खोलें"
 
-#: ../src/interface.c:9327
+#: ../src/interface.c:10306
 msgid "Open a Keymap that is not listed in a combobox"
 msgstr "कोई कुंजी मानचित्र खोलें जो कि कोंबो बॉक्स में सूचीबद्ध नहीं है"
 
-#: ../src/interface.c:9329
+#: ../src/interface.c:10308
 msgid "Save"
 msgstr "सहेजें"
 
-#: ../src/interface.c:9331
+#: ../src/interface.c:10309
 msgid "Save current state of loaded keymap to a new keymap"
 msgstr "किसी नये कुंजी मानचित्र में लोड किए कुंजीमानचित्र की मौजूदा स्थिति सहेजें"
 
-#: ../src/interface.c:9334
+#: ../src/interface.c:10312
 msgid "Quit"
 msgstr "बाहर"
 
-#: ../src/interface.c:9336
+#: ../src/interface.c:10314
 msgid "Close iok application"
 msgstr "iok अनुप्रयोग चुनें"
 
-#: ../src/interface.c:9369
+#: ../src/interface.c:10347
 msgid "Reassign key value of some key to some other key"
 msgstr "कुछ दूसरे कुंजी में कुछ कुंजी के कुंजी मान फिर नियत करें"
 
-#: ../src/interface.c:9371
+#: ../src/interface.c:10349
 msgid "Swap"
 msgstr "स्वैप करें"
 
-#: ../src/interface.c:9373
+#: ../src/interface.c:10351
 msgid "Swap key values between any 2 keys in loaded keymap"
 msgstr "किसी 2 कुंजी के बीच लोडेड कुंजीमानचित्र में कुंजी मान स्वैप करें"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:9393
+#: ../src/interface.c:10371
 msgid "About"
 msgstr "परिचय"
 
-#: ../src/interface.c:9395
+#: ../src/interface.c:10373
 msgid "About iok application"
 msgstr "iok अनुप्रयोग का परिचय"
 
-#: ../src/interface.c:9411
+#: ../src/interface.c:10389
 msgid "Keymap"
 msgstr "कुंजी मानचित्र"
 
-#: ../src/interface.c:9414
+#: ../src/interface.c:10392
 msgid "Keys"
 msgstr "कुंजी"
 
-#: ../src/interface.c:9417
+#: ../src/interface.c:10395
 msgid "Help"
 msgstr "मदद"
 
-#: ../src/interface.c:9600
+#: ../src/interface.c:10578
 msgid "Backspace"
 msgstr "Backspace"
 
-#: ../src/interface.c:9616
+#: ../src/interface.c:10594
 msgid "Tab"
 msgstr "Tab"
 
-#: ../src/interface.c:9708
+#: ../src/interface.c:10686
 msgid "Caps"
 msgstr "Caps"
 
-#: ../src/interface.c:9779
+#: ../src/interface.c:10757
 msgid "Enter"
 msgstr "Enter"
 
-#: ../src/interface.c:9794 ../src/interface.c:9859
+#: ../src/interface.c:10772 ../src/interface.c:10837
 msgid "Shift"
 msgstr "Shift"
 
-#: ../src/interface.c:9873
+#: ../src/interface.c:10851
 msgid "Space"
 msgstr "Space"
 
-#: ../src/interface.c:9880
+#: ../src/interface.c:10858
+#, fuzzy
+msgid "Change to Extended layer Keyboard"
+msgstr "अंग्रेजी कुंजीपट में बदलें"
+
+#: ../src/interface.c:10864
 msgid ""
 "Select the language in which you want to write. This list contains keymaps "
 "in order as inscript then user defined then xkb and then any keymaps opened "
@@ -160,15 +175,15 @@ msgstr ""
 "सूचीबद्ध नहीं है"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
-#: ../src/interface.c:11460
+#: ../src/interface.c:12434
 msgid "translator-credits"
 msgstr "राजेश रंजन (rranjan@redhat.com)"
 
-#: ../src/interface.c:11466
+#: ../src/interface.c:12440
 msgid "iok"
 msgstr "iok"
 
-#: ../src/interface.c:11467
+#: ../src/interface.c:12441
 msgid "GPLv2 or later\n"
 msgstr "GPLv2 या पश्चातवर्ती\n"
 
@@ -176,4 +191,3 @@ msgstr "GPLv2 या पश्चातवर्ती\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "पिक्समैप फाइल नहीं पा सकता: %s"
-
