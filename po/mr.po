@@ -4,13 +4,13 @@
 #
 # Translators:
 # Sandeep Shedmake <sandeep.shedmake@gmail.com>, 2009.
-# sandeeps <sshedmak@redhat.com>, 2011.
+# sandeeps <sshedmak@redhat.com>, 2011, 2012.
 msgid ""
 msgstr ""
 "Project-Id-Version: fedorahosted-org-svn-iok-po-iok.pot\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2012-03-16 11:46+0530\n"
-"PO-Revision-Date: 2011-04-05 07:14+0000\n"
+"PO-Revision-Date: 2012-03-20 07:14+0000\n"
 "Last-Translator: sandeeps <sshedmak@redhat.com>\n"
 "Language-Team: Marathi (http://www.transifex.net/projects/p/fedorahosted-org-"
 "svn-iok-po-io/team/mr/)\n"
@@ -42,7 +42,7 @@ msgstr "इंग्रजी कळफलक वापरा"
 
 #: ../src/interface.c:3163 ../src/interface.c:10846
 msgid "to English"
-msgstr ""
+msgstr "इंग्रजीत"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -159,9 +159,8 @@ msgid "Space"
 msgstr "स्पेस"
 
 #: ../src/interface.c:10858
-#, fuzzy
 msgid "Change to Extended layer Keyboard"
-msgstr "इंग्रजी कळफलक वापरा"
+msgstr "एक्सटेंडेड लेयर कळफलकाचा वापर करा"
 
 #: ../src/interface.c:10864
 msgid ""

@@ -1,25 +1,24 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
-#
 # Translators:
 # Amanpreet Singh Alam <aalam@users.sf.net>, 2009.
-# A S Alam <aalam@users.sf.net>, 2009.
+# A S Alam <aalam@users.sf.net>, 2009, 2012.
 # A S Alam <apreet.alam@gmail.com>, 2011.
 msgid ""
 msgstr ""
 "Project-Id-Version: fedorahosted-org-svn-iok-po-iok.pot\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2012-03-16 11:46+0530\n"
-"PO-Revision-Date: 2011-05-21 14:22+0000\n"
-"Last-Translator: aalam <apreet.alam@gmail.com>\n"
-"Language-Team: Panjabi (Punjabi) (http://www.transifex.net/projects/p/"
-"fedorahosted-org-svn-iok-po-io/team/pa/)\n"
+"PO-Revision-Date: 2012-03-20 10:08+0530\n"
+"Last-Translator: A S Alam <aalam@users.sf.net>\n"
+"Language-Team: punjabi-users@lists.sf.net\n"
 "Language: pa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1)\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Virtaal 0.7.1\n"
 
 #: ../iok.desktop.in.h:1
 msgid "Enter Indic characters with a virtual keyboard"
@@ -31,7 +30,7 @@ msgstr "ਇੰਡਿਕ ਆਨਸਕਰੀਨ ਕੀਬੋਰਡ"
 
 #: ../src/interface.c:2243
 msgid "English"
-msgstr ""
+msgstr "ਅੰਗਰੇਜ਼ੀ"
 
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
@@ -43,7 +42,7 @@ msgstr "ਅੰਗਰੇਜ਼ੀ ਕੀਬੋਰਡ ਲਈ ਬਦਲੋ"
 
 #: ../src/interface.c:3163 ../src/interface.c:10846
 msgid "to English"
-msgstr ""
+msgstr "ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -83,7 +82,7 @@ msgstr "ਖੋਲ੍ਹੋ"
 
 #: ../src/interface.c:10306
 msgid "Open a Keymap that is not listed in a combobox"
-msgstr ""
+msgstr "ਕੀਮੈਪ ਖੋਲ੍ਹੋ, ਜੋ ਕਿ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ ਹੈ।"
 
 #: ../src/interface.c:10308
 msgid "Save"
@@ -91,11 +90,11 @@ msgstr "ਸੰਭਾਲੋ"
 
 #: ../src/interface.c:10309
 msgid "Save current state of loaded keymap to a new keymap"
-msgstr ""
+msgstr "ਲੋਡ ਕੀਤੇ ਕੀਮੈਪ ਦੀ ਮੌਜੂਦਾ ਹਾਲਤ ਨੂੰ ਨਵੇਂ ਕੀਮੈਪ ਵਜੋਂ ਸੰਭਾਲੋ"
 
 #: ../src/interface.c:10312
 msgid "Quit"
-msgstr ""
+msgstr "ਬੰਦ ਕਰੋ"
 
 #: ../src/interface.c:10314
 msgid "Close iok application"
@@ -103,7 +102,7 @@ msgstr "iok ਐਪਲੀਕੇਸ਼ਨ ਬੰਦ ਕਰੋ"
 
 #: ../src/interface.c:10347
 msgid "Reassign key value of some key to some other key"
-msgstr ""
+msgstr "ਕੁਝ ਸਵਿੱਚਾਂ ਦੇ ਮੁੱਲ ਨੂੰ ਹੋਰ ਸਵਿੱਚਾਂ ਨਾਲ ਬਦਲੋ"
 
 #: ../src/interface.c:10349
 msgid "Swap"
@@ -111,7 +110,7 @@ msgstr "ਸਵੈਪ ਕਰੋ"
 
 #: ../src/interface.c:10351
 msgid "Swap key values between any 2 keys in loaded keymap"
-msgstr ""
+msgstr "ਲੋਡ ਕੀਤੇ ਕੀਮੈਪ ਵਿੱਚ ਕਿਸੇ ਵੀ ਦੋ ਸਵਿੱਚਾਂ ਦੇ ਮੁੱਲ ਆਪਸ ਵਿੱਚ ਬਦਲੋ"
 
 #. Don't need to show menus
 #. Create the menu items
@@ -160,9 +159,8 @@ msgid "Space"
 msgstr "ਸਪੇਸ"
 
 #: ../src/interface.c:10858
-#, fuzzy
 msgid "Change to Extended layer Keyboard"
-msgstr "ਅੰਗਰੇਜ਼ੀ ਕੀਬੋਰਡ ਲਈ ਬਦਲੋ"
+msgstr "ਵਾਧੂ ਲੇਅਰ ਕੀਬੋਰਡ ਲਈ ਬਦਲੋ"
 
 #: ../src/interface.c:10864
 msgid ""
@@ -170,11 +168,17 @@ msgid ""
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
+"ਭਾਸ਼ਾ ਚੁਣੋ, ਜੋ ਕਿ ਤੁਸੀਂ ਲਿਖਣੀ ਚਾਹੁੰਦੇ ਹੋ। ਇਹ ਸੂਚੀ ਵਿੱਚ ਕੀਮੈਪ ਉਸ ਕ੍ਰਮ ਵਿੱਚ "
+"ਹਨ, ਇੰਸਕ੍ਰਿਪਟ ਪਹਿਲਾਂ, ਫੇਰ ਯੂਜ਼ਰ ਵਲੋਂ ਦਿੱਤੇ, ਫੇਰ xkb ਅਤੇ ਤਦ ਹੋਰ ਕੋਈ ਵੀ ਕੀਮੈਪ, "
+"ਜੋ ਡਿਫਾਲਟ ਨਹੀਂ ਖੋਲ੍ਹੇ ਜਾਂਦੇ।"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
 #: ../src/interface.c:12434
 msgid "translator-credits"
 msgstr ""
+"ਅਮਨਪਰੀਤ ਸਿੰਘ ਆਲਮ ੨੦੧੨\n"
+"ਪੰਜਾਬੀ ਓਪਨਸੋਰਸ ਟੀਮ (POST)\n"
+"http://www.satuj.com"
 
 #: ../src/interface.c:12440
 msgid "iok"
@@ -187,4 +191,4 @@ msgstr "GPLv2 ਜਾਂ ਨਵਾਂ\n"
 #: ../src/support.c:90 ../src/support.c:114
 #, c-format
 msgid "Couldn't find pixmap file: %s"
-msgstr ""
+msgstr "pixmap ਫਾਈਲ: %s ਨਹੀਂ ਲੱਭ ਸਕੀ ਹੈ"
