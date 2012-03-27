@@ -2,20 +2,20 @@
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
 #
-# Manoj Kumar Giri <mgiri@redhat.com>, 2009, 2010.
+# Manoj Kumar Giri <mgiri@redhat.com>, 2009, 2010, 2012.
 msgid ""
 msgstr ""
 "Project-Id-Version: iok.trunk.or\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2012-03-16 11:46+0530\n"
-"PO-Revision-Date: 2010-12-01 16:09+0530\n"
-"Last-Translator: \n"
+"PO-Revision-Date: 2012-03-27 13:22+0530\n"
+"Last-Translator: Manoj Kumar Giri <mgiri@redhat.com>\n"
 "Language-Team: Oriya <oriya-it@googlegroups.com>\n"
 "Language: or\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Lokalize 1.1\n"
+"X-Generator: Lokalize 1.2\n"
 "Plural-Forms:  nplurals=2; plural=(n!=1);\n"
 "\n"
 "\n"
@@ -34,7 +34,7 @@ msgstr "ଭାରତୀୟ ଅନସ୍କ୍ରିନ କିବୋର୍ଡ"
 
 #: ../src/interface.c:2243
 msgid "English"
-msgstr ""
+msgstr "ଇଂରାଜୀ"
 
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
@@ -46,11 +46,11 @@ msgstr "ଇଂରାଜୀ କିବୋର୍ଡକୁ ପରିବର୍ତ୍�
 
 #: ../src/interface.c:3163 ../src/interface.c:10846
 msgid "to English"
-msgstr ""
+msgstr "ଇଂରାଜୀକୁ"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
-msgstr "ReassignKey"
+msgstr "ପୁନଃ ପ୍ରଦାନ କି"
 
 #: ../src/interface.c:3235
 msgid "Reassign Keyvalue of Key"
@@ -94,7 +94,9 @@ msgstr "ସଂରକ୍ଷଣ କରନ୍ତୁ"
 
 #: ../src/interface.c:10309
 msgid "Save current state of loaded keymap to a new keymap"
-msgstr "ଧାରଣ କରାଯାଇଥିବା କି ମ୍ୟାପର ସାମ୍ପ୍ରତିକ ସ୍ଥିତିକୁ ଗୋଟିଏ ନୂତନ କି ମ୍ୟାପରେ ସଂରକ୍ଷଣ କରନ୍ତୁ"
+msgstr ""
+"ଧାରଣ କରାଯାଇଥିବା କି ମ୍ୟାପର ସାମ୍ପ୍ରତିକ ସ୍ଥିତିକୁ ଗୋଟିଏ ନୂତନ କି ମ୍ୟାପରେ ସଂରକ୍ଷଣ "
+"କରନ୍ତୁ"
 
 #: ../src/interface.c:10312
 msgid "Quit"
@@ -163,9 +165,8 @@ msgid "Space"
 msgstr "Space"
 
 #: ../src/interface.c:10858
-#, fuzzy
 msgid "Change to Extended layer Keyboard"
-msgstr "ଇଂରାଜୀ କିବୋର୍ଡକୁ ପରିବର୍ତ୍ତନ କରନ୍ତୁ"
+msgstr "ଅନୁଲମ୍ବିତ ସ୍ତର କିବୋର୍ଡକୁ ପରିବର୍ତ୍ତନ କରନ୍ତୁ"
 
 #: ../src/interface.c:10864
 msgid ""
@@ -173,8 +174,10 @@ msgid ""
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
-"ଆପଣ କେଉଁ ଭାଷାରେ ଲେଖିବାକୁ ଚାହୁଁଛନ୍ତି ତାହା ବାଛନ୍ତୁ। ଏହି ତାଲିକା ନିମ୍ନଲିଖିତ କ୍ରମରେ କିମ୍ୟାପଗୁଡ଼ିକୁ ଧାରଣ "
-"କରିଥାଏ: ଇନସ୍କ୍ରିପ୍ଟ (inscript) ତାପରେ ଚାଳକ ନିର୍ଦ୍ଧାରିତ ତାପରେ xkb ଏବଂ ତାପରେ ଖୋଲାଯାଇଥିବା "
+"ଆପଣ କେଉଁ ଭାଷାରେ ଲେଖିବାକୁ ଚାହୁଁଛନ୍ତି ତାହା ବାଛନ୍ତୁ। ଏହି ତାଲିକା ନିମ୍ନଲିଖିତ "
+"କ୍ରମରେ କିମ୍ୟାପଗୁଡ଼ିକୁ ଧାରଣ "
+"କରିଥାଏ: ଇନସ୍କ୍ରିପ୍ଟ (inscript) ତାପରେ ଚାଳକ ନିର୍ଦ୍ଧାରିତ ତାପରେ xkb ଏବଂ ତାପରେ "
+"ଖୋଲାଯାଇଥିବା "
 "ଯେକୌଣସି କିମ୍ୟାପ ଯାହାକି ପୂର୍ବନିର୍ଦ୍ଧାରିତ ଭାବରେ ତାଲିକାଭୁକ୍ତ ନୁହଁ"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
@@ -194,3 +197,4 @@ msgstr "GPLv2 କିମ୍ବା ପରବର୍ତ୍ତି\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "pixmap ଫାଇଲକୁ ଖୋଜି ପାଇଲା ନାହିଁ: %s"
+

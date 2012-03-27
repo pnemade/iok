@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: iok.trunk.iok\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2012-03-16 11:46+0530\n"
-"PO-Revision-Date: 2009-07-23 12:00+0530\n"
+"PO-Revision-Date: 2012-03-20 12:00+0530\n"
 "Last-Translator: sankarshan mukhopadhyay <sankarshan@fedoraproject.org>\n"
 "Language-Team: Bengali (India) <anubad@lists.ankur.org.in>\n"
 "Language: \n"
@@ -28,9 +28,8 @@ msgid "Indic Onscreen Keyboard"
 msgstr "ইন্ডিক অন-স্ক্রীন কি-বোর্ড"
 
 #: ../src/interface.c:2243
-#, fuzzy
 msgid "English"
-msgstr "ইংরাজিতে পরিবর্তন"
+msgstr "ইংরাজিতে"
 
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"

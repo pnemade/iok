@@ -2,20 +2,20 @@
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
 #
-# Shankar Prasad <svenkate@redhat.com>, 2009.
+# Shankar Prasad <svenkate@redhat.com>, 2009, 2012.
 msgid ""
 msgstr ""
 "Project-Id-Version: iok.trunk.kn\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2012-03-16 11:46+0530\n"
-"PO-Revision-Date: 2009-09-07 15:18+0530\n"
-"Last-Translator: Shankar Prasad <svenkate@redhat.com>\n"
+"PO-Revision-Date: 2012-03-27 13:41+0530\n"
+"Last-Translator: s\n"
 "Language-Team: Kannada <en@li.org>\n"
 "Language: kn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: KBabel 1.11.4\n"
+"X-Generator: Lokalize 1.2\n"
 "Plural-Forms:  nplurals=2; plural=(n != 1);\n"
 
 #: ../iok.desktop.in.h:1
@@ -28,7 +28,7 @@ msgstr "ಇಂಡಿಕ್ ಆನ್‌ಸ್ಕ್ರೀನ್ ಕೀಬೋರ�
 
 #: ../src/interface.c:2243
 msgid "English"
-msgstr ""
+msgstr "ಇಂಗ್ಲಿಷ್"
 
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
@@ -40,7 +40,7 @@ msgstr "ಇಂಗ್ಲೀಷ್ ಕೀಲಿಮಣೆಗೆ ಬದಲಾಯಿ�
 
 #: ../src/interface.c:3163 ../src/interface.c:10846
 msgid "to English"
-msgstr ""
+msgstr "ಇಂಗ್ಲೀಷಿಗೆ"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -108,7 +108,8 @@ msgstr "ಸ್ವಾಪ್"
 
 #: ../src/interface.c:10351
 msgid "Swap key values between any 2 keys in loaded keymap"
-msgstr "ಲೋಡ್ ಮಾಡಲಾದ ಕೀಲಿನಕ್ಷೆಯಲ್ಲಿನ ಯಾವುದಾದರೂ ೨ ಕೀಲಿಗಳ ಕೀಲಿ ಮೌಲ್ಯಗಳ ನಡುವೆ ಬದಲಾಯಿಸಿ"
+msgstr ""
+"ಲೋಡ್ ಮಾಡಲಾದ ಕೀಲಿನಕ್ಷೆಯಲ್ಲಿನ ಯಾವುದಾದರೂ ೨ ಕೀಲಿಗಳ ಕೀಲಿ ಮೌಲ್ಯಗಳ ನಡುವೆ ಬದಲಾಯಿಸಿ"
 
 #. Don't need to show menus
 #. Create the menu items
@@ -157,9 +158,8 @@ msgid "Space"
 msgstr "Space"
 
 #: ../src/interface.c:10858
-#, fuzzy
 msgid "Change to Extended layer Keyboard"
-msgstr "ಇಂಗ್ಲೀಷ್ ಕೀಲಿಮಣೆಗೆ ಬದಲಾಯಿಸಿ"
+msgstr "ವಿಸ್ತರಿಸಿದ ಪದರ (ಎಕ್ಸ್‍ಟೆಂಡೆಂಡ್ ಲೇಯರ್) ಕೀಲಿಮಣೆಗೆ ಬದಲಾಯಿಸು"
 
 #: ../src/interface.c:10864
 msgid ""
@@ -167,8 +167,10 @@ msgid ""
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
-"ಯಾವ ಭಾಷೆಯಲ್ಲಿ ನೀವು ಬರೆಯಲು ಬಯಸುತ್ತೀರೊ ಅದನ್ನು ಆಯ್ಕೆ ಮಾಡಿ. ಈ ಪಟ್ಟಿಯಲ್ಲಿನ ಕೀಲಿನಕ್ಷೆಗಳ "
-"ಅನುಕ್ರಮವು ಹೀಗಿರುತ್ತದೆ: inscript ನಂತರ ಬಳಕೆದಾರರಿಂದ ಸೂಚಿತಗೊಂಡಿದ್ದು ಆಮೇಲೆ xkb ಹಾಗು "
+"ಯಾವ ಭಾಷೆಯಲ್ಲಿ ನೀವು ಬರೆಯಲು ಬಯಸುತ್ತೀರೊ ಅದನ್ನು ಆಯ್ಕೆ ಮಾಡಿ. ಈ ಪಟ್ಟಿಯಲ್ಲಿನ "
+"ಕೀಲಿನಕ್ಷೆಗಳ "
+"ಅನುಕ್ರಮವು ಹೀಗಿರುತ್ತದೆ: inscript ನಂತರ ಬಳಕೆದಾರರಿಂದ ಸೂಚಿತಗೊಂಡಿದ್ದು ಆಮೇಲೆ xkb "
+"ಹಾಗು "
 "ತದನಂತರ ತೆರೆಯಲಾಗಿರುವ ಪೂರ್ವನಿಯೋಜಿತವಾಗಿರದ ಕೀಲಿನಕ್ಷೆ ಇರುತ್ತದೆ"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
@@ -188,3 +190,4 @@ msgstr "GPLv2 ಅಥವ ನಂತರದ\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "ಪಿಕ್ಸ್‌ಮ್ಯಾಪ್ ಕಡತವು ಕಂಡುಬಂದಿಲ್ಲ: %s"
+

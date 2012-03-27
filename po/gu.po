@@ -2,13 +2,13 @@
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
 #
-# Sweta Kothari <swkothar@redhat.com>, 2009, 2010.
+# Sweta Kothari <swkothar@redhat.com>, 2009, 2010, 2012.
 msgid ""
 msgstr ""
 "Project-Id-Version: iok\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2012-03-16 11:46+0530\n"
-"PO-Revision-Date: 2010-03-20 17:37+0530\n"
+"PO-Revision-Date: 2012-03-27 10:56+0530\n"
 "Last-Translator: \n"
 "Language-Team: American English <kde-i18n-doc@kde.org>\n"
 "Language: \n"
@@ -28,7 +28,7 @@ msgstr "ભારતીય ઓનસ્ક્રીન કિબોર્ડ"
 
 #: ../src/interface.c:2243
 msgid "English"
-msgstr ""
+msgstr "અંગ્રેજી"
 
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
@@ -40,7 +40,7 @@ msgstr "અંગ્રેજી કિબોર્ડને બદલો"
 
 #: ../src/interface.c:3163 ../src/interface.c:10846
 msgid "to English"
-msgstr ""
+msgstr "અંગ્રેજીમાં"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -157,9 +157,8 @@ msgid "Space"
 msgstr "જગ્યા"
 
 #: ../src/interface.c:10858
-#, fuzzy
 msgid "Change to Extended layer Keyboard"
-msgstr "અંગ્રેજી કિબોર્ડને બદલો"
+msgstr "વિસ્તૃત લેયર કિબોર્ડને બદલો"
 
 #: ../src/interface.c:10864
 msgid ""
@@ -187,3 +186,4 @@ msgstr "GPLv2 અથવા પછીની\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "પિક્સમેપ ફાઇલને શોધી શકાયુ નહિં: %s"
+
