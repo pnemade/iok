@@ -10843,7 +10843,7 @@ create_IndicMapper (int argc, char **argv)
     gtk_widget_show (hbox9);
     gtk_box_pack_start (GTK_BOX (vbox1), hbox9, TRUE, TRUE, 0);
 
-    keyswitch_btn = gtk_button_new_with_label "to English");
+    keyswitch_btn = gtk_button_new_with_label ("to English");
 
     gtk_widget_set_tooltip_text (keyswitch_btn, _("Change to English Keyboard"));
     gtk_box_pack_start (GTK_BOX (hbox9), keyswitch_btn, TRUE, TRUE, 0);
