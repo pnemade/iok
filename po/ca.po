@@ -19,7 +19,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2009-09-12 18:14+0100\n"
 "Last-Translator: Xavier Conde Rueda <xavi.conde@gmail.com>\n"
 "Language-Team: Catalan <fedora@softcatala.net>\n"
@@ -36,11 +36,6 @@ msgstr "Introduïu caràcters índics amb un teclat virtual"
 msgid "Indic Onscreen Keyboard"
 msgstr "Teclat índic en pantalla"
 
-#: ../src/interface.c:2243
-#, fuzzy
-msgid "English"
-msgstr "en anglès"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "Seleccioneu l'idioma en què voleu escriure"
@@ -48,10 +43,6 @@ msgstr "Seleccioneu l'idioma en què voleu escriure"
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "Canvia a teclat anglès"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "en anglès"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -200,3 +191,10 @@ msgstr "GPLv2 o posterior\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "No s'ha trobat el fitxer mapa de píxels: %s"
+
+#~ msgid "to English"
+#~ msgstr "en anglès"
+
+#, fuzzy
+#~ msgid "English"
+#~ msgstr "en anglès"

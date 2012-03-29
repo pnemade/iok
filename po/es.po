@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: fedorahosted-org-svn-iok-po-iok.pot\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2011-03-23 13:37+0000\n"
 "Last-Translator: logan <logan@fedoraproject.org>\n"
 "Language-Team: Spanish (Castilian) <trans-es@lists.fedoraproject.org>\n"
@@ -26,10 +26,6 @@ msgstr "Ingrese caracteres índicos mediante un teclado virtual"
 msgid "Indic Onscreen Keyboard"
 msgstr "Teclado índico en pantalla"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "inglés"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "Elija el idioma con el que desea escribir"
@@ -37,10 +33,6 @@ msgstr "Elija el idioma con el que desea escribir"
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "Utilizar el teclado en inglés"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr ""
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -191,3 +183,6 @@ msgstr "GPLv2 o posterior \n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "No se ha podido hallar un archivo pixmap: %s"
+
+#~ msgid "English"
+#~ msgstr "inglés"

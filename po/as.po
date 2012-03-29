@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok.trunk.iok.as\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2012-03-27 14:49+0530\n"
 "Last-Translator: Nilamdyuti Goswami <ngoswami@redhat.com>\n"
 "Language-Team: as_IN <kde-i18n-doc@kde.org>\n"
@@ -26,10 +26,6 @@ msgstr "এটা ভাৰ্চুৱেল কিবৰ্ডৰে ইন্
 msgid "Indic Onscreen Keyboard"
 msgstr "ভাৰতীয় পৰ্দাৰ কিবৰ্ড"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "ইংৰাজী"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "আপুনি লিখিবলৈ ব্যৱহাৰ কৰিব বিচৰা ভাষা নিৰ্বাচন কৰক"
@@ -37,10 +33,6 @@ msgstr "আপুনি লিখিবলৈ ব্যৱহাৰ কৰিব
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "ইংৰাজীৰ কিবৰ্ডলৈ সলনি কৰক"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "ইংৰাজী লৈ"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -174,8 +166,8 @@ msgstr ""
 #: ../src/interface.c:12434
 msgid "translator-credits"
 msgstr ""
-"অমিতাক্ষ ফুকন (aphukan@fedoraproject.org), নীলমদ্যুতি গোস্বামী "
-"(ngoswami@redhat.com)"
+"অমিতাক্ষ ফুকন (aphukan@fedoraproject.org), নীলমদ্যুতি গোস্বামী (ngoswami@redhat."
+"com)"
 
 #: ../src/interface.c:12440
 msgid "iok"
@@ -190,4 +182,8 @@ msgstr "GPLv2 বা তাৰ পিছৰ\n"
 msgid "Couldn't find pixmap file: %s"
 msgstr "pixmap নথিপত্ৰ পোৱা নগল: %s"
 
+#~ msgid "to English"
+#~ msgstr "ইংৰাজী লৈ"
 
+#~ msgid "English"
+#~ msgstr "ইংৰাজী"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok.trunk.zh_TW\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2009-12-11 11:54+1000\n"
 "Last-Translator: Terry Chuang <tchuang@redhat.com>\n"
 "Language-Team: Traditional Chinese <zh@li.org>\n"
@@ -28,10 +28,6 @@ msgstr "以虛擬鍵盤輸入印度語字元"
 msgid "Indic Onscreen Keyboard"
 msgstr "印度語螢幕鍵盤"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "英語"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "請選擇您希望使用的語言"
@@ -39,10 +35,6 @@ msgstr "請選擇您希望使用的語言"
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "更換為英文鍵盤"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "英語"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -189,3 +181,9 @@ msgstr "GPLv2 或更新\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "找不到 pixmap 檔案：%s"
+
+#~ msgid "to English"
+#~ msgstr "英語"
+
+#~ msgid "English"
+#~ msgstr "英語"

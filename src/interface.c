@@ -2240,7 +2240,7 @@ void add_mimfilelist()
 
     std_dir_path ="/usr/share/m17n/";
 
-    gtk_combo_box_text_insert ((GtkComboBoxText *)combo_mim,0,NULL, _("English"));
+    gtk_combo_box_text_insert ((GtkComboBoxText *)combo_mim,0,NULL, "English");
     gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,0);
 
     n = scandir(std_dir_path, &namelist, 0, alphasort);
@@ -3160,7 +3160,7 @@ static void on_keyswitch_btn_clicked( GtkWidget *widget,
             }
         }
 
-        gtk_button_set_label((GtkButton *)keyswitch_btn,_("to English"));
+        gtk_button_set_label((GtkButton *)keyswitch_btn, "to English");
         if (gtk_toggle_button_get_active((GtkToggleButton *)l_shift_btn))
             load_shift_mappings(1);
         else
@@ -10843,7 +10843,7 @@ create_IndicMapper (int argc, char **argv)
     gtk_widget_show (hbox9);
     gtk_box_pack_start (GTK_BOX (vbox1), hbox9, TRUE, TRUE, 0);
 
-    keyswitch_btn = gtk_button_new_with_label (_("to English"));
+    keyswitch_btn = gtk_button_new_with_label "to English");
 
     gtk_widget_set_tooltip_text (keyswitch_btn, _("Change to English Keyboard"));
     gtk_box_pack_start (GTK_BOX (hbox9), keyswitch_btn, TRUE, TRUE, 0);

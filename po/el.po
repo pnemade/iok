@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok.trunk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2010-03-11 17:40+0200\n"
 "Last-Translator: Kostas Papadimas <pkst@gnome.org>\n"
 "Language-Team: Greek <trans-el@lists.fedoraproject.org>\n"
@@ -24,10 +24,6 @@ msgstr "Εισαγωγή χαρακτήρων Indic μέσω ενός εικον
 msgid "Indic Onscreen Keyboard"
 msgstr "Indic Onscreen Keyboard"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "Αγγλική"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "Επιλέξτε την γλώσσα που θέλετε να γράφετε"
@@ -35,10 +31,6 @@ msgstr "Επιλέξτε την γλώσσα που θέλετε να γράφε
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "Αλλαγή σε Αγγλική διάταξη"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "στα Αγγλική"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -188,3 +180,9 @@ msgstr "GPLv2 ή νεώτερηr\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "Αδυναμία εύρεσης αρχείου pixmap: %s"
+
+#~ msgid "to English"
+#~ msgstr "στα Αγγλική"
+
+#~ msgid "English"
+#~ msgstr "Αγγλική"

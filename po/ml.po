@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok-ml\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2012-03-27 10:52+0530\n"
 "Last-Translator: Ani Peter <apeter@redhat.com>\n"
 "Language-Team: Malayalam <smc-discuss@googlegorups.com>\n"
@@ -28,10 +28,6 @@ msgstr "വിര്‍ച്ച്വല്‍ കീബോര്‍ഡ് ഉ�
 msgid "Indic Onscreen Keyboard"
 msgstr "ഇന്‍ഡിക് ഓണ്‍സ്ക്രീന്‍ കീബോര്‍ഡ്"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "ഇംഗ്ലീഷ്"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "നിങ്ങള്‍ക്കു് എഴുതുവാനുള്ള ഭാഷ തെരഞ്ഞെടുക്കുക"
@@ -39,10 +35,6 @@ msgstr "നിങ്ങള്‍ക്കു് എഴുതുവാനുള�
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "ഇംഗ്ലീഷ് കീബോര്‍ഡിലക്ക് മാറ്റുക"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "ഇംഗ്ലീഷിലേക്കു്"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -190,3 +182,8 @@ msgstr "GPLv2 അല്ലെങ്കില്‍ ശേഷമുള്ള\n"
 msgid "Couldn't find pixmap file: %s"
 msgstr "pixmap ഫയല്‍ ലഭ്യമാക്കുവാന്‍ സാധ്യമായില്ല: %s"
 
+#~ msgid "to English"
+#~ msgstr "ഇംഗ്ലീഷിലേക്കു്"
+
+#~ msgid "English"
+#~ msgstr "ഇംഗ്ലീഷ്"

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2009-10-13 09:34+0700\n"
 "Last-Translator: Manatsawin Hanmongkolchai <manatsawin@gmail.com>\n"
 "Language-Team: Thai <thai-l10n@googlegroups.com>\n"
@@ -25,10 +25,6 @@ msgstr "ป้อนตัวอักษร Indic ด้วยแป้นพ�
 msgid "Indic Onscreen Keyboard"
 msgstr "แป้นพิมพ์บนจอภาพ Indic"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "ภาษาอังกฤษ"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "เลือกภาษาที่ต้องการจะพิมพ์"
@@ -36,10 +32,6 @@ msgstr "เลือกภาษาที่ต้องการจะพิม
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "เปลี่ยนเป็นแป้นภาษาอังกฤษ"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "ป็นภาษาอังกฤษ"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -186,3 +178,9 @@ msgstr "GPLv2 หรือรุ่นต่อมา\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "ไม่สามารถหาแฟ้มภาพ pixmap: %s"
+
+#~ msgid "to English"
+#~ msgstr "ป็นภาษาอังกฤษ"
+
+#~ msgid "English"
+#~ msgstr "ภาษาอังกฤษ"

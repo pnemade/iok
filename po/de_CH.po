@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2009-04-18 01:03+0100\n"
 "Last-Translator: Fabian Affolter <fab@fedoraproject.org>\n"
 "Language-Team: German <fedora-trans-de@redhat.com>\n"
@@ -28,11 +28,6 @@ msgstr "Indische Zeichen mit der virtuellen Tastatur eingeben"
 msgid "Indic Onscreen Keyboard"
 msgstr "Indische Bildschirm-Tastatur"
 
-#: ../src/interface.c:2243
-#, fuzzy
-msgid "English"
-msgstr "nach Englisch"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "Wählen Sie die Sprache, in der Sie schreiben wollen"
@@ -40,10 +35,6 @@ msgstr "Wählen Sie die Sprache, in der Sie schreiben wollen"
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "Zur englischen Tastatur wechseln"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "nach Englisch"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -194,6 +185,13 @@ msgstr "GPLv2 oder später\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "Konnte pixmap-Datei nicht finden: %s"
+
+#~ msgid "to English"
+#~ msgstr "nach Englisch"
+
+#, fuzzy
+#~ msgid "English"
+#~ msgstr "nach Englisch"
 
 #, fuzzy
 #~ msgid "OpenMap"

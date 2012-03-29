@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok.trunk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2012-03-27 13:53+0530\n"
 "Last-Translator: rajesh <rajesh>\n"
 "Language-Team: Hindi <hindi.sf.net>\n"
@@ -30,10 +30,6 @@ msgstr "वर्चुअल कुंजीपट से भारतीय �
 msgid "Indic Onscreen Keyboard"
 msgstr "इंडिक ऑनस्क्रीन कुंजीपट"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "अंग्रेज़ी"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "वह भाषा चुनें जिसमें आप लिखना चाहते हैं"
@@ -41,10 +37,6 @@ msgstr "वह भाषा चुनें जिसमें आप लिख�
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "अंग्रेजी कुंजीपट में बदलें"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "अंग्रेज़ी में"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -92,8 +84,7 @@ msgstr "सहेजें"
 
 #: ../src/interface.c:10309
 msgid "Save current state of loaded keymap to a new keymap"
-msgstr ""
-"किसी नये कुंजी मानचित्र में लोड किए कुंजीमानचित्र की मौजूदा स्थिति सहेजें"
+msgstr "किसी नये कुंजी मानचित्र में लोड किए कुंजीमानचित्र की मौजूदा स्थिति सहेजें"
 
 #: ../src/interface.c:10312
 msgid "Quit"
@@ -171,10 +162,8 @@ msgid ""
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
-"वह भाषा चुनें जिसमें आप लिखना चाहते हैं. यह सूची inscript रूप में "
-"कुंजीमानचित्र समाहित करती "
-"है बनिस्पत xkb पर परिभाषित के अलावा और कुंजी मानचित्र खुला है जो कि तयशुदा "
-"रूप से "
+"वह भाषा चुनें जिसमें आप लिखना चाहते हैं. यह सूची inscript रूप में कुंजीमानचित्र समाहित करती "
+"है बनिस्पत xkb पर परिभाषित के अलावा और कुंजी मानचित्र खुला है जो कि तयशुदा रूप से "
 "सूचीबद्ध नहीं है"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
@@ -195,3 +184,8 @@ msgstr "GPLv2 या पश्चातवर्ती\n"
 msgid "Couldn't find pixmap file: %s"
 msgstr "पिक्समैप फाइल नहीं पा सकता: %s"
 
+#~ msgid "to English"
+#~ msgstr "अंग्रेज़ी में"
+
+#~ msgid "English"
+#~ msgstr "अंग्रेज़ी"

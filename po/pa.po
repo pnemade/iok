@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: fedorahosted-org-svn-iok-po-iok.pot\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2012-03-20 10:08+0530\n"
 "Last-Translator: A S Alam <aalam@users.sf.net>\n"
 "Language-Team: punjabi-users@lists.sf.net\n"
@@ -28,10 +28,6 @@ msgstr "ਵੁਰਚੁਅਲ ਕੀਬੋਰਡ ਨਾਲ ਭਾਰਤੀ ਅ�
 msgid "Indic Onscreen Keyboard"
 msgstr "ਇੰਡਿਕ ਆਨਸਕਰੀਨ ਕੀਬੋਰਡ"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "ਅੰਗਰੇਜ਼ੀ"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "ਭਾਸ਼ਾ ਚੁਣੋ, ਜਿਸ ਨਾਲ ਤੁਸੀਂ ਲਿਖਣਾ ਚਾਹੁੰਦੇ ਹੋ"
@@ -39,10 +35,6 @@ msgstr "ਭਾਸ਼ਾ ਚੁਣੋ, ਜਿਸ ਨਾਲ ਤੁਸੀਂ ਲਿ
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "ਅੰਗਰੇਜ਼ੀ ਕੀਬੋਰਡ ਲਈ ਬਦਲੋ"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -168,9 +160,8 @@ msgid ""
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
-"ਭਾਸ਼ਾ ਚੁਣੋ, ਜੋ ਕਿ ਤੁਸੀਂ ਲਿਖਣੀ ਚਾਹੁੰਦੇ ਹੋ। ਇਹ ਸੂਚੀ ਵਿੱਚ ਕੀਮੈਪ ਉਸ ਕ੍ਰਮ ਵਿੱਚ "
-"ਹਨ, ਇੰਸਕ੍ਰਿਪਟ ਪਹਿਲਾਂ, ਫੇਰ ਯੂਜ਼ਰ ਵਲੋਂ ਦਿੱਤੇ, ਫੇਰ xkb ਅਤੇ ਤਦ ਹੋਰ ਕੋਈ ਵੀ ਕੀਮੈਪ, "
-"ਜੋ ਡਿਫਾਲਟ ਨਹੀਂ ਖੋਲ੍ਹੇ ਜਾਂਦੇ।"
+"ਭਾਸ਼ਾ ਚੁਣੋ, ਜੋ ਕਿ ਤੁਸੀਂ ਲਿਖਣੀ ਚਾਹੁੰਦੇ ਹੋ। ਇਹ ਸੂਚੀ ਵਿੱਚ ਕੀਮੈਪ ਉਸ ਕ੍ਰਮ ਵਿੱਚ ਹਨ, ਇੰਸਕ੍ਰਿਪਟ "
+"ਪਹਿਲਾਂ, ਫੇਰ ਯੂਜ਼ਰ ਵਲੋਂ ਦਿੱਤੇ, ਫੇਰ xkb ਅਤੇ ਤਦ ਹੋਰ ਕੋਈ ਵੀ ਕੀਮੈਪ, ਜੋ ਡਿਫਾਲਟ ਨਹੀਂ ਖੋਲ੍ਹੇ ਜਾਂਦੇ।"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
 #: ../src/interface.c:12434
@@ -192,3 +183,9 @@ msgstr "GPLv2 ਜਾਂ ਨਵਾਂ\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "pixmap ਫਾਈਲ: %s ਨਹੀਂ ਲੱਭ ਸਕੀ ਹੈ"
+
+#~ msgid "to English"
+#~ msgstr "ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ"
+
+#~ msgid "English"
+#~ msgstr "ਅੰਗਰੇਜ਼ੀ"

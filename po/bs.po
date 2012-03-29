@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2010-04-17 10:11-0500\n"
 "Last-Translator: Edmon Begoli <ebegoli@fedoraproject.com>\n"
 "Language-Team: Bosnian <trans-bs@lists.fedoraproject.org>\n"
@@ -25,10 +25,6 @@ msgstr "Enter Indic znakove sa virtualnom tipkovnicom"
 msgid "Indic Onscreen Keyboard"
 msgstr "Indic na-ekranu tipkovnica"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "englesku"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "Izaberite jezik na kojem želite pišeti"
@@ -36,10 +32,6 @@ msgstr "Izaberite jezik na kojem želite pišeti"
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "Promijeni na englesku tastaturu"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "na englesku"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -191,3 +183,9 @@ msgstr "GJLv2 ili kasnija\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "Nije se mogla naci piximap datoteka: %s"
+
+#~ msgid "to English"
+#~ msgstr "na englesku"
+
+#~ msgid "English"
+#~ msgstr "englesku"

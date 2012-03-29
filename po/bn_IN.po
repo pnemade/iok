@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok.trunk.iok\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2012-03-28 12:00+0530\n"
 "Last-Translator: Runa Bhattacharjee <runab@fedoraproject.org>\n"
 "Language-Team: Bengali (India) <anubad@lists.ankur.org.in>\n"
@@ -27,10 +27,6 @@ msgstr "ভার্চুয়াল কি-বোর্ডের সাহায
 msgid "Indic Onscreen Keyboard"
 msgstr "ইন্ডিক অন-স্ক্রীন কি-বোর্ড"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "ইংরাজি"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "লেখার জন্য ব্যবহার করতে ইচ্ছুক ভাষা নির্বাচন করুন"
@@ -38,10 +34,6 @@ msgstr "লেখার জন্য ব্যবহার করতে ইচ�
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "ইংরাজি কি-বোর্ডে পরিবর্তন করুন"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "ইংরাজিতে পরিবর্তন"
 
 # note for future bn_IN translators:
 # this is a translateable string. it appears as the window title of the dialog used to reassign the value of a key. the missing space between the words is not significant.
@@ -190,3 +182,9 @@ msgstr "GPLv2 অথবা ঊর্ধ্বতন\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "পিক্স-ম্যাপ ফাইল পাওয়া যায়নি: %s"
+
+#~ msgid "to English"
+#~ msgstr "ইংরাজিতে পরিবর্তন"
+
+#~ msgid "English"
+#~ msgstr "ইংরাজি"

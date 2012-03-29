@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok.trunk.or\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2012-03-27 13:22+0530\n"
 "Last-Translator: Manoj Kumar Giri <mgiri@redhat.com>\n"
 "Language-Team: Oriya <oriya-it@googlegroups.com>\n"
@@ -32,10 +32,6 @@ msgstr "ଗୋଟିଏ ଆଭାସୀ କିବୋର୍ଡ ସହିତ ଭ�
 msgid "Indic Onscreen Keyboard"
 msgstr "ଭାରତୀୟ ଅନସ୍କ୍ରିନ କିବୋର୍ଡ"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "ଇଂରାଜୀ"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "ଆପଣ କେଉଁ ଭାଷାରେ ଲେଖିବାକୁ ଚାହୁଁଛନ୍ତି ତାହା ବାଛନ୍ତୁ"
@@ -43,10 +39,6 @@ msgstr "ଆପଣ କେଉଁ ଭାଷାରେ ଲେଖିବାକୁ ଚ�
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "ଇଂରାଜୀ କିବୋର୍ଡକୁ ପରିବର୍ତ୍ତନ କରନ୍ତୁ"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "ଇଂରାଜୀକୁ"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -94,9 +86,7 @@ msgstr "ସଂରକ୍ଷଣ କରନ୍ତୁ"
 
 #: ../src/interface.c:10309
 msgid "Save current state of loaded keymap to a new keymap"
-msgstr ""
-"ଧାରଣ କରାଯାଇଥିବା କି ମ୍ୟାପର ସାମ୍ପ୍ରତିକ ସ୍ଥିତିକୁ ଗୋଟିଏ ନୂତନ କି ମ୍ୟାପରେ ସଂରକ୍ଷଣ "
-"କରନ୍ତୁ"
+msgstr "ଧାରଣ କରାଯାଇଥିବା କି ମ୍ୟାପର ସାମ୍ପ୍ରତିକ ସ୍ଥିତିକୁ ଗୋଟିଏ ନୂତନ କି ମ୍ୟାପରେ ସଂରକ୍ଷଣ କରନ୍ତୁ"
 
 #: ../src/interface.c:10312
 msgid "Quit"
@@ -174,10 +164,8 @@ msgid ""
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
-"ଆପଣ କେଉଁ ଭାଷାରେ ଲେଖିବାକୁ ଚାହୁଁଛନ୍ତି ତାହା ବାଛନ୍ତୁ। ଏହି ତାଲିକା ନିମ୍ନଲିଖିତ "
-"କ୍ରମରେ କିମ୍ୟାପଗୁଡ଼ିକୁ ଧାରଣ "
-"କରିଥାଏ: ଇନସ୍କ୍ରିପ୍ଟ (inscript) ତାପରେ ଚାଳକ ନିର୍ଦ୍ଧାରିତ ତାପରେ xkb ଏବଂ ତାପରେ "
-"ଖୋଲାଯାଇଥିବା "
+"ଆପଣ କେଉଁ ଭାଷାରେ ଲେଖିବାକୁ ଚାହୁଁଛନ୍ତି ତାହା ବାଛନ୍ତୁ। ଏହି ତାଲିକା ନିମ୍ନଲିଖିତ କ୍ରମରେ କିମ୍ୟାପଗୁଡ଼ିକୁ ଧାରଣ "
+"କରିଥାଏ: ଇନସ୍କ୍ରିପ୍ଟ (inscript) ତାପରେ ଚାଳକ ନିର୍ଦ୍ଧାରିତ ତାପରେ xkb ଏବଂ ତାପରେ ଖୋଲାଯାଇଥିବା "
 "ଯେକୌଣସି କିମ୍ୟାପ ଯାହାକି ପୂର୍ବନିର୍ଦ୍ଧାରିତ ଭାବରେ ତାଲିକାଭୁକ୍ତ ନୁହଁ"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
@@ -198,3 +186,8 @@ msgstr "GPLv2 କିମ୍ବା ପରବର୍ତ୍ତି\n"
 msgid "Couldn't find pixmap file: %s"
 msgstr "pixmap ଫାଇଲକୁ ଖୋଜି ପାଇଲା ନାହିଁ: %s"
 
+#~ msgid "to English"
+#~ msgstr "ଇଂରାଜୀକୁ"
+
+#~ msgid "English"
+#~ msgstr "ଇଂରାଜୀ"

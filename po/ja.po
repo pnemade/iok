@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2009-09-21 16:27+0900\n"
 "Last-Translator: Hyu_gabaru Ryu_ichi <hyu_gabaru@yahoo.co.jp>\n"
 "Language-Team: Japanese <fedora-trans-ja@redhat.com>\n"
@@ -24,10 +24,6 @@ msgstr "仮想キーボードで表意文字を入力してください"
 msgid "Indic Onscreen Keyboard"
 msgstr "画面上のキーボードの表意文字"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "英語"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "書きたい言語を選択してください"
@@ -35,10 +31,6 @@ msgstr "書きたい言語を選択してください"
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "英語キーボードへ変更する"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "英語に"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -185,3 +177,9 @@ msgstr "GPLv2 以降\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "pixmap ファイルが見つけられません: %s"
+
+#~ msgid "to English"
+#~ msgstr "英語に"
+
+#~ msgid "English"
+#~ msgstr "英語"

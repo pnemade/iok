@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok.trunk.kn\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2012-03-27 13:41+0530\n"
 "Last-Translator: s\n"
 "Language-Team: Kannada <en@li.org>\n"
@@ -26,10 +26,6 @@ msgstr "ವರ್ಚುವಲ್ ಕೀಲಿಮಣೆಯನ್ನು ಬಳಸ�
 msgid "Indic Onscreen Keyboard"
 msgstr "ಇಂಡಿಕ್ ಆನ್‌ಸ್ಕ್ರೀನ್ ಕೀಬೋರ್ಡ್"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "ಇಂಗ್ಲಿಷ್"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "ನೀವು ಬರೆಯಲು ಇಚ್ಛಿಸುವ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿ"
@@ -37,10 +33,6 @@ msgstr "ನೀವು ಬರೆಯಲು ಇಚ್ಛಿಸುವ ಭಾಷೆಯ
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "ಇಂಗ್ಲೀಷ್ ಕೀಲಿಮಣೆಗೆ ಬದಲಾಯಿಸಿ"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "ಇಂಗ್ಲೀಷಿಗೆ"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -108,8 +100,7 @@ msgstr "ಸ್ವಾಪ್"
 
 #: ../src/interface.c:10351
 msgid "Swap key values between any 2 keys in loaded keymap"
-msgstr ""
-"ಲೋಡ್ ಮಾಡಲಾದ ಕೀಲಿನಕ್ಷೆಯಲ್ಲಿನ ಯಾವುದಾದರೂ ೨ ಕೀಲಿಗಳ ಕೀಲಿ ಮೌಲ್ಯಗಳ ನಡುವೆ ಬದಲಾಯಿಸಿ"
+msgstr "ಲೋಡ್ ಮಾಡಲಾದ ಕೀಲಿನಕ್ಷೆಯಲ್ಲಿನ ಯಾವುದಾದರೂ ೨ ಕೀಲಿಗಳ ಕೀಲಿ ಮೌಲ್ಯಗಳ ನಡುವೆ ಬದಲಾಯಿಸಿ"
 
 #. Don't need to show menus
 #. Create the menu items
@@ -167,10 +158,8 @@ msgid ""
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
-"ಯಾವ ಭಾಷೆಯಲ್ಲಿ ನೀವು ಬರೆಯಲು ಬಯಸುತ್ತೀರೊ ಅದನ್ನು ಆಯ್ಕೆ ಮಾಡಿ. ಈ ಪಟ್ಟಿಯಲ್ಲಿನ "
-"ಕೀಲಿನಕ್ಷೆಗಳ "
-"ಅನುಕ್ರಮವು ಹೀಗಿರುತ್ತದೆ: inscript ನಂತರ ಬಳಕೆದಾರರಿಂದ ಸೂಚಿತಗೊಂಡಿದ್ದು ಆಮೇಲೆ xkb "
-"ಹಾಗು "
+"ಯಾವ ಭಾಷೆಯಲ್ಲಿ ನೀವು ಬರೆಯಲು ಬಯಸುತ್ತೀರೊ ಅದನ್ನು ಆಯ್ಕೆ ಮಾಡಿ. ಈ ಪಟ್ಟಿಯಲ್ಲಿನ ಕೀಲಿನಕ್ಷೆಗಳ "
+"ಅನುಕ್ರಮವು ಹೀಗಿರುತ್ತದೆ: inscript ನಂತರ ಬಳಕೆದಾರರಿಂದ ಸೂಚಿತಗೊಂಡಿದ್ದು ಆಮೇಲೆ xkb ಹಾಗು "
 "ತದನಂತರ ತೆರೆಯಲಾಗಿರುವ ಪೂರ್ವನಿಯೋಜಿತವಾಗಿರದ ಕೀಲಿನಕ್ಷೆ ಇರುತ್ತದೆ"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
@@ -191,3 +180,8 @@ msgstr "GPLv2 ಅಥವ ನಂತರದ\n"
 msgid "Couldn't find pixmap file: %s"
 msgstr "ಪಿಕ್ಸ್‌ಮ್ಯಾಪ್ ಕಡತವು ಕಂಡುಬಂದಿಲ್ಲ: %s"
 
+#~ msgid "to English"
+#~ msgstr "ಇಂಗ್ಲೀಷಿಗೆ"
+
+#~ msgid "English"
+#~ msgstr "ಇಂಗ್ಲಿಷ್"

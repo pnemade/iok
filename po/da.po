@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2010-02-06 14:45+0100\n"
 "Last-Translator: Kris Thomsen <lakristho@gmail.com>\n"
 "Language-Team: Danish <dansk@dansk-gruppen.dk>\n"
@@ -24,10 +24,6 @@ msgstr "Indtast Indic-karakterer med et virtuelt tastatur"
 msgid "Indic Onscreen Keyboard"
 msgstr "Indic skærmtastatur"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "engelsk"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "Vælg sproget som du ønsker at skrive i"
@@ -35,10 +31,6 @@ msgstr "Vælg sproget som du ønsker at skrive i"
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "Skift til engelsk tastatur"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "til engelsk"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -190,3 +182,9 @@ msgstr "GPLv2 eller senere\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "Kunne ikke finde pixmap-fil: %s"
+
+#~ msgid "to English"
+#~ msgstr "til engelsk"
+
+#~ msgid "English"
+#~ msgstr "engelsk"

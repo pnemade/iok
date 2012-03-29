@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2010-12-05 11:59+0100\n"
 "Last-Translator: Nils-Christoph Fiedler <ncfiedler@gnome.org>\n"
 "Language-Team: Low German <nds-lowgerman@lists.sourceforge.net>\n"
@@ -26,11 +26,6 @@ msgstr "Indische Teken mit virtuellem Knöppboord entern"
 msgid "Indic Onscreen Keyboard"
 msgstr "Indisches Billschirmknöppboord"
 
-#: ../src/interface.c:2243
-#, fuzzy
-msgid "English"
-msgstr "nach Englisch"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "Wähl de Sprak, in de je schrieven wullt."
@@ -38,10 +33,6 @@ msgstr "Wähl de Sprak, in de je schrieven wullt."
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "To Engels Knöppboord wesseln"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "nach Englisch"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -188,6 +179,13 @@ msgstr "GPLv2 or laater\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "Künn pixmap Datei nich finnen: %s"
+
+#~ msgid "to English"
+#~ msgstr "nach Englisch"
+
+#, fuzzy
+#~ msgid "English"
+#~ msgstr "nach Englisch"
 
 #~ msgid "OpenMap"
 #~ msgstr "OpenMap"

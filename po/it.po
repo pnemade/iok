@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok.trunk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2010-03-24 01:28+0100\n"
 "Last-Translator: mario_santagiuliana <mario at marionline.it>\n"
 "Language-Team: Italian <fedora-trans-it at redhat.com>\n"
@@ -29,11 +29,6 @@ msgstr "Inserisci caratteri indiani tramite tastiera virtuale"
 msgid "Indic Onscreen Keyboard"
 msgstr "Tastiera indiana su schermo"
 
-#: ../src/interface.c:2243
-#, fuzzy
-msgid "English"
-msgstr "Inglese"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "Selezionare la lingua con cui si desidera scrivere"
@@ -41,10 +36,6 @@ msgstr "Selezionare la lingua con cui si desidera scrivere"
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "Passa alla tastiera inglese"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr ""
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -196,3 +187,7 @@ msgstr "GPLv2 o successiva\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "Impossibile trovare il file pixmap: %s"
+
+#, fuzzy
+#~ msgid "English"
+#~ msgstr "Inglese"

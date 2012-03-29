@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok.trunk.ta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2012-03-28 10:40+0530\n"
 "Last-Translator: I. Felix <ifelix@redhat.com>\n"
 "Language-Team: Tamil <fedora-trans-ta@redhat.com>\n"
@@ -30,10 +30,6 @@ msgstr "இந்திய எழுத்துக்களை ஒரு மெ
 msgid "Indic Onscreen Keyboard"
 msgstr "இந்திய ஆன்ஸ்க்ரீன் விசைப்பலகை"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "ஆங்கிலம்"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "நீங்கள் எழுதுவதற்கு எந்த மொழி வேண்டுமென தேர்ந்தெடுக்கவும்"
@@ -41,10 +37,6 @@ msgstr "நீங்கள் எழுதுவதற்கு எந்த ம
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "ஆங்கில விசைப்பலகைக்கு மாற்றவும்"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "ஆங்கிலத்திற்கு"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -191,3 +183,9 @@ msgstr "GPLv2 அல்லது பின்னர்\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "pixmap கோப்பினை காண முடியவில்லை: %s"
+
+#~ msgid "to English"
+#~ msgstr "ஆங்கிலத்திற்கு"
+
+#~ msgid "English"
+#~ msgstr "ஆங்கிலம்"

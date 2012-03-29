@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok master\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2010-09-08 21:51+0200\n"
 "Last-Translator: Göran Uddeborg <goeran@uddeborg.se>\n"
 "Language-Team: Swedish <tp-sv@listor.tp-sv.se>\n"
@@ -25,10 +25,6 @@ msgstr "Mata in indiska tecken med ett virtuellt tangentbord"
 msgid "Indic Onscreen Keyboard"
 msgstr "Indiskt tangentbord på skärmen"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "engelska"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "Välj språket du vill skriva på"
@@ -36,10 +32,6 @@ msgstr "Välj språket du vill skriva på"
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "Byt till engelskt tangentbord"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "till engelska"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -189,3 +181,9 @@ msgstr "GPLv2 eller senare\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "Hittade inte bildfilen: %s"
+
+#~ msgid "to English"
+#~ msgstr "till engelska"
+
+#~ msgid "English"
+#~ msgstr "engelska"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: fedorahosted-org-svn-iok-po-iok.pot\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2011-03-28 11:31+0000\n"
 "Last-Translator: raven <piotrdrag@gmail.com>\n"
 "Language-Team: Polish (http://www.transifex.net/projects/p/fedorahosted-org-"
@@ -28,10 +28,6 @@ msgstr "Wprowadzanie znaków indyjskich za pomocą wirtualnej klawiatury"
 msgid "Indic Onscreen Keyboard"
 msgstr "Indyjska klawiatura ekranowa"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "angielską"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "Proszę wybrać język, w którym pisać"
@@ -39,10 +35,6 @@ msgstr "Proszę wybrać język, w którym pisać"
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "Zmienia na angielską klawiaturę"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "na angielską"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -193,3 +185,9 @@ msgstr "GPLv2 lub późniejsza\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "Nie można odnaleźć pliku mapy bitowej: %s"
+
+#~ msgid "to English"
+#~ msgstr "na angielską"
+
+#~ msgid "English"
+#~ msgstr "angielską"

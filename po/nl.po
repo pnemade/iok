@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok.trunk.nl\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2010-06-24 18:05+0200\n"
 "Last-Translator: Geert Warrink <geert.warrink@onsnet.nu>\n"
 "Language-Team: Fedora\n"
@@ -26,11 +26,6 @@ msgstr "Vul Indiase karakters in met een virtueel toetsenbord"
 msgid "Indic Onscreen Keyboard"
 msgstr "Indiaas toetsenbord op het scherm"
 
-#: ../src/interface.c:2243
-#, fuzzy
-msgid "English"
-msgstr "Engels"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "Selecteer de taal waarin je wilt schrijven"
@@ -38,10 +33,6 @@ msgstr "Selecteer de taal waarin je wilt schrijven"
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "Wissel naar Engels toetsenbord"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "naar Engels"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -190,3 +181,10 @@ msgstr "GPLv2 of later\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "Kon pixmap bestand %s niet vinden"
+
+#~ msgid "to English"
+#~ msgstr "naar Engels"
+
+#, fuzzy
+#~ msgid "English"
+#~ msgstr "Engels"

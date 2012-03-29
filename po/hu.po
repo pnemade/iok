@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: IOK\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2009-09-17 04:15+0100\n"
 "Last-Translator: Zoltan Hoppar <hopparz@gmail.com>\n"
 "Language-Team: Hungarian Fedora Translation Group <fedora-trans-hu@redhat."
@@ -25,10 +25,6 @@ msgstr "Indiai karakterek bevitele egy virtuális billentyűzet segítségével"
 msgid "Indic Onscreen Keyboard"
 msgstr "Indiai Virtuális Billetyűzet"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "angol"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "Válasszon egy nyelvet melyen írni kíván"
@@ -36,10 +32,6 @@ msgstr "Válasszon egy nyelvet melyen írni kíván"
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "Váltás angol billentyűzetre"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "angolra"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -188,3 +180,9 @@ msgstr "GPL v2 vagy későbbiek\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "Képfájl nem található: %s"
+
+#~ msgid "to English"
+#~ msgstr "angolra"
+
+#~ msgid "English"
+#~ msgstr "angol"

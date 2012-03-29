@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2010-07-13 08:52+0300\n"
 "Last-Translator: Fawaz Al-Alayn <Fawaz_ksu@yahoo.com>\n"
 "Language-Team: Arabic <trans-ar@lists.fedoraproject.org>\n"
@@ -27,10 +27,6 @@ msgstr "أدخل الأحرف الهندية بوسطة لوحة المفاتي�
 msgid "Indic Onscreen Keyboard"
 msgstr "لوحة المفاتيح على الشاشة الخاصة بالهندية"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "الإنجليزية"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "حدد اللغة التي تريد الكتابة بها"
@@ -38,10 +34,6 @@ msgstr "حدد اللغة التي تريد الكتابة بها"
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "تغيير لوحة المفاتيح إلى اللغة الإنجليزية"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "إلى أنجليزي"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -189,3 +181,9 @@ msgstr "GPLv2 أو أعلى\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "تعذر العثور على الملف pixmap: %s"
+
+#~ msgid "to English"
+#~ msgstr "إلى أنجليزي"
+
+#~ msgid "English"
+#~ msgstr "الإنجليزية"

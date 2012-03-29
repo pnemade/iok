@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ru\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2009-08-25 13:57+0000\n"
 "Last-Translator: Andrew Zaytsev <andzaytsev@gmail.com>\n"
 "Language-Team: \n"
@@ -26,10 +26,6 @@ msgstr "Введите индийские символы с помощью ви�
 msgid "Indic Onscreen Keyboard"
 msgstr "Индийская Экранная Клавиатура"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "английскую"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "Выберите язык на которым вы хотите писать"
@@ -37,10 +33,6 @@ msgstr "Выберите язык на которым вы хотите писа
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "Изменить на английскую клавиатуру"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "на английскую"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -188,3 +180,9 @@ msgstr "GPLv2 или позже\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "Невозможно найти файл карты элементов изображения: %s"
+
+#~ msgid "to English"
+#~ msgstr "на английскую"
+
+#~ msgid "English"
+#~ msgstr "английскую"

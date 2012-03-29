@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: fedorahosted-org-svn-iok-po-iok.pot\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2012-03-20 07:14+0000\n"
 "Last-Translator: sandeeps <sshedmak@redhat.com>\n"
 "Language-Team: Marathi (http://www.transifex.net/projects/p/fedorahosted-org-"
@@ -28,10 +28,6 @@ msgstr "आभासी कळफलकसह इंडिक अक्षर �
 msgid "Indic Onscreen Keyboard"
 msgstr "इन्डिक ऑनस्क्रीन किबोर्ड"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "इंग्रजी"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "लिहण्याकरीता भाषा निवडा"
@@ -39,10 +35,6 @@ msgstr "लिहण्याकरीता भाषा निवडा"
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "इंग्रजी कळफलक वापरा"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "इंग्रजीत"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -188,3 +180,9 @@ msgstr "GPLv2 किंवा पुढिल\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "pixmap फाइल आढळले नाही: %s"
+
+#~ msgid "to English"
+#~ msgstr "इंग्रजीत"
+
+#~ msgid "English"
+#~ msgstr "इंग्रजी"

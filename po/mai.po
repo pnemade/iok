@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok.trunk.iok\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-16 11:46+0530\n"
+"POT-Creation-Date: 2012-03-29 14:11+0530\n"
 "PO-Revision-Date: 2012-03-27 13:54+0530\n"
 "Last-Translator: rajesh <rajesh>\n"
 "Language-Team: Maithili <Maithili.sf.net>\n"
@@ -28,10 +28,6 @@ msgstr "कोनो आभासी कुंजीपटलक मद्दत
 msgid "Indic Onscreen Keyboard"
 msgstr "इंडिक ऑनस्क्रीन कीबोर्ड"
 
-#: ../src/interface.c:2243
-msgid "English"
-msgstr "अंग्रेजी"
-
 #: ../src/interface.c:3150
 msgid "Select the language in which you want to write"
 msgstr "ओ भाषा चुनू जकरामे अहाँ लिखब चाहैत छी"
@@ -39,10 +35,6 @@ msgstr "ओ भाषा चुनू जकरामे अहाँ लिख�
 #: ../src/interface.c:3152 ../src/interface.c:10848
 msgid "Change to English Keyboard"
 msgstr "अंग्रेजी कुंजीपटमे बदलू"
-
-#: ../src/interface.c:3163 ../src/interface.c:10846
-msgid "to English"
-msgstr "अंग्रेजीमे जाउ"
 
 #: ../src/interface.c:3225
 msgid "ReassignKey"
@@ -168,10 +160,8 @@ msgid ""
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
-"ओ भाषा चुनू जकरामे अहाँ लिखन चाहैत छी. ई सूची inscript रूपेँ कुंजीमानचित्रकेँ "
-"समाहित करैत "
-"अछि xkb पर परिभाषितक अलावा आओर कुंजी मानचित्र खुलल अछि जे पूर्वनिर्धारित "
-"रूपेँ सूचीबद्ध "
+"ओ भाषा चुनू जकरामे अहाँ लिखन चाहैत छी. ई सूची inscript रूपेँ कुंजीमानचित्रकेँ समाहित करैत "
+"अछि xkb पर परिभाषितक अलावा आओर कुंजी मानचित्र खुलल अछि जे पूर्वनिर्धारित रूपेँ सूचीबद्ध "
 "नहि अछि"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
@@ -192,3 +182,8 @@ msgstr "GPLv2 अथवा बादबला\n"
 msgid "Couldn't find pixmap file: %s"
 msgstr "पिक्समैप फाइल नहि पाबि सकल: %s"
 
+#~ msgid "to English"
+#~ msgstr "अंग्रेजीमे जाउ"
+
+#~ msgid "English"
+#~ msgstr "अंग्रेजी"
