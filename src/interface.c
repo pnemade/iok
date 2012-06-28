@@ -167,7 +167,6 @@ GtkWidget *hbox1;
 GtkWidget *btn_reassign_reakey;
 GtkWidget *btn_cancel_reakey;
 
-GtkWidget *Write_Map;
 GtkWidget *lbl_wrmap1;
 GtkWidget *wrmap_entry;
 GtkWidget *btn_writemap;
@@ -189,6 +188,31 @@ char *row4 = "<zxcvbnm,./";
 gboolean enable_dnd=0;
 
 char *maplist[100];
+
+char *lc_code[][2] = {
+    {"as" ,  "Assamese"},
+    {"bn" ,  "Bengali"},
+    {"brx" , "Bodo"},
+    {"doi",  "Dogri"},
+    {"gu" ,  "Gujarati"},
+    {"hi" , "Hindi"},
+    {"kn" , "Kannada"},
+    {"kok" , "Konkani"},
+    {"ks" , "Kashmiri"},
+    {"mai", "Maithili"},
+    {"ml" , "Malayalam"},
+    {"mni", "Manipuri"},
+    {"mr" , "Marathi"},
+    {"ne", "Nepali"},
+    {"or" , "Oriya"},
+    {"pa" , "Panjabi"},
+    {"sa" , "Sanskrit"},
+    {"sat", "Santali"},
+    {"sd" , "Sindhi"},
+    {"ta" , "Tamil"},
+    {"te" , "Telugu"},
+    {NULL, NULL}
+};
 
 char *spl_sym[][2]= {
     {"apostrophe", "U0027"},
@@ -1731,7 +1755,12 @@ void get_mappings(char *mfile)
         }
         else
         {
-            strcpy(local,get_iso_code(langcode));
+            /* This if code added just to make sure custom saved hi-inscript2.mim when read local is set "" */
+            if(strlen(langcode)< 3)
+                strcpy(local,"");
+            else
+                strcpy(local,get_iso_code(langcode));
+
             if(strcmp(scriptcode,"inscript")==0 ) {
                 sprintf(mmfile,"%s-inscript",local);
                 scriptcode=NULL;
@@ -2357,7 +2386,7 @@ void add_mimfilelist()
                         llcnt++;
                     }
 
-                    maplist[mimcnt]= (char *) malloc(strlen(langname)+1);
+                    maplist[mimcnt]= (char *) malloc(strlen(mapname)+1);
                     strcpy(maplist[mimcnt],mapname);
 
                     gtk_combo_box_text_append_text ((GtkComboBoxText *)combo_mim, mapname);
@@ -2384,15 +2413,17 @@ void add_mimfilelist()
         while (cnt<n)
         {
             mimlen=strlen(namelist[cnt]->d_name);
-            if ((mimlen>=6) && (strstr(namelist[cnt]->d_name,".mim")!=NULL) && (namelist[cnt]->d_name[mimlen-1]=='m') && (strstr(namelist[cnt]->d_name,"inscript2")!=NULL))
-            {
-                strncpy(mimfile,namelist[cnt]->d_name,mimlen-4);
-                mimfile[mimlen-4]='\0';
-                maplist[mimcnt]= (char *) malloc(strlen(mimfile)+1);
-                strcpy(maplist[mimcnt],mimfile);
-                gtk_combo_box_text_append_text ((GtkComboBoxText *)combo_mim, mimfile);
-                mimcnt++;
-            }
+            /* Make sure we read only files with .mim extension and have valid filename. e.g. hi-inscript2.mim */
+            if ((mimlen>=17) && (strstr(namelist[cnt]->d_name,".mim")!=NULL))
+                if ((strstr(namelist[cnt]->d_name,"inscript")!=NULL) || (strstr(namelist[cnt]->d_name,"inscript2")!=NULL))
+                {
+                    strncpy(mimfile,namelist[cnt]->d_name,mimlen-4);
+                    mimfile[mimlen-4]='\0';
+                    maplist[mimcnt]= (char *) malloc(strlen(mimfile)+1);
+                    strcpy(maplist[mimcnt],mimfile);
+                    gtk_combo_box_text_append_text ((GtkComboBoxText *)combo_mim, mimfile);
+                    mimcnt++;
+                }
             free(namelist[cnt++]);
         }
         free(namelist);
@@ -2401,7 +2432,6 @@ void add_mimfilelist()
 
 void clear_mimfilelist()
 {
-
     for ( ii=0; ii<mimcnt; ii++)
         gtk_combo_box_text_remove((GtkComboBoxText *)combo_mim,ii);
     add_mimfilelist();
@@ -3224,11 +3254,11 @@ static void on_bt_reakey_clicked( GtkWidget *widget,
     Reassign_Key = gtk_window_new (GTK_WINDOW_TOPLEVEL);
     gtk_window_set_title (GTK_WINDOW (Reassign_Key), _("ReassignKey"));
 
-    vbox1 = gtk_vbox_new (FALSE, 0);
+    vbox1 = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
     gtk_widget_show (vbox1);
     gtk_container_add (GTK_CONTAINER (Reassign_Key), vbox1);
 
-    hbox2 = gtk_hbox_new (FALSE, 0);
+    hbox2 = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
     gtk_widget_show (hbox2);
     gtk_box_pack_start (GTK_BOX (vbox1), hbox2, TRUE, TRUE, 0);
 
@@ -3254,7 +3284,7 @@ static void on_bt_reakey_clicked( GtkWidget *widget,
     gtk_entry_set_invisible_char (GTK_ENTRY (reakeyb_entry), 8226);
     gtk_entry_set_width_chars (GTK_ENTRY (reakeyb_entry), 5);
 
-    hbox1 = gtk_hbox_new (FALSE, 0);
+    hbox1 = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
     gtk_widget_show (hbox1);
     gtk_box_pack_start (GTK_BOX (vbox1), hbox1, TRUE, TRUE, 0);
 
@@ -3360,23 +3390,45 @@ static void on_bt_swapkey_clicked( GtkWidget *widget,
     gtk_widget_destroy(swap_dialog);
 }
 
-static void on_btn_writemap_clicked(gchar *filenameprefix)
+static void on_btn_writemap_clicked(gchar *lcn,gchar *filenameprefix)
 {
-    char *current_mim,*lc,imname[256];
+    char *current_mim,imname[256];
     FILE *fpm;
-    char *home_dir,*langcode;
+    char *home_dir,*fnameprefix,*pre_token,*fname_print,*lang_print;
     char nfilepath[80],hdirpath[80];
     struct stat buf;
-    int ret=0;
+    int ret=0,j=0;
 
     home_dir=getenv("HOME");
 
     current_mim= gtk_combo_box_text_get_active_text((GtkComboBoxText *)combo_mim);
+    fnameprefix=(char *)malloc(30*sizeof(char));
+    memset(fnameprefix,'\0',30);
+    fname_print=(char *)malloc(30*sizeof(char));
+    memset(fname_print,'\0',30);
 
-    langcode=strtok(current_mim,"-");
+    strcpy(fname_print,filenameprefix);
+    if(strstr(filenameprefix,"-inscript.mim")!=NULL) {
+        pre_token=strtok(filenameprefix,"-");
+        pre_token=strtok(NULL,"-");
 
-    lc=get_iso_code(langcode);
-    sprintf(imname,"(input-method %s %s-inscript2)\n\n",lc,filenameprefix);
+        strcpy(fnameprefix,pre_token);
+        sprintf(imname,"(input-method %s %s-inscript)\n\n",lcn,fnameprefix);
+        sprintf(nfilepath,"%s/.m17n.d/%s-%s-inscript.mim",home_dir,lcn,fnameprefix);
+    }
+    else if(strstr(filenameprefix,"-inscript2.mim")!=NULL) {
+        pre_token=strtok(filenameprefix,"-");
+        pre_token=strtok(NULL,"-");
+
+        strcpy(fnameprefix,pre_token);
+        sprintf(imname,"(input-method %s %s-inscript2)\n\n",lcn,fnameprefix);
+        sprintf(nfilepath,"%s/.m17n.d/%s-%s-inscript2.mim",home_dir,lcn,fnameprefix);
+    }
+    else {
+        sprintf(imname,"(input-method %s %s-inscript2)\n\n",lcn,filenameprefix);
+        sprintf(nfilepath,"%s/.m17n.d/%s-inscript2.mim",home_dir,fnameprefix);
+    }
+
     strcpy(hdirpath,home_dir);
     strcat(hdirpath,"/.m17n.d/");
 
@@ -3389,10 +3441,18 @@ static void on_btn_writemap_clicked(gchar *filenameprefix)
 
     }
 
-    sprintf(nfilepath,"%s/.m17n.d/%s-%s-inscript2.mim",home_dir,lc,filenameprefix);
     nfilepath[strlen(nfilepath)]='\0';
     fpm = fopen(nfilepath, "w+");
 
+    fputs(";; ",fpm);
+    fputs(fname_print,fpm);
+    fputs(" -- ",fpm);
+    for (j=0; j<20; j++) {
+        if (strcmp(filenameprefix,lc_code[j][0])==0) {
+            fputs(lc_code[j][1],fpm);
+        }
+    }
+    fputs(" input method\n\n",fpm);
     fputs(imname,fpm);
     fputs("(description \"This is custom keyboard layout created by iok application.\")\n\n",fpm);
     if (strstr(current_mim,"as")!=NULL)
@@ -3475,7 +3535,6 @@ static void on_btn_writemap_clicked(gchar *filenameprefix)
     fputs("  (init\n",fpm);
     fputs("    (trans)))\n",fpm);
     fclose(fpm);
-    gtk_widget_hide(Write_Map);
 }
 
 void open_file(char *keymapname)
@@ -3556,9 +3615,9 @@ static void on_bt_opmap_clicked( GtkWidget *widget,
 static void on_bt_wrmap_clicked( GtkWidget *widget,
                                  gpointer   data )
 {
-    GtkWidget *dialog;
-    char *home_dir;
-    char sdirpath[80];
+    GtkWidget *dialog, *m_dia;
+    char *home_dir,*lc,*cur_mim,*find_lc;
+    char sdirpath[80],setfilename[80];
     struct stat buf;
     int ret=0;
 
@@ -3582,25 +3641,66 @@ static void on_bt_wrmap_clicked( GtkWidget *widget,
                                           NULL);
 
     gtk_file_chooser_set_current_folder( GTK_FILE_CHOOSER( dialog ) ,sdirpath);
-    GtkFileFilter *filter = gtk_file_filter_new();
-    gtk_file_filter_set_name(filter, "m17n Keymap file (*.mim)");
-    gtk_file_filter_add_pattern(filter, "*.mim");
-    g_object_set_data( G_OBJECT( filter ), "id", GINT_TO_POINTER( 0 ) );
-    gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(dialog), filter);
 
-    if (gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_ACCEPT)
+    cur_mim= gtk_combo_box_text_get_active_text((GtkComboBoxText *)combo_mim);
+
+    if(strstr(cur_mim,"xkb-")!=NULL)
     {
-        char *filename;
+        m_dia = gtk_message_dialog_new (GTK_WINDOW(IndicMapper),
+                                        GTK_DIALOG_DESTROY_WITH_PARENT,
+                                        GTK_MESSAGE_ERROR,
+                                        GTK_BUTTONS_CLOSE,
+                                        NULL);
+        gtk_message_dialog_set_markup (GTK_MESSAGE_DIALOG (m_dia),
+                                       "This application supports only for Inscript type keymaps therefore no custom xkb keymaps can be created.");
+        gtk_dialog_run (GTK_DIALOG (m_dia));
+        gtk_widget_destroy (m_dia);
 
-        filename = gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog));
-        gtk_widget_destroy (dialog);
 
-        on_btn_writemap_clicked (basename(filename));
-        g_free (filename);
     }
     else
     {
-        gtk_widget_destroy (dialog);
+        find_lc=strtok(cur_mim,"-");
+        lc=get_iso_code(find_lc);
+        sprintf(setfilename,"%s-custom-inscript2.mim",lc);
+
+        gtk_file_chooser_set_current_name (GTK_FILE_CHOOSER (dialog), setfilename);
+
+        GtkFileFilter *filter = gtk_file_filter_new();
+        gtk_file_filter_set_name(filter, "m17n Keymap file (*.mim)");
+        gtk_file_filter_add_pattern(filter, "*.mim");
+        g_object_set_data( G_OBJECT( filter ), "id", GINT_TO_POINTER( 0 ) );
+        gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(dialog), filter);
+
+        m_dia = gtk_message_dialog_new (GTK_WINDOW(IndicMapper),
+                                        GTK_DIALOG_DESTROY_WITH_PARENT,
+                                        GTK_MESSAGE_ERROR,
+                                        GTK_BUTTONS_CLOSE,
+                                        NULL);
+        gtk_message_dialog_set_markup (GTK_MESSAGE_DIALOG (m_dia),
+                                       "This application supports saving the inscript keymaps using filename as \"locale_code-custom_name-inscript2.mim\" only. If you are planning to change the default keymap name then use only this pattern.");
+
+        gtk_dialog_run (GTK_DIALOG (m_dia));
+        gtk_widget_destroy (m_dia);
+
+        if (gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_ACCEPT)
+        {
+            char *filename;
+
+            filename = gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog));
+            gtk_widget_destroy (dialog);
+
+            // ToDo: Write 2 hyphen validation in filename if sucess then call clicked
+            if(strstr(cur_mim,"xkb-")!=NULL)
+                on_btn_writemap_clicked ("xkb",basename(filename));
+            else
+                on_btn_writemap_clicked (lc,basename(filename));
+            g_free (filename);
+        }
+        else
+        {
+            gtk_widget_destroy (dialog);
+        }
     }
 }
 
@@ -10288,13 +10388,14 @@ create_IndicMapper (int argc, char **argv)
 
     }*/
 
-    vbox1 = gtk_vbox_new (FALSE, 0);
+    vbox1 = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
     gtk_widget_show (vbox1);
     gtk_container_add (GTK_CONTAINER (IndicMapper), vbox1);
     gtk_container_set_border_width (GTK_CONTAINER (vbox1), 3);
 
-    hbox6 = gtk_hbox_new (FALSE, 5);
+    hbox6 = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 5);
     gtk_widget_show (hbox6);
+    gtk_box_set_homogeneous(GTK_BOX (hbox6), TRUE);
     gtk_box_pack_start (GTK_BOX (vbox1), hbox6, TRUE, TRUE, 0);
     gtk_container_set_border_width (GTK_CONTAINER (hbox6), 2);
 
@@ -10401,8 +10502,9 @@ create_IndicMapper (int argc, char **argv)
     gtk_widget_show (help_item);
 
     /*Start row1 Esc,F1,F2,F3,F4,F5,F6,F7,F8,F9,F10,F11,F12,PrtSc,SLock,Pause */
-    hbox0 =gtk_hbox_new (FALSE, 5);
+    hbox0 =gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 5);
     gtk_widget_show (hbox0);
+    gtk_box_set_homogeneous(GTK_BOX (hbox0), TRUE);
     gtk_box_pack_start (GTK_BOX (vbox1), hbox0, TRUE, TRUE, 0);
     table0 = gtk_table_new( 1, 30, TRUE );
     gtk_container_add( GTK_CONTAINER( hbox0 ), table0 );
@@ -10490,8 +10592,9 @@ create_IndicMapper (int argc, char **argv)
     left = 0;
     top = 0;
 
-    hbox1 = gtk_hbox_new (FALSE, 5);
+    hbox1 = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 5);
     gtk_widget_show (hbox1);
+    gtk_box_set_homogeneous(GTK_BOX (hbox1), TRUE);
     gtk_box_pack_start (GTK_BOX (vbox1), hbox1, TRUE, TRUE, 0);
     gtk_container_set_border_width (GTK_CONTAINER (hbox1), 2);
     table1 = gtk_table_new( 1, 30, TRUE );
@@ -10584,8 +10687,9 @@ create_IndicMapper (int argc, char **argv)
 
     /*  second row              */
     left = 3;
-    hbox2 = gtk_hbox_new (FALSE, 5);
+    hbox2 = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 5);
     gtk_widget_show (hbox2);
+    gtk_box_set_homogeneous(GTK_BOX (hbox2), TRUE);
     gtk_box_pack_start (GTK_BOX (vbox1), hbox2, TRUE, TRUE, 0);
     gtk_container_set_border_width (GTK_CONTAINER (hbox2), 2);
     table2 = gtk_table_new( 1, 30, TRUE );
@@ -10675,8 +10779,9 @@ create_IndicMapper (int argc, char **argv)
 
     /* Third row */
     left = 4;
-    hbox3 = gtk_hbox_new (FALSE, 5);
+    hbox3 = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 5);
     gtk_widget_show (hbox3);
+    gtk_box_set_homogeneous(GTK_BOX (hbox3), TRUE);
     gtk_box_pack_start (GTK_BOX (vbox1), hbox3, TRUE, TRUE, 0);
     gtk_container_set_border_width (GTK_CONTAINER (hbox3), 2);
     table3 = gtk_table_new( 1, 30, TRUE );
@@ -10762,8 +10867,9 @@ create_IndicMapper (int argc, char **argv)
 
     /* Fourth Row */
     left = 5;
-    hbox4 = gtk_hbox_new (FALSE, 5);
+    hbox4 = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 5);
     gtk_widget_show (hbox4);
+    gtk_box_set_homogeneous(GTK_BOX (hbox4), TRUE);
     gtk_box_pack_start (GTK_BOX (vbox1), hbox4, TRUE, TRUE, 0);
     gtk_container_set_border_width (GTK_CONTAINER (hbox4), 2);
     table4 = gtk_table_new( 1, 30, TRUE );
@@ -10839,7 +10945,7 @@ create_IndicMapper (int argc, char **argv)
                       GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 0, 0 );
     gtk_widget_show (r_shift_btn);
 
-    hbox9 = gtk_hbox_new (FALSE, 0);
+    hbox9 = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
     gtk_widget_show (hbox9);
     gtk_box_pack_start (GTK_BOX (vbox1), hbox9, TRUE, TRUE, 0);
 

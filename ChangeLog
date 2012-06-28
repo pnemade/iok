@@ -1,3 +1,10 @@
+Release 2.1.3
+------------------
+- Fix rh#836198: Replace gtk deprecated calls in iok-2.1.2 source 
+- Fix rh#824106: Fix abrt by replacing langname with mapname
+- Fix rh#814570: Save File option should suggests a predefined file name format 
+- Fix rh#814524: iok does not fetch any .mim file name which does not contain "inscript2" word.
+
 Release 2.1.2
 -------------------
 - Remove strings "English" and "to English" from translations.
