@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok-ml\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-03-29 14:11+0530\n"
+"POT-Creation-Date: 2012-06-29 14:48+0530\n"
 "PO-Revision-Date: 2012-03-27 10:52+0530\n"
 "Last-Translator: Ani Peter <apeter@redhat.com>\n"
 "Language-Team: Malayalam <smc-discuss@googlegorups.com>\n"
@@ -21,140 +21,159 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
 
 #: ../iok.desktop.in.h:1
-msgid "Enter Indic characters with a virtual keyboard"
-msgstr "വിര്‍ച്ച്വല്‍ കീബോര്‍ഡ് ഉപയോഗിച്ചു് ഇന്‍ഡിക് അക്ഷരങ്ങള്‍ നല്‍കുക"
-
-#: ../iok.desktop.in.h:2
 msgid "Indic Onscreen Keyboard"
 msgstr "ഇന്‍ഡിക് ഓണ്‍സ്ക്രീന്‍ കീബോര്‍ഡ്"
 
-#: ../src/interface.c:3150
+#: ../iok.desktop.in.h:2
+msgid "Enter Indic characters with a virtual keyboard"
+msgstr "വിര്‍ച്ച്വല്‍ കീബോര്‍ഡ് ഉപയോഗിച്ചു് ഇന്‍ഡിക് അക്ഷരങ്ങള്‍ നല്‍കുക"
+
+#: ../src/interface.c:1987
+msgid ""
+"This keymap file does not map uniquely to a keyboard and therefore cannot be "
+"displayed correctly"
+msgstr ""
+
+#: ../src/interface.c:3180
 msgid "Select the language in which you want to write"
 msgstr "നിങ്ങള്‍ക്കു് എഴുതുവാനുള്ള ഭാഷ തെരഞ്ഞെടുക്കുക"
 
-#: ../src/interface.c:3152 ../src/interface.c:10848
+#: ../src/interface.c:3182 ../src/interface.c:10955
 msgid "Change to English Keyboard"
 msgstr "ഇംഗ്ലീഷ് കീബോര്‍ഡിലക്ക് മാറ്റുക"
 
-#: ../src/interface.c:3225
+#: ../src/interface.c:3255
 msgid "ReassignKey"
 msgstr "കീ വീണ്ടും നല്‍കുക"
 
-#: ../src/interface.c:3235
+#: ../src/interface.c:3265
 msgid "Reassign Keyvalue of Key"
 msgstr "വീണ്ടും നല്‍കിയ കീയുടെ കീമൂല്ല്യം"
 
-#: ../src/interface.c:3246
+#: ../src/interface.c:3276
 msgid "to another Key"
 msgstr "മറ്റൊരു കീയിലേക്ക്"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:3261 ../src/interface.c:10345
+#: ../src/interface.c:3291 ../src/interface.c:10447
 msgid "Reassign"
 msgstr "വീണ്ടും നല്‍കുക"
 
-#: ../src/interface.c:3265
+#: ../src/interface.c:3295
 msgid "Cancel"
 msgstr "റദ്ദാക്കുക"
 
-#: ../src/interface.c:3527
+#: ../src/interface.c:3586
 msgid "Open Keymap File"
 msgstr "കീമാപ്പ് ഫയല്‍ തുറക്കുക"
 
-#: ../src/interface.c:3577
+#: ../src/interface.c:3636
 msgid "Write to Keymap File"
 msgstr "കീമാപ്പ് ഫയലിലേക്കു് സൂക്ഷിക്കുക"
 
+#: ../src/interface.c:3655
+msgid ""
+"This application supports only for Inscript type keymaps therefore no custom "
+"xkb keymaps can be created."
+msgstr ""
+
+#: ../src/interface.c:3681
+msgid ""
+"This application supports saving the inscript keymaps using filename as "
+"\"locale_code-custom_name-inscript2.mim\" only. If you are planning to "
+"change the default keymap name then use only this pattern."
+msgstr ""
+
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:10305
+#: ../src/interface.c:10407
 msgid "Open"
 msgstr "തുറക്കുക"
 
-#: ../src/interface.c:10306
+#: ../src/interface.c:10408
 msgid "Open a Keymap that is not listed in a combobox"
 msgstr "കോംബോ ബോക്സില്‍ ലഭ്യമല്ലാത്ത ഒരു കീമാപ്പ് തുറക്കുക"
 
-#: ../src/interface.c:10308
+#: ../src/interface.c:10410
 msgid "Save"
 msgstr "സൂക്ഷിക്കുക"
 
-#: ../src/interface.c:10309
+#: ../src/interface.c:10411
 msgid "Save current state of loaded keymap to a new keymap"
 msgstr "നിലവില്‍ ലഭ്യമാക്കിയ കീമാപ്പിന്റെ അവസ്ഥ മറ്റൊരു പുതിയ കീമാപ്പിലേക്കു് സൂക്ഷിക്കുക"
 
-#: ../src/interface.c:10312
+#: ../src/interface.c:10414
 msgid "Quit"
 msgstr "പുറത്തു് കടക്കുക"
 
-#: ../src/interface.c:10314
+#: ../src/interface.c:10416
 msgid "Close iok application"
 msgstr "iok പ്രയോഗം അടയ്ക്കുക"
 
-#: ../src/interface.c:10347
+#: ../src/interface.c:10449
 msgid "Reassign key value of some key to some other key"
 msgstr "ഒരു കീയുടെ മൂല്ല്യം മറ്റൊരു കീയ്ക്കു് നല്‍കുക"
 
-#: ../src/interface.c:10349
+#: ../src/interface.c:10451
 msgid "Swap"
 msgstr "സ്വാപ്പ്"
 
-#: ../src/interface.c:10351
+#: ../src/interface.c:10453
 msgid "Swap key values between any 2 keys in loaded keymap"
 msgstr "ലഭ്യമാക്കിയ കീമാപ്പിലുള്ള ഏതെങ്കിലും രണ്ടു് കീകള്‍ തമ്മില്‍ മൂല്ല്യം സ്വാപ്പ് ചെയ്യുക"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:10371
+#: ../src/interface.c:10473
 msgid "About"
 msgstr "സംബന്ധിച്ചു്"
 
-#: ../src/interface.c:10373
+#: ../src/interface.c:10475
 msgid "About iok application"
 msgstr "iok പ്രയോഗം സംബന്ധിച്ചു്"
 
-#: ../src/interface.c:10389
+#: ../src/interface.c:10491
 msgid "Keymap"
 msgstr "കീമാപ്പ്"
 
-#: ../src/interface.c:10392
+#: ../src/interface.c:10494
 msgid "Keys"
 msgstr "കീകള്‍"
 
-#: ../src/interface.c:10395
+#: ../src/interface.c:10497
 msgid "Help"
 msgstr "സഹായം"
 
-#: ../src/interface.c:10578
+#: ../src/interface.c:10682
 msgid "Backspace"
 msgstr "Backspace"
 
-#: ../src/interface.c:10594
+#: ../src/interface.c:10699
 msgid "Tab"
 msgstr "Tab"
 
-#: ../src/interface.c:10686
+#: ../src/interface.c:10792
 msgid "Caps"
 msgstr "Caps"
 
-#: ../src/interface.c:10757
+#: ../src/interface.c:10863
 msgid "Enter"
 msgstr "Enter"
 
-#: ../src/interface.c:10772 ../src/interface.c:10837
+#: ../src/interface.c:10879 ../src/interface.c:10944
 msgid "Shift"
 msgstr "Shift"
 
-#: ../src/interface.c:10851
+#: ../src/interface.c:10958
 msgid "Space"
 msgstr "Space"
 
-#: ../src/interface.c:10858
+#: ../src/interface.c:10965
 msgid "Change to Extended layer Keyboard"
 msgstr "എക്സ്റ്റെന്റഡ് കീബോര്‍ഡിലേക്കു് മാറ്റുക"
 
-#: ../src/interface.c:10864
+#: ../src/interface.c:10971
 msgid ""
 "Select the language in which you want to write. This list contains keymaps "
 "in order as inscript then user defined then xkb and then any keymaps opened "
@@ -165,15 +184,15 @@ msgstr ""
 "പട്ടികയിലുള്ള കീമാപ്പുകള്‍."
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
-#: ../src/interface.c:12434
+#: ../src/interface.c:12541
 msgid "translator-credits"
 msgstr "അനി പീറ്റര്‍ < apeter@redhat.com>"
 
-#: ../src/interface.c:12440
+#: ../src/interface.c:12547
 msgid "iok"
 msgstr "iok"
 
-#: ../src/interface.c:12441
+#: ../src/interface.c:12548
 msgid "GPLv2 or later\n"
 msgstr "GPLv2 അല്ലെങ്കില്‍ ശേഷമുള്ള\n"
 
