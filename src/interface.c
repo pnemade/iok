@@ -205,7 +205,7 @@ char *lc_code[][2] = {
     {"mr" , "Marathi"},
     {"ne", "Nepali"},
     {"or" , "Oriya"},
-    {"pa" , "Panjabi"},
+    {"pa" , "Punjabi"},
     {"sa" , "Sanskrit"},
     {"sat", "Santali"},
     {"sd" , "Sindhi"},
@@ -3661,7 +3661,11 @@ static void on_bt_wrmap_clicked( GtkWidget *widget,
     else
     {
         find_lc=strtok(cur_mim,"-");
-        lc=get_iso_code(find_lc);
+        /*  tweak Punjabi lang code as its spelled as Panjabi in /usr/share/xml/iso-codes/iso_639_3.xml */
+        if(strcmp(find_lc,"Punjabi")==0)
+            lc=get_iso_code("Panjabi");
+        else
+            lc=get_iso_code(find_lc);
         sprintf(setfilename,"%s-custom-inscript2.mim",lc);
 
         gtk_file_chooser_set_current_name (GTK_FILE_CHOOSER (dialog), setfilename);
