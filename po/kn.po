@@ -1,22 +1,18 @@
-# translation of iok.trunk.kn.po to Kannada
-# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the PACKAGE package.
-#
-# Shankar Prasad <svenkate@redhat.com>, 2009, 2012.
+# shanky <shanky@fedoraproject.org>, 2012. #zanata
 msgid ""
 msgstr ""
-"Project-Id-Version: iok.trunk.kn\n"
+"Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2012-06-29 14:48+0530\n"
-"PO-Revision-Date: 2012-03-27 13:41+0530\n"
-"Last-Translator: s\n"
-"Language-Team: Kannada <en@li.org>\n"
-"Language: kn\n"
+"PO-Revision-Date: 2012-07-02 05:17-0400\n"
+"Last-Translator: shanky <shanky@fedoraproject.org>\n"
+"Language-Team: Kannada\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Lokalize 1.2\n"
-"Plural-Forms:  nplurals=2; plural=(n != 1);\n"
+"Language: kn\n"
+"Plural-Forms: nplurals=2; plural=(n!=1)\n"
+"X-Generator: Zanata 1.6.1\n"
 
 #: ../iok.desktop.in.h:1
 msgid "Indic Onscreen Keyboard"
@@ -28,9 +24,11 @@ msgstr "ವರ್ಚುವಲ್ ಕೀಲಿಮಣೆಯನ್ನು ಬಳಸ�
 
 #: ../src/interface.c:1987
 msgid ""
-"This keymap file does not map uniquely to a keyboard and therefore cannot be "
-"displayed correctly"
+"This keymap file does not map uniquely to a keyboard and therefore cannot be"
+" displayed correctly"
 msgstr ""
+"ಈ ಕೀಲಿನಕ್ಷೆ ಕಡತವು ಒಂದು ಕೀಲಮಣೆಗೆ ವಿಶಿಷ್ಟವಾಗಿ ಮ್ಯಾಪ್‌ ಮಾಡದೆ ಇರುವುದರಿಂದ ಇದನ್ನು "
+"ಸರಿಯಾಗಿ ತೋರಿಸಲು ಸಾಧ್ಯವಿರುವುದಿಲ್ಲ"
 
 #: ../src/interface.c:3180
 msgid "Select the language in which you want to write"
@@ -72,9 +70,11 @@ msgstr "ಕೀಲಿನಕ್ಷೆ ಕಡತಕ್ಕೆ ಬರೆ"
 
 #: ../src/interface.c:3655
 msgid ""
-"This application supports only for Inscript type keymaps therefore no custom "
-"xkb keymaps can be created."
+"This application supports only for Inscript type keymaps therefore no custom"
+" xkb keymaps can be created."
 msgstr ""
+"ಈ ಅನ್ವಯವು ಕೇವಲ ಇನ್‌ಸ್ಕ್ರಿಪ್ಟ್‍ ಬಗೆಯ ಕೀಲಿನಕ್ಷೆಗಳನ್ನು ಮಾತ್ರ ಬೆಂಬಲಿಸುತ್ತದೆ "
+"ಆದ್ದರಿಂದ ಯಾವುದೆ ಅಗತ್ಯಾನುಗುಣವಾದ xkb ಕೀಲಿನಕ್ಷೆಯನ್ನು ರಚಿಸಲು ಸಾಧ್ಯವಿರುವುದಿಲ್ಲ."
 
 #: ../src/interface.c:3681
 msgid ""
@@ -82,6 +82,10 @@ msgid ""
 "\"locale_code-custom_name-inscript2.mim\" only. If you are planning to "
 "change the default keymap name then use only this pattern."
 msgstr ""
+"ಈ ಅನ್ವಯವು ಇನ್‌ಸ್ಕ್ರಿಪ್ಟ್‍ ಕೀಲಿನಕ್ಷೆಗಳನ್ನು \"locale_code-custom_name-"
+"inscript2.mim\" ಎಂಬ ಬಗೆಯ ಕಡತದ ಹೆಸರಿನಿಂದ ಉಳಿಸುವುದನ್ನು ಮಾತ್ರ ಬೆಂಬಲಿಸುತ್ತದೆ. "
+"ನೀವು ಪೂರ್ವನಿಯೋಜಿತ ಕೀಲಿನಕ್ಷೆಯ ಹೆಸರನ್ನು ಬದಲಾಯಿಸಲು ಬಯಸಿದಲ್ಲಿ ಮಾತ್ರ ಈ "
+"ವಿನ್ಯಾಸವನ್ನು ಬಳಸಿ."
 
 #. Don't need to show menus
 #. Create the menu items
@@ -119,7 +123,8 @@ msgstr "ಸ್ವಾಪ್"
 
 #: ../src/interface.c:10453
 msgid "Swap key values between any 2 keys in loaded keymap"
-msgstr "ಲೋಡ್ ಮಾಡಲಾದ ಕೀಲಿನಕ್ಷೆಯಲ್ಲಿನ ಯಾವುದಾದರೂ ೨ ಕೀಲಿಗಳ ಕೀಲಿ ಮೌಲ್ಯಗಳ ನಡುವೆ ಬದಲಾಯಿಸಿ"
+msgstr ""
+"ಲೋಡ್ ಮಾಡಲಾದ ಕೀಲಿನಕ್ಷೆಯಲ್ಲಿನ ಯಾವುದಾದರೂ ೨ ಕೀಲಿಗಳ ಕೀಲಿ ಮೌಲ್ಯಗಳ ನಡುವೆ ಬದಲಾಯಿಸಿ"
 
 #. Don't need to show menus
 #. Create the menu items
@@ -169,7 +174,7 @@ msgstr "Space"
 
 #: ../src/interface.c:10965
 msgid "Change to Extended layer Keyboard"
-msgstr "ವಿಸ್ತರಿಸಿದ ಪದರ (ಎಕ್ಸ್‍ಟೆಂಡೆಂಡ್ ಲೇಯರ್) ಕೀಲಿಮಣೆಗೆ ಬದಲಾಯಿಸು"
+msgstr "ವಿಸ್ತೃತ ಪದರ ಕೀಲಿಮಣೆಗೆ ಬದಲಾಯಿಸಿ"
 
 #: ../src/interface.c:10971
 msgid ""
@@ -177,9 +182,9 @@ msgid ""
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
-"ಯಾವ ಭಾಷೆಯಲ್ಲಿ ನೀವು ಬರೆಯಲು ಬಯಸುತ್ತೀರೊ ಅದನ್ನು ಆಯ್ಕೆ ಮಾಡಿ. ಈ ಪಟ್ಟಿಯಲ್ಲಿನ ಕೀಲಿನಕ್ಷೆಗಳ "
-"ಅನುಕ್ರಮವು ಹೀಗಿರುತ್ತದೆ: inscript ನಂತರ ಬಳಕೆದಾರರಿಂದ ಸೂಚಿತಗೊಂಡಿದ್ದು ಆಮೇಲೆ xkb ಹಾಗು "
-"ತದನಂತರ ತೆರೆಯಲಾಗಿರುವ ಪೂರ್ವನಿಯೋಜಿತವಾಗಿರದ ಕೀಲಿನಕ್ಷೆ ಇರುತ್ತದೆ"
+"ಯಾವ ಭಾಷೆಯಲ್ಲಿ ನೀವು ಬರೆಯಲು ಬಯಸುತ್ತೀರೊ ಅದನ್ನು ಆಯ್ಕೆ ಮಾಡಿ. ಈ ಪಟ್ಟಿಯಲ್ಲಿನ "
+"ಕೀಲಿನಕ್ಷೆಗಳ ಅನುಕ್ರಮವು ಹೀಗಿರುತ್ತದೆ: inscript ನಂತರ ಬಳಕೆದಾರರಿಂದ ಸೂಚಿತಗೊಂಡಿದ್ದು "
+"ಆಮೇಲೆ xkb ಹಾಗು ತದನಂತರ ತೆರೆಯಲಾಗಿರುವ ಪೂರ್ವನಿಯೋಜಿತವಾಗಿರದ ಕೀಲಿನಕ್ಷೆ ಇರುತ್ತದೆ"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
 #: ../src/interface.c:12541
@@ -198,9 +203,3 @@ msgstr "GPLv2 ಅಥವ ನಂತರದ\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "ಪಿಕ್ಸ್‌ಮ್ಯಾಪ್ ಕಡತವು ಕಂಡುಬಂದಿಲ್ಲ: %s"
-
-#~ msgid "to English"
-#~ msgstr "ಇಂಗ್ಲೀಷಿಗೆ"
-
-#~ msgid "English"
-#~ msgstr "ಇಂಗ್ಲಿಷ್"

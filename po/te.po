@@ -1,24 +1,18 @@
-# translation of iok.trunk.te.po to Telugu
-# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the PACKAGE package.
-#
-# Krishna Babu K <kkrothap@redhat.com>, 2009, 2012.
+# kkrothap <kkrothap@fedoraproject.org>, 2012. #zanata
 msgid ""
 msgstr ""
-"Project-Id-Version: iok.trunk.te\n"
+"Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2012-06-29 14:48+0530\n"
-"PO-Revision-Date: 2012-03-27 14:14+0530\n"
-"Last-Translator: Krishnababu Krothapalli <kkrothap@redhat.com>\n"
-"Language-Team: Telugu <en@li.org>\n"
-"Language: te\n"
+"PO-Revision-Date: 2012-07-05 04:11-0400\n"
+"Last-Translator: kkrothap <kkrothap@fedoraproject.org>\n"
+"Language-Team: Telugu\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Lokalize 1.4\n"
-"Plural-Forms: nplurals=2; plural=(n!=1);\n"
-"\n"
-"\n"
+"Language: te\n"
+"Plural-Forms: nplurals=2; plural=(n != 1)\n"
+"X-Generator: Zanata 1.6.1\n"
 
 #: ../iok.desktop.in.h:1
 msgid "Indic Onscreen Keyboard"
@@ -30,9 +24,10 @@ msgstr "వర్చ్యువల్ కీబోర్డుతో యిం�
 
 #: ../src/interface.c:1987
 msgid ""
-"This keymap file does not map uniquely to a keyboard and therefore cannot be "
-"displayed correctly"
+"This keymap file does not map uniquely to a keyboard and therefore cannot be"
+" displayed correctly"
 msgstr ""
+"ఈ కీమాప్ ఫైలు యూనిక్‌గా కీబోర్డునకు మాప్ కాలేదు కనుక సరిగా ప్రదర్శించబడలేదు"
 
 #: ../src/interface.c:3180
 msgid "Select the language in which you want to write"
@@ -40,7 +35,7 @@ msgstr "మీరు ఏ భాషనందు వ్రాయాలని అ�
 
 #: ../src/interface.c:3182 ../src/interface.c:10955
 msgid "Change to English Keyboard"
-msgstr "ఆంగ్ల కీబోర్డునకు మారుము"
+msgstr "ఇంగ్లీషు కీబోర్డునకు మారుము"
 
 #: ../src/interface.c:3255
 msgid "ReassignKey"
@@ -74,9 +69,11 @@ msgstr "కీమాప్ దస్త్రమునకు వ్రాయు�
 
 #: ../src/interface.c:3655
 msgid ""
-"This application supports only for Inscript type keymaps therefore no custom "
-"xkb keymaps can be created."
+"This application supports only for Inscript type keymaps therefore no custom"
+" xkb keymaps can be created."
 msgstr ""
+"ఈ అనువర్తనం ఇన్‌స్క్రిప్ట్ రకపు కీమాప్స్ కొరకు మాత్రమే తోడ్పాటునిచ్చును కనుక"
+" మలచుకొనిన xkb కీమాప్స్ సృష్టించబడలేదు."
 
 #: ../src/interface.c:3681
 msgid ""
@@ -84,6 +81,9 @@ msgid ""
 "\"locale_code-custom_name-inscript2.mim\" only. If you are planning to "
 "change the default keymap name then use only this pattern."
 msgstr ""
+"ఈ అనువర్తనము అనునది యిన్‌స్క్రిప్ట్ కీమాప్సును \"locale_code-custom_name-"
+"inscript2.mim\" పేరుతో మాత్రమే దాయుటకు తోడ్పాటునిస్తుంది. మీరు అప్రమే కీమాప్"
+" పేరును మార్చవలెనని అనుకుంటే యీ తీరునే వుపయోగించండి."
 
 #. Don't need to show menus
 #. Create the menu items
@@ -171,7 +171,7 @@ msgstr "Space"
 
 #: ../src/interface.c:10965
 msgid "Change to Extended layer Keyboard"
-msgstr "విస్తరిత లేయర్ కీబోర్డ్ కు మారుము"
+msgstr "విస్తరిత లేయర్ కీబోర్డునకు మారు"
 
 #: ../src/interface.c:10971
 msgid ""
@@ -179,8 +179,9 @@ msgid ""
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
-"మీరు వ్రాయాలని అనుకొనుచున్న భాషను యెంపికచేయుము. ఈ జాబితా కీ మాప్‌లను ఈ క్రమంలో కలిగివుంటుంది "
-"inscript తరువాత వినియోగదారి మలచిన తరువాత xkb తరువాత అప్రమేయంగా జాబితాకాక తెరువబడిన కీమాప్‌లు"
+"మీరు వ్రాయాలని అనుకొనుచున్న భాషను యెంపికచేయుము. ఈ జాబితా కీ మాప్‌లను ఈ "
+"క్రమంలో కలిగివుంటుంది inscript తరువాత వినియోగదారి మలచిన తరువాత xkb తరువాత "
+"అప్రమేయంగా జాబితాకాక తెరువబడిన కీమాప్‌లు"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
 #: ../src/interface.c:12541
@@ -199,9 +200,3 @@ msgstr "GPLv2 లేదా తరువాతి\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "pixmap దస్త్రమును కనుగొనలేక పోయింది: %s"
-
-#~ msgid "to English"
-#~ msgstr "ఆంగ్లము కు"
-
-#~ msgid "English"
-#~ msgstr "ఆంగ్లము"

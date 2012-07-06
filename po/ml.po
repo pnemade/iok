@@ -1,24 +1,18 @@
-# translation of iok-ml.po to Malayalam
-# translation of iok.trunk.ml.po to
-# translation of iok.trunk.iok.ml.po to
-# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the PACKAGE package.
-#
-# Ani Peter <apeter@redhat.com>, 2012.
+# anipeter <anipeter@fedoraproject.org>, 2012. #zanata
 msgid ""
 msgstr ""
-"Project-Id-Version: iok-ml\n"
+"Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2012-06-29 14:48+0530\n"
-"PO-Revision-Date: 2012-03-27 10:52+0530\n"
-"Last-Translator: Ani Peter <apeter@redhat.com>\n"
-"Language-Team: Malayalam <smc-discuss@googlegorups.com>\n"
-"Language: \n"
+"PO-Revision-Date: 2012-07-02 04:26-0400\n"
+"Last-Translator: anipeter <anipeter@fedoraproject.org>\n"
+"Language-Team: Malayalam\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: KBabel 1.11.4\n"
-"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+"Language: ml\n"
+"Plural-Forms: nplurals=2; plural=(n != 1)\n"
+"X-Generator: Zanata 1.6.1\n"
 
 #: ../iok.desktop.in.h:1
 msgid "Indic Onscreen Keyboard"
@@ -30,9 +24,11 @@ msgstr "വിര്‍ച്ച്വല്‍ കീബോര്‍ഡ് ഉ�
 
 #: ../src/interface.c:1987
 msgid ""
-"This keymap file does not map uniquely to a keyboard and therefore cannot be "
-"displayed correctly"
+"This keymap file does not map uniquely to a keyboard and therefore cannot be"
+" displayed correctly"
 msgstr ""
+"ഈ കീമാപ്പ് ഫയര്‍ ഒരു കീബോര്‍ഡുമായി ചേരുന്നില്ല അതിനാല്‍ ശരിയായി "
+"പ്രദര്‍ശിപ്പിയ്ക്കുവാന്‍ സാധ്യമല്ല."
 
 #: ../src/interface.c:3180
 msgid "Select the language in which you want to write"
@@ -74,9 +70,12 @@ msgstr "കീമാപ്പ് ഫയലിലേക്കു് സൂക്�
 
 #: ../src/interface.c:3655
 msgid ""
-"This application supports only for Inscript type keymaps therefore no custom "
-"xkb keymaps can be created."
+"This application supports only for Inscript type keymaps therefore no custom"
+" xkb keymaps can be created."
 msgstr ""
+"ഈ പ്രയോഗം ഇന്‍സ്ക്രിപ്റ്റ് തരത്തിലുള്ള കീമാപ്പുകള്‍ക്കു് മാത്രം പിന്തുണ "
+"ലഭ്യമാക്കുന്നു. അതിനാല്‍, നിങ്ങള്‍ക്കിഷ്ടമുള്ള രീതിയില്‍ xkb കീമാപ്പുകള്‍ "
+"തയ്യാറാക്കുവാന്‍ സാധ്യമല്ല."
 
 #: ../src/interface.c:3681
 msgid ""
@@ -84,6 +83,10 @@ msgid ""
 "\"locale_code-custom_name-inscript2.mim\" only. If you are planning to "
 "change the default keymap name then use only this pattern."
 msgstr ""
+"ഈ പ്രയോഗത്തില്‍ നിങ്ങള്‍ക്കു് ഇന്‍സ്ക്രിപ്റ്റ് കീമാപ്പുകള്‍ \"locale_code-"
+"custom_name-inscript2.mim\" എന്ന പേരില്‍ മാത്രമേ സൂക്ഷിയ്ക്കുവാന്‍ "
+"സാധ്യമാകൂ. സ്വതവേയുള്ള കീമാപ്പ് നാമം നിങ്ങള്‍ക്കു് മാറ്റണമെങ്കില്‍, ഈ മാതൃക "
+"മാത്രം ഉപയോഗിയ്ക്കുക."
 
 #. Don't need to show menus
 #. Create the menu items
@@ -101,7 +104,9 @@ msgstr "സൂക്ഷിക്കുക"
 
 #: ../src/interface.c:10411
 msgid "Save current state of loaded keymap to a new keymap"
-msgstr "നിലവില്‍ ലഭ്യമാക്കിയ കീമാപ്പിന്റെ അവസ്ഥ മറ്റൊരു പുതിയ കീമാപ്പിലേക്കു് സൂക്ഷിക്കുക"
+msgstr ""
+"നിലവില്‍ ലഭ്യമാക്കിയ കീമാപ്പിന്റെ അവസ്ഥ മറ്റൊരു പുതിയ കീമാപ്പിലേക്കു് "
+"സൂക്ഷിക്കുക"
 
 #: ../src/interface.c:10414
 msgid "Quit"
@@ -121,7 +126,9 @@ msgstr "സ്വാപ്പ്"
 
 #: ../src/interface.c:10453
 msgid "Swap key values between any 2 keys in loaded keymap"
-msgstr "ലഭ്യമാക്കിയ കീമാപ്പിലുള്ള ഏതെങ്കിലും രണ്ടു് കീകള്‍ തമ്മില്‍ മൂല്ല്യം സ്വാപ്പ് ചെയ്യുക"
+msgstr ""
+"ലഭ്യമാക്കിയ കീമാപ്പിലുള്ള ഏതെങ്കിലും രണ്ടു് കീകള്‍ തമ്മില്‍ മൂല്ല്യം "
+"സ്വാപ്പ് ചെയ്യുക"
 
 #. Don't need to show menus
 #. Create the menu items
@@ -171,7 +178,7 @@ msgstr "Space"
 
 #: ../src/interface.c:10965
 msgid "Change to Extended layer Keyboard"
-msgstr "എക്സ്റ്റെന്റഡ് കീബോര്‍ഡിലേക്കു് മാറ്റുക"
+msgstr "എക്സ്റ്റെന്‍ഡഡ് ലേയര്‍ കീബോര്‍ഡ് ആയി മാറ്റുക"
 
 #: ../src/interface.c:10971
 msgid ""
@@ -179,9 +186,9 @@ msgid ""
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
-"എഴുതുവാനുള്ള ഭാഷ തെരഞ്ഞെടുക്കുക. ഇന്‍സ്ക്രിപ്റ്റ്, ഉപയോക്താവു് സജ്ജമാക്കിയവ, xkb, സ്വതവേ "
-"വ്യക്തമാക്കിയിട്ടില്ലാത്തതും തുറന്നിട്ടുമുള്ള ഏതെങ്കിലും കീമാപ്പുകള്‍ എന്നിങ്ങനെയുള്ള ക്രമത്തിലാണു് "
-"പട്ടികയിലുള്ള കീമാപ്പുകള്‍."
+"എഴുതുവാനുള്ള ഭാഷ തെരഞ്ഞെടുക്കുക. ഇന്‍സ്ക്രിപ്റ്റ്, ഉപയോക്താവു് സജ്ജമാക്കിയവ,"
+" xkb, സ്വതവേ വ്യക്തമാക്കിയിട്ടില്ലാത്തതും തുറന്നിട്ടുമുള്ള ഏതെങ്കിലും "
+"കീമാപ്പുകള്‍ എന്നിങ്ങനെയുള്ള ക്രമത്തിലാണു് പട്ടികയിലുള്ള കീമാപ്പുകള്‍."
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
 #: ../src/interface.c:12541
@@ -200,9 +207,3 @@ msgstr "GPLv2 അല്ലെങ്കില്‍ ശേഷമുള്ള\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "pixmap ഫയല്‍ ലഭ്യമാക്കുവാന്‍ സാധ്യമായില്ല: %s"
-
-#~ msgid "to English"
-#~ msgstr "ഇംഗ്ലീഷിലേക്കു്"
-
-#~ msgid "English"
-#~ msgstr "ഇംഗ്ലീഷ്"

@@ -5,20 +5,21 @@
 # Amanpreet Singh Alam <aalam@users.sf.net>, 2009.
 # A S Alam <aalam@users.sf.net>, 2009, 2012.
 # A S Alam <apreet.alam@gmail.com>, 2011.
+# jassy <jassy@fedoraproject.org>, 2012. #zanata
 msgid ""
 msgstr ""
 "Project-Id-Version: fedorahosted-org-svn-iok-po-iok.pot\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2012-06-29 14:48+0530\n"
-"PO-Revision-Date: 2012-03-20 10:08+0530\n"
-"Last-Translator: A S Alam <aalam@users.sf.net>\n"
+"PO-Revision-Date: 2012-07-03 03:29-0400\n"
+"Last-Translator: jassy <jassy@fedoraproject.org>\n"
 "Language-Team: punjabi-users@lists.sf.net\n"
-"Language: pa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Language: pa\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Virtaal 0.7.1\n"
+"X-Generator: Zanata 1.6.1\n"
 
 #: ../iok.desktop.in.h:1
 msgid "Indic Onscreen Keyboard"
@@ -30,9 +31,11 @@ msgstr "ਵੁਰਚੁਅਲ ਕੀਬੋਰਡ ਨਾਲ ਭਾਰਤੀ ਅ�
 
 #: ../src/interface.c:1987
 msgid ""
-"This keymap file does not map uniquely to a keyboard and therefore cannot be "
-"displayed correctly"
+"This keymap file does not map uniquely to a keyboard and therefore cannot be"
+" displayed correctly"
 msgstr ""
+"ਇਹ ਕੀਮੈਪ ਫਾਇਲ ਵੱਖਰੇ ਤੌਰ ਤੇ ਕੀਬੋਰਡ ਨਾਲ ਮੈਪ ਨਹੀਂ ਕਰਦੀ ਅਤੇ ਇਸਲਈ ਠੀਕ ਤਰਾਂ ਵੇਖਾਈ "
+"ਨਹੀਂ ਜਾ ਸਕਦੀ"
 
 #: ../src/interface.c:3180
 msgid "Select the language in which you want to write"
@@ -74,9 +77,11 @@ msgstr "ਕੀਮੈਪ ਫਾਇਲ ਲਿਖੋ"
 
 #: ../src/interface.c:3655
 msgid ""
-"This application supports only for Inscript type keymaps therefore no custom "
-"xkb keymaps can be created."
+"This application supports only for Inscript type keymaps therefore no custom"
+" xkb keymaps can be created."
 msgstr ""
+"ਇਹ ਐਪਲੀਕੇਸ਼ਨ ਸਿਰਫ ਇੰਸਕਰਿਪਟ ਕਿਸਮ ਦੇ ਕੀਮੈਪਾਂ ਨੂੰ ਸਹਿਯੋਗੀ ਦਿੰਦੀ ਹੈ ਇਸਲਈ ਕੋਈ "
+"ਮਨਪਸੰਦ xkb ਕੀਮੈਪ ਨਹੀਂ ਬਣਾਇਆ ਜਾ ਸਕਦਾ।"
 
 #: ../src/interface.c:3681
 msgid ""
@@ -84,6 +89,9 @@ msgid ""
 "\"locale_code-custom_name-inscript2.mim\" only. If you are planning to "
 "change the default keymap name then use only this pattern."
 msgstr ""
+"ਇਹ ਐਪਲੀਕੇਸ਼ਨ ਸਿਰਫ ਇੰਸਕਰਿਪਟ ਕੀਮੈਪ ਨੂੰ \"locale_code-custom_name-"
+"inscript2.mim\" ਵਾਂਗ ਫਾਇਲ ਨਾ ਨਾਲ ਸੰਭਾਲਣ ਲਈ ਸਹਿਯੋਗੀ ਦਿੰਦੀ ਹੈ। ਜੇ ਤੁਸੀਂ ਮੂਲ "
+"ਕੀਮੈਪ ਨਾਂ ਨੂੰ ਤਬਦੀਲ ਕਰਨ ਬਾਰੇ ਸੋਚਦੇ ਹੋ ਤਾਂ ਸਿਰਫ ਏਹੀ ਨਮੂਨਾ ਵਰਤੋ।"
 
 #. Don't need to show menus
 #. Create the menu items
@@ -179,8 +187,9 @@ msgid ""
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
-"ਭਾਸ਼ਾ ਚੁਣੋ, ਜੋ ਕਿ ਤੁਸੀਂ ਲਿਖਣੀ ਚਾਹੁੰਦੇ ਹੋ। ਇਹ ਸੂਚੀ ਵਿੱਚ ਕੀਮੈਪ ਉਸ ਕ੍ਰਮ ਵਿੱਚ ਹਨ, ਇੰਸਕ੍ਰਿਪਟ "
-"ਪਹਿਲਾਂ, ਫੇਰ ਯੂਜ਼ਰ ਵਲੋਂ ਦਿੱਤੇ, ਫੇਰ xkb ਅਤੇ ਤਦ ਹੋਰ ਕੋਈ ਵੀ ਕੀਮੈਪ, ਜੋ ਡਿਫਾਲਟ ਨਹੀਂ ਖੋਲ੍ਹੇ ਜਾਂਦੇ।"
+"ਭਾਸ਼ਾ ਚੁਣੋ, ਜੋ ਕਿ ਤੁਸੀਂ ਲਿਖਣੀ ਚਾਹੁੰਦੇ ਹੋ। ਇਹ ਸੂਚੀ ਵਿੱਚ ਕੀਮੈਪ ਉਸ ਕ੍ਰਮ ਵਿੱਚ "
+"ਹਨ, ਇੰਸਕ੍ਰਿਪਟ ਪਹਿਲਾਂ, ਫੇਰ ਯੂਜ਼ਰ ਵਲੋਂ ਦਿੱਤੇ, ਫੇਰ xkb ਅਤੇ ਤਦ ਹੋਰ ਕੋਈ ਵੀ ਕੀਮੈਪ,"
+" ਜੋ ਡਿਫਾਲਟ ਨਹੀਂ ਖੋਲ੍ਹੇ ਜਾਂਦੇ।"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
 #: ../src/interface.c:12541
@@ -202,9 +211,3 @@ msgstr "GPLv2 ਜਾਂ ਨਵਾਂ\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "pixmap ਫਾਈਲ: %s ਨਹੀਂ ਲੱਭ ਸਕੀ ਹੈ"
-
-#~ msgid "to English"
-#~ msgstr "ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ"
-
-#~ msgid "English"
-#~ msgstr "ਅੰਗਰੇਜ਼ੀ"

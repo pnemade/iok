@@ -1,24 +1,18 @@
-# SOME DESCRIPTIVE TITLE.
-# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the PACKAGE package.
-#
-# Translators:
-# Sandeep Shedmake <sandeep.shedmake@gmail.com>, 2009.
-# sandeeps <sshedmak@redhat.com>, 2011, 2012.
+# sandeeps <sandeeps@fedoraproject.org>, 2012. #zanata
 msgid ""
 msgstr ""
-"Project-Id-Version: fedorahosted-org-svn-iok-po-iok.pot\n"
+"Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2012-06-29 14:48+0530\n"
-"PO-Revision-Date: 2012-03-20 07:14+0000\n"
-"Last-Translator: sandeeps <sshedmak@redhat.com>\n"
-"Language-Team: Marathi (http://www.transifex.net/projects/p/fedorahosted-org-"
-"svn-iok-po-io/team/mr/)\n"
-"Language: mr\n"
+"PO-Revision-Date: 2012-07-01 11:38-0400\n"
+"Last-Translator: sandeeps <sandeeps@fedoraproject.org>\n"
+"Language-Team: Marathi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Language: mr\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
+"X-Generator: Zanata 1.6.1\n"
 
 #: ../iok.desktop.in.h:1
 msgid "Indic Onscreen Keyboard"
@@ -30,9 +24,11 @@ msgstr "आभासी कळफलकसह इंडिक अक्षर �
 
 #: ../src/interface.c:1987
 msgid ""
-"This keymap file does not map uniquely to a keyboard and therefore cannot be "
-"displayed correctly"
+"This keymap file does not map uniquely to a keyboard and therefore cannot be"
+" displayed correctly"
 msgstr ""
+"हि किमॅप फाइल एकमेवरित्या किबोर्डशी जुळली नाही व म्हणूनच त्यास योग्यरित्या "
+"दाखवणे शक्य नाही"
 
 #: ../src/interface.c:3180
 msgid "Select the language in which you want to write"
@@ -74,9 +70,11 @@ msgstr "किमॅप फाइल करीता लिहा"
 
 #: ../src/interface.c:3655
 msgid ""
-"This application supports only for Inscript type keymaps therefore no custom "
-"xkb keymaps can be created."
+"This application supports only for Inscript type keymaps therefore no custom"
+" xkb keymaps can be created."
 msgstr ""
+"हे ॲप्लिकेशन फक्त इंस्क्रिप्ट किमॅपला समर्थन पुरवते व म्हणूनच पसंतीचे xkb "
+"किमॅप्सचे निर्माण शक्य नाही."
 
 #: ../src/interface.c:3681
 msgid ""
@@ -84,6 +82,9 @@ msgid ""
 "\"locale_code-custom_name-inscript2.mim\" only. If you are planning to "
 "change the default keymap name then use only this pattern."
 msgstr ""
+"हे ॲप्लिकेशन \"locale_code-custom_name-inscript2.mim\" प्रकारच्या "
+"फाइलकरीताच, इंस्क्रिप्ट फाइल म्हणून साठवण्यास समर्थन पुरवते. पूर्वनिर्धारित "
+"किमॅप नाव बदलायचे असल्यावरच या रचनेचा वापर करा."
 
 #. Don't need to show menus
 #. Create the menu items
@@ -121,7 +122,8 @@ msgstr "स्वॅप करा"
 
 #: ../src/interface.c:10453
 msgid "Swap key values between any 2 keys in loaded keymap"
-msgstr "दाखल केलेले किमॅप अंतर्गत कुठल्याही 2 किज् अंतर्गत कि मूल्य अदला बदल करा"
+msgstr ""
+"दाखल केलेले किमॅप अंतर्गत कुठल्याही 2 किज् अंतर्गत कि मूल्य अदला बदल करा"
 
 #. Don't need to show menus
 #. Create the menu items
@@ -171,7 +173,7 @@ msgstr "स्पेस"
 
 #: ../src/interface.c:10965
 msgid "Change to Extended layer Keyboard"
-msgstr "एक्सटेंडेड लेयर कळफलकाचा वापर करा"
+msgstr "एक्सटेंडेड लेअर किबोर्डचा वापर करा"
 
 #: ../src/interface.c:10971
 msgid ""
@@ -179,8 +181,9 @@ msgid ""
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
-"लिहण्याकरीता भाषा निवडा. या यादीत किमॅप इनस्क्रिप्टच्या क्रमवारी नुरूप, नंतर वापरकर्ता "
-"द्वारे निश्चित, त्यानंतर xkb व शेवटी कुठलिही मुलभूत स्वरूपी यादीत न दर्शवलेल्या किमॅप नुरूप"
+"लिहण्याकरीता भाषा निवडा. या यादीत किमॅप इनस्क्रिप्टच्या क्रमवारी नुरूप, नंतर"
+" वापरकर्ता द्वारे निश्चित, त्यानंतर xkb व शेवटी कुठलिही मुलभूत स्वरूपी यादीत"
+" न दर्शवलेल्या किमॅप नुरूप"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
 #: ../src/interface.c:12541
@@ -199,9 +202,3 @@ msgstr "GPLv2 किंवा पुढिल\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "pixmap फाइल आढळले नाही: %s"
-
-#~ msgid "to English"
-#~ msgstr "इंग्रजीत"
-
-#~ msgid "English"
-#~ msgstr "इंग्रजी"

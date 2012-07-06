@@ -1,22 +1,18 @@
-# translation of iok.po to Gujarati
-# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the PACKAGE package.
-#
-# Sweta Kothari <swkothar@redhat.com>, 2009, 2010, 2012.
+# swkothar <swkothar@redhat.com>, 2012. #zanata
 msgid ""
 msgstr ""
-"Project-Id-Version: iok\n"
+"Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2012-06-29 14:48+0530\n"
-"PO-Revision-Date: 2012-03-27 10:56+0530\n"
-"Last-Translator: \n"
-"Language-Team: American English <kde-i18n-doc@kde.org>\n"
-"Language: \n"
+"PO-Revision-Date: 2012-07-05 04:11-0400\n"
+"Last-Translator: swkothar <swkothar@redhat.com>\n"
+"Language-Team: Gujarati\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Lokalize 1.0\n"
-"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+"Language: gu\n"
+"Plural-Forms: nplurals=2; plural=(n != 1)\n"
+"X-Generator: Zanata 1.6.1\n"
 
 #: ../iok.desktop.in.h:1
 msgid "Indic Onscreen Keyboard"
@@ -28,9 +24,11 @@ msgstr "વર્ચ્યુઅલ કિબોર્ડ સાથે ભાર
 
 #: ../src/interface.c:1987
 msgid ""
-"This keymap file does not map uniquely to a keyboard and therefore cannot be "
-"displayed correctly"
+"This keymap file does not map uniquely to a keyboard and therefore cannot be"
+" displayed correctly"
 msgstr ""
+"આ કીમેપ ફાઇલ કિબોર્ડમાં બંધબેસતી નથી અને માટે તે યોગ્ય રીતે દર્શાવી શકાતુ "
+"નથી"
 
 #: ../src/interface.c:3180
 msgid "Select the language in which you want to write"
@@ -72,9 +70,11 @@ msgstr "કિમેપ ફાઇલમાં લખો"
 
 #: ../src/interface.c:3655
 msgid ""
-"This application supports only for Inscript type keymaps therefore no custom "
-"xkb keymaps can be created."
+"This application supports only for Inscript type keymaps therefore no custom"
+" xkb keymaps can be created."
 msgstr ""
+"આ કાર્યક્રમ Inscript પ્રકારનાં કિમેપને પણ આધાર આપે છે માટે વૈવિધ્ય xkb "
+"કીમેપને બનાવી શકાય છે."
 
 #: ../src/interface.c:3681
 msgid ""
@@ -82,6 +82,9 @@ msgid ""
 "\"locale_code-custom_name-inscript2.mim\" only. If you are planning to "
 "change the default keymap name then use only this pattern."
 msgstr ""
+"આ કાર્યક્રમ \"locale_code-custom_name-inscript2.mim\" તરીકે ફાઇલનામની મદદથી "
+"inscript  કીમેપને સંગ્રહવા આધાર આપે છે. જો તમે મૂળભૂત કીમેપને બદલવા પ્લાન "
+"કરી રહ્યા હોય પછી આ ભાતને વાપરો."
 
 #. Don't need to show menus
 #. Create the menu items
@@ -169,7 +172,7 @@ msgstr "જગ્યા"
 
 #: ../src/interface.c:10965
 msgid "Change to Extended layer Keyboard"
-msgstr "વિસ્તૃત લેયર કિબોર્ડને બદલો"
+msgstr "વિસ્તરેલ લેયર કિબોર્ડને બદલો"
 
 #: ../src/interface.c:10971
 msgid ""
@@ -177,8 +180,9 @@ msgid ""
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
-"જે તમે લખવા માંગો છો તે ભાષાને પસંદ કરો. આ યાદી એ ઇનસ્ક્રિપ્ટ પછી વ્યાખ્યાયિત થયેલ "
-"વપરાશકર્તા અને પછી ખોલેલ કોઇપણ કીમેપો તરીકે ક્રમમાં કીમેપોને સમાવે છે"
+"જે તમે લખવા માંગો છો તે ભાષાને પસંદ કરો. આ યાદી એ ઇનસ્ક્રિપ્ટ પછી "
+"વ્યાખ્યાયિત થયેલ વપરાશકર્તા અને પછી ખોલેલ કોઇપણ કીમેપો તરીકે ક્રમમાં "
+"કીમેપોને સમાવે છે"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
 #: ../src/interface.c:12541
@@ -197,9 +201,3 @@ msgstr "GPLv2 અથવા પછીની\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "પિક્સમેપ ફાઇલને શોધી શકાયુ નહિં: %s"
-
-#~ msgid "to English"
-#~ msgstr "અંગ્રેજીમાં"
-
-#~ msgid "English"
-#~ msgstr "અંગ્રેજી"

@@ -2,8 +2,8 @@
 <config xmlns="http://zanata.org/namespace/config/">
   <url>https://translate.zanata.org/zanata/</url>
   <project>iok</project>
-  <project-version>f18</project-version>
-  <!--<project-type>podir|properties|gettext|xliff|utf8properties</project-type>-->
+  <project-version>f18-1</project-version>
+  <project-type>gettext</project-type>
 
   <locales>
     <locale>mai</locale>
@@ -13,7 +13,7 @@
     <locale>da</locale>
     <locale>uk</locale>
     <locale>nds</locale>
-    <locale>zh-Hant-TW</locale>
+    <locale>zh-TW</locale>
     <locale>gl</locale>
     <locale>ta-IN</locale>
     <locale>bn-IN</locale>
@@ -27,7 +27,6 @@
     <locale>kn</locale>
     <locale>pa</locale>
     <locale>hi</locale>
-    <locale>bn-BD</locale>
     <locale>it</locale>
     <locale>bs</locale>
     <locale>pl</locale>
@@ -39,7 +38,7 @@
     <locale>hu</locale>
     <locale>ar</locale>
     <locale>gu</locale>
-    <locale>zh-Hans-CN</locale>
+    <locale>zh-CN</locale>
     <locale>de-CH</locale>
     <locale>sr-Cyrl</locale>
     <locale>ja</locale>

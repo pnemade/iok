@@ -1,23 +1,18 @@
-# translation of iok.trunk.iok.po to Bengali INDIA
-# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the PACKAGE package.
-#
-# Runa Bhattacharjee <runab@fedoraproject.org>, 2009.
-# sankarshan mukhopadhyay <sankarshan@fedoraproject.org>, 2009.
+# runab <runab@redhat.com>, 2012. #zanata
 msgid ""
 msgstr ""
-"Project-Id-Version: iok.trunk.iok\n"
+"Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2012-06-29 14:48+0530\n"
-"PO-Revision-Date: 2012-03-28 12:00+0530\n"
-"Last-Translator: Runa Bhattacharjee <runab@fedoraproject.org>\n"
-"Language-Team: Bengali (India) <anubad@lists.ankur.org.in>\n"
-"Language: \n"
+"PO-Revision-Date: 2012-07-04 08:59-0400\n"
+"Last-Translator: runab <runab@redhat.com>\n"
+"Language-Team: Bengali (India)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Lokalize 0.3\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Language: bn-IN\n"
+"Plural-Forms: nplurals=2; plural=(n != 1)\n"
+"X-Generator: Zanata 1.6.1\n"
 
 #: ../iok.desktop.in.h:1
 msgid "Indic Onscreen Keyboard"
@@ -29,9 +24,11 @@ msgstr "ভার্চুয়াল কি-বোর্ডের সাহায
 
 #: ../src/interface.c:1987
 msgid ""
-"This keymap file does not map uniquely to a keyboard and therefore cannot be "
-"displayed correctly"
+"This keymap file does not map uniquely to a keyboard and therefore cannot be"
+" displayed correctly"
 msgstr ""
+"এই কি-ম্যাপ ফাইলটি কোনো কি-ম্যাপের সাথে যুক্ত হয় না এবং এর ফলে এটি সঠিকভাবে "
+"প্রদর্শন করা যাবে না"
 
 #: ../src/interface.c:3180
 msgid "Select the language in which you want to write"
@@ -41,8 +38,6 @@ msgstr "লেখার জন্য ব্যবহার করতে ইচ�
 msgid "Change to English Keyboard"
 msgstr "ইংরাজি কি-বোর্ডে পরিবর্তন করুন"
 
-# note for future bn_IN translators:
-# this is a translateable string. it appears as the window title of the dialog used to reassign the value of a key. the missing space between the words is not significant.
 #: ../src/interface.c:3255
 msgid "ReassignKey"
 msgstr "কি-র মান পরিবর্তন"
@@ -75,9 +70,11 @@ msgstr "কি-ম্যাপ ফাইল লিখুন"
 
 #: ../src/interface.c:3655
 msgid ""
-"This application supports only for Inscript type keymaps therefore no custom "
-"xkb keymaps can be created."
+"This application supports only for Inscript type keymaps therefore no custom"
+" xkb keymaps can be created."
 msgstr ""
+"এই অ্যাপ্লিকেশনে শুধুমাত্র Inscript-র ধরনের কি-ম্যাপ সমর্থিত হয় যার ফলে এর "
+"জন্য স্বনির্ধারিত xkb কি-ম্যাপ তৈরি করা যাবে না।"
 
 #: ../src/interface.c:3681
 msgid ""
@@ -85,6 +82,9 @@ msgid ""
 "\"locale_code-custom_name-inscript2.mim\" only. If you are planning to "
 "change the default keymap name then use only this pattern."
 msgstr ""
+"এই অ্যাপ্লিকেশনে inscript কি-ম্যাপ ফাইলগুলি শুধুমাত্র \"locale_code-"
+"custom_name-inscript2.mim\" বিন্যাসে সংরক্ষণ করা যাবে। ডিফল্ট কি-ম্যাপের নাম"
+" পরিবর্তন করতে ইচ্ছুক হলে শুধুমাত্র এই বিন্যাস ব্যবহার করা যাবে।"
 
 #. Don't need to show menus
 #. Create the menu items
@@ -172,7 +172,7 @@ msgstr "Space"
 
 #: ../src/interface.c:10965
 msgid "Change to Extended layer Keyboard"
-msgstr "কি-বোর্ডের বর্ধিত স্তরে পরিবর্তন করুন"
+msgstr "প্রসারিত অর্থাৎ এক্সটেন্ডেড স্তরের কি-বোর্ডে পরিবর্তন করুন"
 
 #: ../src/interface.c:10971
 msgid ""
@@ -180,9 +180,10 @@ msgid ""
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
-"যে ভাষায় লিখতে ইচ্ছুক সেই ভাষাটি নির্বাচন করুন। এই তালিকায় উপস্থিত কি-ম্যাপগুলির "
-"ক্ষেত্রে ব্যবহৃত অনুক্রম হল: ইনসস্ক্রিপ্ট (inscript), ব্যবহারকারী নির্ধারিত, xkb ও "
-"অবশেষে ডিফল্টরূপে তালিকাভুক্ত না করা খোলা কি-ম্যাপ।"
+"যে ভাষায় লিখতে ইচ্ছুক সেই ভাষাটি নির্বাচন করুন। এই তালিকায় উপস্থিত "
+"কি-ম্যাপগুলির ক্ষেত্রে ব্যবহৃত অনুক্রম হল: ইনসস্ক্রিপ্ট (inscript), "
+"ব্যবহারকারী নির্ধারিত, xkb ও অবশেষে ডিফল্টরূপে তালিকাভুক্ত না করা খোলা "
+"কি-ম্যাপ।"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
 #: ../src/interface.c:12541
@@ -201,9 +202,3 @@ msgstr "GPLv2 অথবা ঊর্ধ্বতন\n"
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "পিক্স-ম্যাপ ফাইল পাওয়া যায়নি: %s"
-
-#~ msgid "to English"
-#~ msgstr "ইংরাজিতে পরিবর্তন"
-
-#~ msgid "English"
-#~ msgstr "ইংরাজি"
