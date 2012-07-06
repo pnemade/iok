@@ -1984,7 +1984,7 @@ void get_mappings(char *mfile)
                                                               GTK_BUTTONS_CLOSE,
                                                               NULL);
                             gtk_message_dialog_set_markup (GTK_MESSAGE_DIALOG (mdialog),
-                                                           "This keymap file does not map uniquely to a keyboard and therefore cannot be displayed correctly");
+                                                           _("This keymap file does not map uniquely to a keyboard and therefore cannot be displayed correctly"));
                             gtk_dialog_run (GTK_DIALOG (mdialog));
                             gtk_widget_destroy (mdialog);
                             gtk_combo_box_set_active  ((GtkComboBox *)combo_mim,0);
@@ -3652,7 +3652,7 @@ static void on_bt_wrmap_clicked( GtkWidget *widget,
                                         GTK_BUTTONS_CLOSE,
                                         NULL);
         gtk_message_dialog_set_markup (GTK_MESSAGE_DIALOG (m_dia),
-                                       "This application supports only for Inscript type keymaps therefore no custom xkb keymaps can be created.");
+                                       _("This application supports only for Inscript type keymaps therefore no custom xkb keymaps can be created."));
         gtk_dialog_run (GTK_DIALOG (m_dia));
         gtk_widget_destroy (m_dia);
 
@@ -3682,7 +3682,7 @@ static void on_bt_wrmap_clicked( GtkWidget *widget,
                                         GTK_BUTTONS_CLOSE,
                                         NULL);
         gtk_message_dialog_set_markup (GTK_MESSAGE_DIALOG (m_dia),
-                                       "This application supports saving the inscript keymaps using filename as \"locale_code-custom_name-inscript2.mim\" only. If you are planning to change the default keymap name then use only this pattern.");
+                                       _("This application supports saving the inscript keymaps using filename as \"locale_code-custom_name-inscript2.mim\" only. If you are planning to change the default keymap name then use only this pattern."));
 
         gtk_dialog_run (GTK_DIALOG (m_dia));
         gtk_widget_destroy (m_dia);
