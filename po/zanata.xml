@@ -13,12 +13,10 @@
     <locale>da</locale>
     <locale>uk</locale>
     <locale>nds</locale>
-    <locale>zh-TW</locale>
-    <locale>gl</locale>
-    <locale>ta-IN</locale>
+    <locale map-from="zh_TW">zh-Hant-TW</locale>
+    <locale>ta</locale>
     <locale>bn-IN</locale>
-    <locale>pt-PT</locale>
-    <locale>si</locale>
+    <locale>pt</locale>
     <locale>or</locale>
     <locale>as</locale>
     <locale>te</locale>
@@ -32,19 +30,18 @@
     <locale>pl</locale>
     <locale>de</locale>
     <locale>nl</locale>
-    <locale>pt-BR</locale>
+    <locale map-from="pt_BR">pt-BR</locale>
     <locale>sv</locale>
-    <locale>sr-Latn</locale>
+    <locale map-from="sr@latin">sr-Latn</locale>
     <locale>hu</locale>
     <locale>ar</locale>
     <locale>gu</locale>
-    <locale>zh-CN</locale>
+    <locale map-from="zh_CN">zh-Hans-CN</locale>
     <locale>de-CH</locale>
-    <locale>sr-Cyrl</locale>
+    <locale map-from="sr">sr-Cyrl</locale>
     <locale>ja</locale>
     <locale>ru</locale>
     <locale>el</locale>
-    <locale>he</locale>
     <locale>fa</locale>
     <locale>mr</locale>
     <locale>ko</locale>
