@@ -4,7 +4,7 @@
 # Manatsawin Hanmongkolchai <manatsawin@gmail.com>, 2009.
 msgid ""
 msgstr ""
-"Project-Id-Version: PACKAGE VERSION\n"
+"Project-Id-Version: iok\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2012-06-29 14:48+0530\n"
 "PO-Revision-Date: 2009-10-13 09:34+0700\n"

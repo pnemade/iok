@@ -2,24 +2,25 @@
 # Italian translation of iok.
 # Copyright (C) 2009 Red Hat, Inc.
 # This file is distributed under the same license as the iok package.
-#
-#
+# 
+# 
 # Pierro Silvio <perplesso82@gmail.com>, 2009.
 # mario_santagiuliana <mario at marionline.it>, 2010.
+# fvalen <fvalen@redhat.com>, 2013. #zanata
 msgid ""
 msgstr ""
 "Project-Id-Version: iok.trunk\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2012-06-29 14:48+0530\n"
-"PO-Revision-Date: 2010-03-24 01:28+0100\n"
-"Last-Translator: mario_santagiuliana <mario at marionline.it>\n"
+"PO-Revision-Date: 2013-09-29 09:13-0400\n"
+"Last-Translator: fvalen <fvalen@redhat.com>\n"
 "Language-Team: Italian <fedora-trans-it at redhat.com>\n"
-"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Language: it\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Lokalize 1.0\n"
+"X-Generator: Zanata 3.1.2\n"
 
 #: ../iok.desktop.in.h:1
 msgid "Indic Onscreen Keyboard"
@@ -29,17 +30,21 @@ msgstr "Tastiera indiana su schermo"
 msgid "Enter Indic characters with a virtual keyboard"
 msgstr "Inserisci caratteri indiani tramite tastiera virtuale"
 
+# translation auto-copied from project iok, version 6.4, document iok, author fvalen
 #: ../src/interface.c:1987
 msgid ""
 "This keymap file does not map uniquely to a keyboard and therefore cannot be "
 "displayed correctly"
 msgstr ""
+"Questo keymap file non mappa solo su una tastiera e quindi non può essere "
+"visualizzato correttamente"
 
 #: ../src/interface.c:3180
 msgid "Select the language in which you want to write"
 msgstr "Selezionare la lingua con cui si desidera scrivere"
 
-#: ../src/interface.c:3182 ../src/interface.c:10955
+#: ../src/interface.c:3182
+#: ../src/interface.c:10958
 msgid "Change to English Keyboard"
 msgstr "Passa alla tastiera inglese"
 
@@ -57,7 +62,8 @@ msgstr "ad un altro tasto"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:3291 ../src/interface.c:10447
+#: ../src/interface.c:3291
+#: ../src/interface.c:10450
 msgid "Reassign"
 msgstr "Riassegna"
 
@@ -73,110 +79,117 @@ msgstr "Apri file di mappatura"
 msgid "Write to Keymap File"
 msgstr "Scrivi sul file di mappatura"
 
+# translation auto-copied from project iok, version 6.4, document iok, author fvalen
 #: ../src/interface.c:3655
 msgid ""
 "This application supports only for Inscript type keymaps therefore no custom "
 "xkb keymaps can be created."
 msgstr ""
+"Questa applicazione supporta solo keymap di tipo iniscript per questo motivo "
+"non è possibile creare alcuntipo di keymap xkb personalizzato."
 
-#: ../src/interface.c:3681
+#: ../src/interface.c:3685
 msgid ""
 "This application supports saving the inscript keymaps using filename as "
 "\"locale_code-custom_name-inscript2.mim\" only. If you are planning to "
 "change the default keymap name then use only this pattern."
 msgstr ""
+"Questa applicazione supporta solo il salvataggio di keymap inscript "
+"utilizzando un filename simile a \"locale_code-custom_name-inscript2.mim\". "
+"Se desiderate modificare il nome del keymap predefinito usare solo questo "
+"formato."
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:10407
+#: ../src/interface.c:10410
 msgid "Open"
 msgstr "Apri"
 
-#: ../src/interface.c:10408
+#: ../src/interface.c:10411
 msgid "Open a Keymap that is not listed in a combobox"
 msgstr "Apri una mappatura che non è elencata in combobox"
 
-#: ../src/interface.c:10410
+#: ../src/interface.c:10413
 msgid "Save"
 msgstr "Salva"
 
-#: ../src/interface.c:10411
+#: ../src/interface.c:10414
 msgid "Save current state of loaded keymap to a new keymap"
 msgstr ""
 "Salva lo stato corrente della mappatura caricata su una nuova mappatura"
 
-#: ../src/interface.c:10414
+#: ../src/interface.c:10417
 msgid "Quit"
 msgstr "Esci"
 
-#: ../src/interface.c:10416
+#: ../src/interface.c:10419
 msgid "Close iok application"
 msgstr "Chiudi l'applicazione iok"
 
-#: ../src/interface.c:10449
+#: ../src/interface.c:10452
 msgid "Reassign key value of some key to some other key"
 msgstr "Riassegna il valore di alcuni tasti a altri tasti"
 
-#: ../src/interface.c:10451
+#: ../src/interface.c:10454
 msgid "Swap"
 msgstr "Scambia"
 
-#: ../src/interface.c:10453
+#: ../src/interface.c:10456
 msgid "Swap key values between any 2 keys in loaded keymap"
 msgstr "Scambia i valori fra due tasti nella mappatura caricata"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:10473
+#: ../src/interface.c:10476
 msgid "About"
 msgstr "Informazioni"
 
-#: ../src/interface.c:10475
+#: ../src/interface.c:10478
 msgid "About iok application"
 msgstr "Informazioni su iok"
 
-#: ../src/interface.c:10491
+#: ../src/interface.c:10494
 msgid "Keymap"
 msgstr "Mappatura tasti"
 
-#: ../src/interface.c:10494
+#: ../src/interface.c:10497
 msgid "Keys"
 msgstr "Tasti"
 
-#: ../src/interface.c:10497
+#: ../src/interface.c:10500
 msgid "Help"
 msgstr "Aiuto"
 
-#: ../src/interface.c:10682
+#: ../src/interface.c:10685
 msgid "Backspace"
 msgstr "Backspace"
 
-#: ../src/interface.c:10699
+#: ../src/interface.c:10702
 msgid "Tab"
 msgstr "Tab"
 
-#: ../src/interface.c:10792
+#: ../src/interface.c:10795
 msgid "Caps"
 msgstr "Caps"
 
-#: ../src/interface.c:10863
+#: ../src/interface.c:10866
 msgid "Enter"
 msgstr "Invio"
 
-#: ../src/interface.c:10879 ../src/interface.c:10944
+#: ../src/interface.c:10882
+#: ../src/interface.c:10947
 msgid "Shift"
 msgstr "Maiusc"
 
-#: ../src/interface.c:10958
+#: ../src/interface.c:10961
 msgid "Space"
 msgstr "Spazio"
 
-#: ../src/interface.c:10965
-#, fuzzy
+#: ../src/interface.c:10968
 msgid "Change to Extended layer Keyboard"
-msgstr "Passa alla tastiera inglese"
+msgstr "Passa alla tastiera con livello esteso"
 
-#: ../src/interface.c:10971
+#: ../src/interface.c:10974
 msgid ""
 "Select the language in which you want to write. This list contains keymaps "
 "in order as inscript then user defined then xkb and then any keymaps opened "
@@ -187,26 +200,23 @@ msgstr ""
 "e poi qualsiasi mappatura aperta e che non è elencata in modo predefinito"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
-#: ../src/interface.c:12541
+#: ../src/interface.c:12544
 msgid "translator-credits"
 msgstr ""
 "Pierro Silvio <perplesso82 gmail.com>, 2009.\n"
 "Andrea La Fauci <andrea.lafauci@weproudlymanage.com>, 2010.\n"
 "Francesco Tombolini <tombo@adamantio.net>, 2010."
 
-#: ../src/interface.c:12547
+#: ../src/interface.c:12550
 msgid "iok"
 msgstr "iok"
 
-#: ../src/interface.c:12548
+#: ../src/interface.c:12551
 msgid "GPLv2 or later\n"
 msgstr "GPLv2 o successiva\n"
 
-#: ../src/support.c:90 ../src/support.c:114
+#: ../src/support.c:90
+#: ../src/support.c:114
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "Impossibile trovare il file pixmap: %s"
-
-#, fuzzy
-#~ msgid "English"
-#~ msgstr "Inglese"
