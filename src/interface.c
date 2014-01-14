@@ -3652,7 +3652,7 @@ static void on_bt_wrmap_clicked( GtkWidget *widget,
                                         GTK_BUTTONS_CLOSE,
                                         NULL);
         gtk_message_dialog_set_markup (GTK_MESSAGE_DIALOG (m_dia),
-                                       _("This application supports only for Inscript type keymaps therefore no custom xkb keymaps can be created."));
+                                       _("This application provides support for only Inscript type keymaps and therefore no custom xkb keymaps can be created."));
         gtk_dialog_run (GTK_DIALOG (m_dia));
         gtk_widget_destroy (m_dia);
 
