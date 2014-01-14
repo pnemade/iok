@@ -14,7 +14,6 @@
     <locale>uk</locale>
     <locale>nds</locale>
     <locale>ta</locale>
-    <locale>pt</locale>
     <locale>or</locale>
     <locale>as</locale>
     <locale>te</locale>
@@ -33,7 +32,6 @@
     <locale>hu</locale>
     <locale>ar</locale>
     <locale>gu</locale>
-    <locale>sr</locale>
     <locale>ja</locale>
     <locale>ru</locale>
     <locale>el</locale>
@@ -48,6 +46,12 @@
     <locale map-from="de">de-DE</locale>
     <locale map-from="sr">sr-Cyrl</locale>
     <locale map-from="bn">bn-BD</locale>
+    <locale>brx</locale>
+    <locale>doi</locale>
+    <locale>sat</locale>
+    <locale>sd</locale>
+    <locale>mni</locale>
+    <locale>hne</locale>
   </locales>
 
 </config>
