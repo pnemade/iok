@@ -2,7 +2,7 @@
 <config xmlns="http://zanata.org/namespace/config/">
   <url>https://translate.zanata.org/zanata/</url>
   <project>iok</project>
-  <project-version>f18-1</project-version>
+  <project-version>master</project-version>
   <project-type>gettext</project-type>
 
   <locales>
@@ -13,9 +13,7 @@
     <locale>da</locale>
     <locale>uk</locale>
     <locale>nds</locale>
-    <locale>zh-TW</locale>
     <locale>ta</locale>
-    <locale>bn-IN</locale>
     <locale>pt</locale>
     <locale>or</locale>
     <locale>as</locale>
@@ -30,14 +28,11 @@
     <locale>pl</locale>
     <locale>de</locale>
     <locale>nl</locale>
-    <locale>pt-BR</locale>
     <locale>sv</locale>
     <locale map-from="sr@latin">sr-Latn</locale>
     <locale>hu</locale>
     <locale>ar</locale>
     <locale>gu</locale>
-    <locale>zh-CN</locale>
-    <locale>de-CH</locale>
     <locale>sr</locale>
     <locale>ja</locale>
     <locale>ru</locale>
@@ -45,6 +40,14 @@
     <locale>fa</locale>
     <locale>mr</locale>
     <locale>ko</locale>
+    <locale map-from="pt">pt-PT</locale>
+    <locale map-from="zh_CN">zh-Hans-CN</locale>
+    <locale map-from="bn_IN">bn-IN</locale>
+    <locale map-from="es">es-ES</locale>
+    <locale map-from="zh_TW">zh-Hant-TW</locale>
+    <locale map-from="de">de-DE</locale>
+    <locale map-from="sr">sr-Cyrl</locale>
+    <locale map-from="bn">bn-BD</locale>
   </locales>
 
 </config>
