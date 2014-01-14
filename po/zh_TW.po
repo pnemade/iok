@@ -3,14 +3,14 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2013-08-06 14:45+0530\n"
+"POT-Creation-Date: 2014-01-14 12:08+0530\n"
 "PO-Revision-Date: 2013-12-06 01:24-0500\n"
 "Last-Translator: ccheng <ccheng@redhat.com>\n"
 "Language-Team: Chinese (Traditional Han)\n"
+"Language: zh-Hant\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: zh-Hant\n"
 "X-Generator: Zanata 3.1.2\n"
 "Plural-Forms: nplurals=1; plural=0\n"
 
@@ -37,8 +37,7 @@ msgid "Select the language in which you want to write"
 msgstr "請選擇您希望使用的語言"
 
 # translation auto-copied from project iok, version 6.4, document iok
-#: ../src/interface.c:3182
-#: ../src/interface.c:10958
+#: ../src/interface.c:3182 ../src/interface.c:10958
 msgid "Change to English Keyboard"
 msgstr "更換為英文鍵盤"
 
@@ -60,8 +59,7 @@ msgstr "重設為另一個按鍵"
 # translation auto-copied from project iok, version 6.4, document iok
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:3291
-#: ../src/interface.c:10450
+#: ../src/interface.c:3291 ../src/interface.c:10450
 msgid "Reassign"
 msgstr "重設"
 
@@ -82,10 +80,12 @@ msgstr "寫入 Keymap 檔案"
 
 # translation auto-copied from project iok, version 6.4, document iok, author ccheng
 #: ../src/interface.c:3655
+#, fuzzy
 msgid ""
-"This application supports only for Inscript type keymaps therefore no custom "
-"xkb keymaps can be created."
-msgstr "此應用程式僅支援 Inscript 類型的鍵盤對應，因此不能自行建立 xkb 按鍵對應。"
+"This application provides support for only Inscript type keymaps and "
+"therefore no custom xkb keymaps can be created."
+msgstr ""
+"此應用程式僅支援 Inscript 類型的鍵盤對應，因此不能自行建立 xkb 按鍵對應。"
 
 #: ../src/interface.c:3685
 msgid ""
@@ -93,8 +93,8 @@ msgid ""
 "\"locale_code-custom_name-inscript2.mim\" only. If you are planning to "
 "change the default keymap name then use only this pattern."
 msgstr ""
-"這程式僅支援使用「locale_code-custom_name-inscript2.mim」檔名儲存 inscript "
-"鍵盤對應。如果您計畫變更預設的鍵盤對應，請使用此格式。"
+"這程式僅支援使用「locale_code-custom_name-inscript2.mim」檔名儲存 inscript 鍵"
+"盤對應。如果您計畫變更預設的鍵盤對應，請使用此格式。"
 
 # translation auto-copied from project iok, version 6.4, document iok
 #. Don't need to show menus
@@ -191,8 +191,7 @@ msgid "Enter"
 msgstr "Enter"
 
 # translation auto-copied from project iok, version 6.4, document iok
-#: ../src/interface.c:10882
-#: ../src/interface.c:10947
+#: ../src/interface.c:10882 ../src/interface.c:10947
 msgid "Shift"
 msgstr "Shift"
 
@@ -212,7 +211,8 @@ msgid ""
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
-"請選擇您欲使用的語言。此清單包含了 keymap，順序為 inscript、使用者定義、xkb，然後則是所有非預設列出而卻開啟的 keymap"
+"請選擇您欲使用的語言。此清單包含了 keymap，順序為 inscript、使用者定義、xkb，"
+"然後則是所有非預設列出而卻開啟的 keymap"
 
 # translation auto-copied from project iok, version 6.4, document iok
 #. TRANSLATORS: Replace this string with your names, one name per line.
@@ -231,8 +231,7 @@ msgid "GPLv2 or later\n"
 msgstr "GPLv2 或更新\n"
 
 # translation auto-copied from project iok, version 6.4, document iok
-#: ../src/support.c:90
-#: ../src/support.c:114
+#: ../src/support.c:90 ../src/support.c:114
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "找不到 pixmap 檔案：%s"

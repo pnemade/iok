@@ -1,7 +1,7 @@
 # translation of ru.po to
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
-# 
+#
 # Yulia Poyarkova <yulia.poyarkova@redhat.com>, 2009.
 # Andrew Zaytsev <andzaytsev@gmail.com>, 2010
 # ypoyarko <ypoyarko@redhat.com>, 2013. #zanata
@@ -9,17 +9,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ru\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-06-29 14:48+0530\n"
+"POT-Creation-Date: 2014-01-14 12:08+0530\n"
 "PO-Revision-Date: 2013-09-24 12:16-0400\n"
 "Last-Translator: ypoyarko <ypoyarko@redhat.com>\n"
 "Language-Team: \n"
+"Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: ru\n"
 "X-Generator: Zanata 3.1.2\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
-"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2)\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n"
+"%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2)\n"
 
 #: ../iok.desktop.in.h:1
 msgid "Indic Onscreen Keyboard"
@@ -40,8 +40,7 @@ msgstr "Этот файл не соответствует клавиатуре �
 msgid "Select the language in which you want to write"
 msgstr "Выберите язык набора"
 
-#: ../src/interface.c:3182
-#: ../src/interface.c:10958
+#: ../src/interface.c:3182 ../src/interface.c:10958
 msgid "Change to English Keyboard"
 msgstr "Выбрать английский"
 
@@ -59,8 +58,7 @@ msgstr "другой клавише"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:3291
-#: ../src/interface.c:10450
+#: ../src/interface.c:3291 ../src/interface.c:10450
 msgid "Reassign"
 msgstr "Переназначить"
 
@@ -78,9 +76,10 @@ msgstr "Записать в файл раскладки"
 
 # translation auto-copied from project iok, version 6.4, document iok, author ypoyarko
 #: ../src/interface.c:3655
+#, fuzzy
 msgid ""
-"This application supports only for Inscript type keymaps therefore no custom "
-"xkb keymaps can be created."
+"This application provides support for only Inscript type keymaps and "
+"therefore no custom xkb keymaps can be created."
 msgstr ""
 "Эта программа поддерживает только раскладки Inscript. Создание "
 "дополнительных раскладок xkb не поддерживается."
@@ -171,8 +170,7 @@ msgstr "Caps"
 msgid "Enter"
 msgstr "Enter"
 
-#: ../src/interface.c:10882
-#: ../src/interface.c:10947
+#: ../src/interface.c:10882 ../src/interface.c:10947
 msgid "Shift"
 msgstr "Shift"
 
@@ -207,8 +205,7 @@ msgstr "iok"
 msgid "GPLv2 or later\n"
 msgstr "GPLv2 или позже\n"
 
-#: ../src/support.c:90
-#: ../src/support.c:114
+#: ../src/support.c:90 ../src/support.c:114
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "Невозможно найти файл карты элементов изображения: %s"

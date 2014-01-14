@@ -6,14 +6,14 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2013-08-06 14:45+0530\n"
+"POT-Creation-Date: 2014-01-14 12:08+0530\n"
 "PO-Revision-Date: 2013-09-10 05:55-0400\n"
 "Last-Translator: khasida <khasida@fedoraproject.org>\n"
 "Language-Team: Japanese <fedora-trans-ja@redhat.com>\n"
+"Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: ja\n"
 "X-Generator: Zanata 3.1.2\n"
 "Plural-Forms: nplurals=1; plural=0\n"
 
@@ -30,14 +30,15 @@ msgstr "仮想キーボードで表意文字を入力してください"
 msgid ""
 "This keymap file does not map uniquely to a keyboard and therefore cannot be "
 "displayed correctly"
-msgstr "このキー対応ファイルはキーボードに特有の対応するものではないため、正しく表示できません。"
+msgstr ""
+"このキー対応ファイルはキーボードに特有の対応するものではないため、正しく表示"
+"できません。"
 
 #: ../src/interface.c:3180
 msgid "Select the language in which you want to write"
 msgstr "書きたい言語を選択してください"
 
-#: ../src/interface.c:3182
-#: ../src/interface.c:10958
+#: ../src/interface.c:3182 ../src/interface.c:10958
 msgid "Change to English Keyboard"
 msgstr "英語キーボードへ変更する"
 
@@ -55,8 +56,7 @@ msgstr "他のキーへ"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:3291
-#: ../src/interface.c:10450
+#: ../src/interface.c:3291 ../src/interface.c:10450
 msgid "Reassign"
 msgstr "再割当て"
 
@@ -74,10 +74,13 @@ msgstr "キー対応ファイルに書く"
 
 # translation auto-copied from project iok, version 6.4, document iok, author khashida
 #: ../src/interface.c:3655
+#, fuzzy
 msgid ""
-"This application supports only for Inscript type keymaps therefore no custom "
-"xkb keymaps can be created."
-msgstr "このアプリケーションは、Inscript タイプのキー対応のみをサポートしますので、カスタムの xkb のキー対応は作成できません。"
+"This application provides support for only Inscript type keymaps and "
+"therefore no custom xkb keymaps can be created."
+msgstr ""
+"このアプリケーションは、Inscript タイプのキー対応のみをサポートしますので、カ"
+"スタムの xkb のキー対応は作成できません。"
 
 #: ../src/interface.c:3685
 msgid ""
@@ -85,8 +88,9 @@ msgid ""
 "\"locale_code-custom_name-inscript2.mim\" only. If you are planning to "
 "change the default keymap name then use only this pattern."
 msgstr ""
-"このアプリケーションは、ファイル名を「locale_code-custom_name-inscript2.mim」として使用することでのみ "
-"inscript キー対応の保存をサポートします。デフォルトのキー対応名を変更する予定である場合は、このパターンだけを使用して下さい。"
+"このアプリケーションは、ファイル名を「locale_code-custom_name-inscript2.mim」"
+"として使用することでのみ inscript キー対応の保存をサポートします。デフォルト"
+"のキー対応名を変更する予定である場合は、このパターンだけを使用して下さい。"
 
 #. Don't need to show menus
 #. Create the menu items
@@ -164,8 +168,7 @@ msgstr "大文字"
 msgid "Enter"
 msgstr "入力"
 
-#: ../src/interface.c:10882
-#: ../src/interface.c:10947
+#: ../src/interface.c:10882 ../src/interface.c:10947
 msgid "Shift"
 msgstr "シフト"
 
@@ -183,7 +186,8 @@ msgid ""
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
-"書きたい言語を選択してください。この一覧はインスクリプトから、利用者定義、xkb、省略時には表示されない開いたキー対応表の順にキー対応表を含んでいます"
+"書きたい言語を選択してください。この一覧はインスクリプトから、利用者定義、"
+"xkb、省略時には表示されない開いたキー対応表の順にキー対応表を含んでいます"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
 #: ../src/interface.c:12544
@@ -198,8 +202,7 @@ msgstr "iok"
 msgid "GPLv2 or later\n"
 msgstr "GPLv2 以降\n"
 
-#: ../src/support.c:90
-#: ../src/support.c:114
+#: ../src/support.c:90 ../src/support.c:114
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "pixmap ファイルが見つけられません: %s"

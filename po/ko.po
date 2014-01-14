@@ -1,21 +1,21 @@
 # translation of iok.trunk.ko.po to Korean
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
-# 
+#
 # Hyunsok Oh <hoh@redhat.com>, 2010.
 # eukim <eukim@redhat.com>, 2013. #zanata
 msgid ""
 msgstr ""
 "Project-Id-Version: iok.trunk.ko\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-06-29 14:48+0530\n"
+"POT-Creation-Date: 2014-01-14 12:08+0530\n"
 "PO-Revision-Date: 2013-09-27 01:42-0400\n"
 "Last-Translator: eukim <eukim@redhat.com>\n"
 "Language-Team: Korean <ko@li.org>\n"
+"Language: ko\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: ko\n"
 "X-Generator: Zanata 3.1.2\n"
 "Plural-Forms: nplurals=1; plural=0\n"
 
@@ -32,14 +32,15 @@ msgstr "가상 키보드로 인도 문자를 입력하십시오"
 msgid ""
 "This keymap file does not map uniquely to a keyboard and therefore cannot be "
 "displayed correctly"
-msgstr "이 키맵 파일은 키보드에 고유하게 매핑할 수 없으므로 올바르게 표시되지 않을 수 있습니다"
+msgstr ""
+"이 키맵 파일은 키보드에 고유하게 매핑할 수 없으므로 올바르게 표시되지 않을 "
+"수 있습니다"
 
 #: ../src/interface.c:3180
 msgid "Select the language in which you want to write"
 msgstr "작성할 언어를 선택하십시오"
 
-#: ../src/interface.c:3182
-#: ../src/interface.c:10958
+#: ../src/interface.c:3182 ../src/interface.c:10958
 msgid "Change to English Keyboard"
 msgstr "영어 키보드로 변경하십시오"
 
@@ -57,8 +58,7 @@ msgstr "다른 키로"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:3291
-#: ../src/interface.c:10450
+#: ../src/interface.c:3291 ../src/interface.c:10450
 msgid "Reassign"
 msgstr "재할당"
 
@@ -76,10 +76,13 @@ msgstr "키맵 파일을 쓰십시오"
 
 # translation auto-copied from project iok, version 6.4, document iok, author eukim
 #: ../src/interface.c:3655
+#, fuzzy
 msgid ""
-"This application supports only for Inscript type keymaps therefore no custom "
-"xkb keymaps can be created."
-msgstr "이 애플리케이션은 Inscript 유형 키맵 만을 지원하므로 사용자 설정 xkb 키맵을 생성할 수 없습니다."
+"This application provides support for only Inscript type keymaps and "
+"therefore no custom xkb keymaps can be created."
+msgstr ""
+"이 애플리케이션은 Inscript 유형 키맵 만을 지원하므로 사용자 설정 xkb 키맵을 "
+"생성할 수 없습니다."
 
 #: ../src/interface.c:3685
 msgid ""
@@ -87,8 +90,9 @@ msgid ""
 "\"locale_code-custom_name-inscript2.mim\" only. If you are planning to "
 "change the default keymap name then use only this pattern."
 msgstr ""
-"이 애플리케이션은 \"locale_code-custom_name-inscript2.mim\"이라는 파일 이름만을 사용하여 inscript "
-"키맵 저장을 지원합니다. 디폴트 키맵 이름을 변경하고자 할 경우 이 패턴만을 사용합니다. "
+"이 애플리케이션은 \"locale_code-custom_name-inscript2.mim\"이라는 파일 이름만"
+"을 사용하여 inscript 키맵 저장을 지원합니다. 디폴트 키맵 이름을 변경하고자 "
+"할 경우 이 패턴만을 사용합니다. "
 
 #. Don't need to show menus
 #. Create the menu items
@@ -166,8 +170,7 @@ msgstr "Caps"
 msgid "Enter"
 msgstr "엔터"
 
-#: ../src/interface.c:10882
-#: ../src/interface.c:10947
+#: ../src/interface.c:10882 ../src/interface.c:10947
 msgid "Shift"
 msgstr "시프트"
 
@@ -185,8 +188,9 @@ msgid ""
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
-"작성할 언어를 선택하십시오. 이 목록은 내부 키맵, 사용자 정의 키맵, xkb에 의해 정의된 키맵, 그리고 디폴트 목록에 포함되지 않은 "
-"열려있는 모든 키맵의 순서로 이루어져 있습니다."
+"작성할 언어를 선택하십시오. 이 목록은 내부 키맵, 사용자 정의 키맵, xkb에 의"
+"해 정의된 키맵, 그리고 디폴트 목록에 포함되지 않은 열려있는 모든 키맵의 순서"
+"로 이루어져 있습니다."
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
 #: ../src/interface.c:12544
@@ -201,8 +205,7 @@ msgstr "iok"
 msgid "GPLv2 or later\n"
 msgstr "GPLv2 또는 그 이후의 라이센스\n"
 
-#: ../src/support.c:90
-#: ../src/support.c:114
+#: ../src/support.c:90 ../src/support.c:114
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "pixmap 파일을 찾을 수 없습니다: %s"

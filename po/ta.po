@@ -1,21 +1,21 @@
 # translation of iok.trunk.ta.po to Tamil
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
-# 
+#
 # I. Felix <ifelix@redhat.com>, 2009,2012.
 # shkumar <shkumar@redhat.com>, 2013. #zanata
 msgid ""
 msgstr ""
 "Project-Id-Version: iok.trunk.ta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-06-29 14:48+0530\n"
+"POT-Creation-Date: 2014-01-14 12:08+0530\n"
 "PO-Revision-Date: 2013-11-11 10:14-0500\n"
 "Last-Translator: shkumar <shkumar@redhat.com>\n"
 "Language-Team: Tamil <fedora-trans-ta@redhat.com>\n"
+"Language: ta\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: ta\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\\n\n"
 "\n"
 "\n"
@@ -37,15 +37,14 @@ msgid ""
 "This keymap file does not map uniquely to a keyboard and therefore cannot be "
 "displayed correctly"
 msgstr ""
-"இந்த கீமேப்பிங் கோப்பு ஒரு விசைப்பலகைக்கு தனிப்பட்ட முறையில் மேப் "
-"செய்யவில்லை, ஆகவே அதை சரியாகக் காண்பிக்க முடியாது"
+"இந்த கீமேப்பிங் கோப்பு ஒரு விசைப்பலகைக்கு தனிப்பட்ட முறையில் மேப் செய்யவில்லை, ஆகவே அதை "
+"சரியாகக் காண்பிக்க முடியாது"
 
 #: ../src/interface.c:3180
 msgid "Select the language in which you want to write"
 msgstr "நீங்கள் எழுதுவதற்கு எந்த மொழி வேண்டுமென தேர்ந்தெடுக்கவும்"
 
-#: ../src/interface.c:3182
-#: ../src/interface.c:10958
+#: ../src/interface.c:3182 ../src/interface.c:10958
 msgid "Change to English Keyboard"
 msgstr "ஆங்கில விசைப்பலகைக்கு மாற்றவும்"
 
@@ -63,8 +62,7 @@ msgstr "மற்றொரு விசைக்கு"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:3291
-#: ../src/interface.c:10450
+#: ../src/interface.c:3291 ../src/interface.c:10450
 msgid "Reassign"
 msgstr "மறுநியமம்"
 
@@ -82,12 +80,13 @@ msgstr "கீமேப் கோப்பில் எழுது"
 
 # translation auto-copied from project iok, version 6.4, document iok, author shkumar
 #: ../src/interface.c:3655
+#, fuzzy
 msgid ""
-"This application supports only for Inscript type keymaps therefore no custom "
-"xkb keymaps can be created."
+"This application provides support for only Inscript type keymaps and "
+"therefore no custom xkb keymaps can be created."
 msgstr ""
-"இந்தப் பயன்பாடு இன்ஸ்கிரிப்ட் வகை கீமேப்களை மட்டுமே ஆதரிக்கும், ஆகவே "
-"தனிப்பயன் xkb கீமேப்களை உருவாக்க முடியாது."
+"இந்தப் பயன்பாடு இன்ஸ்கிரிப்ட் வகை கீமேப்களை மட்டுமே ஆதரிக்கும், ஆகவே தனிப்பயன் xkb கீமேப்களை "
+"உருவாக்க முடியாது."
 
 #: ../src/interface.c:3685
 msgid ""
@@ -95,10 +94,9 @@ msgid ""
 "\"locale_code-custom_name-inscript2.mim\" only. If you are planning to "
 "change the default keymap name then use only this pattern."
 msgstr ""
-"இந்தப் பயன்பாடு இன்ஸ்கிரிப்ட் கீமேப்களை \"locale_code-custom_name-inscript2."
-"mim\" போன்ற கோப்புப் பெயர்களைக் கொன்டு சேமிப்பதை மட்டுமே ஆதரிக்கும்.  "
-"இயல்புநிலையான கீமேப் பெயரை நீங்கள் மாற்ற நினைத்தால் அப்போது இந்த வடிவத்தை "
-"மட்டும் பயன்படுத்தவும்."
+"இந்தப் பயன்பாடு இன்ஸ்கிரிப்ட் கீமேப்களை \"locale_code-custom_name-inscript2.mim\" "
+"போன்ற கோப்புப் பெயர்களைக் கொன்டு சேமிப்பதை மட்டுமே ஆதரிக்கும்.  இயல்புநிலையான கீமேப் "
+"பெயரை நீங்கள் மாற்ற நினைத்தால் அப்போது இந்த வடிவத்தை மட்டும் பயன்படுத்தவும்."
 
 #. Don't need to show menus
 #. Create the menu items
@@ -136,8 +134,7 @@ msgstr "துடைத்தல்"
 
 #: ../src/interface.c:10456
 msgid "Swap key values between any 2 keys in loaded keymap"
-msgstr ""
-"ஏற்றப்பட்ட கீமேப்பிலும் எந்த 2 விசைகளுக்கிடையேயும் மாற்று விசை மதிப்புகள்"
+msgstr "ஏற்றப்பட்ட கீமேப்பிலும் எந்த 2 விசைகளுக்கிடையேயும் மாற்று விசை மதிப்புகள்"
 
 #. Don't need to show menus
 #. Create the menu items
@@ -177,8 +174,7 @@ msgstr "Caps "
 msgid "Enter"
 msgstr "Enter"
 
-#: ../src/interface.c:10882
-#: ../src/interface.c:10947
+#: ../src/interface.c:10882 ../src/interface.c:10947
 msgid "Shift"
 msgstr "Shift"
 
@@ -196,9 +192,9 @@ msgid ""
 "in order as inscript then user defined then xkb and then any keymaps opened "
 "that are not default listed"
 msgstr ""
-"நீங்கள் எழுத வேண்டிய மொழியை தேர்ந்தெடுக்கவும். இந்த பட்டியல் கீமேப்களின் "
-"வரிசையை இன்ஸ்கிரிப்ட் பின் பயனர் குறிப்பிடும் xkb என கொண்டிருக்கும் பின் "
-"திறக்கப்பட்ட கீமேப்கள் முன்னிருப்பாக பட்டியலிடப்படாது"
+"நீங்கள் எழுத வேண்டிய மொழியை தேர்ந்தெடுக்கவும். இந்த பட்டியல் கீமேப்களின் வரிசையை இன்ஸ்கிரிப்ட் "
+"பின் பயனர் குறிப்பிடும் xkb என கொண்டிருக்கும் பின் திறக்கப்பட்ட கீமேப்கள் முன்னிருப்பாக "
+"பட்டியலிடப்படாது"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
 #: ../src/interface.c:12544
@@ -213,8 +209,7 @@ msgstr "iok"
 msgid "GPLv2 or later\n"
 msgstr "GPLv2 அல்லது பின்னர்\n"
 
-#: ../src/support.c:90
-#: ../src/support.c:114
+#: ../src/support.c:90 ../src/support.c:114
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "pixmap கோப்பினை காண முடியவில்லை: %s"

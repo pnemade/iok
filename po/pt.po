@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iok\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-06-29 14:48+0530\n"
+"POT-Creation-Date: 2014-01-14 12:08+0530\n"
 "PO-Revision-Date: 2010-03-16 21:18+0100\n"
 "Last-Translator: Rui Gouveia <rui.gouveia@gmail.com>\n"
 "Language-Team: trans-pt@fedoraproject.org\n"
@@ -38,7 +38,7 @@ msgstr ""
 msgid "Select the language in which you want to write"
 msgstr "Seleccione o idioma no qual pretende escrever"
 
-#: ../src/interface.c:3182 ../src/interface.c:10955
+#: ../src/interface.c:3182 ../src/interface.c:10958
 msgid "Change to English Keyboard"
 msgstr "Alterar para teclado Inglês"
 
@@ -56,7 +56,7 @@ msgstr "para outra tecla"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:3291 ../src/interface.c:10447
+#: ../src/interface.c:3291 ../src/interface.c:10450
 msgid "Reassign"
 msgstr "Re-atribuir"
 
@@ -74,11 +74,11 @@ msgstr "Escrever para o ficheiro de mapa de teclado"
 
 #: ../src/interface.c:3655
 msgid ""
-"This application supports only for Inscript type keymaps therefore no custom "
-"xkb keymaps can be created."
+"This application provides support for only Inscript type keymaps and "
+"therefore no custom xkb keymaps can be created."
 msgstr ""
 
-#: ../src/interface.c:3681
+#: ../src/interface.c:3685
 msgid ""
 "This application supports saving the inscript keymaps using filename as "
 "\"locale_code-custom_name-inscript2.mim\" only. If you are planning to "
@@ -87,95 +87,95 @@ msgstr ""
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:10407
+#: ../src/interface.c:10410
 msgid "Open"
 msgstr "Abrir"
 
-#: ../src/interface.c:10408
+#: ../src/interface.c:10411
 msgid "Open a Keymap that is not listed in a combobox"
 msgstr "Abrir um mapa de teclado que não aparece na combobox"
 
-#: ../src/interface.c:10410
+#: ../src/interface.c:10413
 msgid "Save"
 msgstr "Gravar"
 
-#: ../src/interface.c:10411
+#: ../src/interface.c:10414
 msgid "Save current state of loaded keymap to a new keymap"
 msgstr "Gravar o estado actual do mapa de teclado para um novo mapa de teclado"
 
-#: ../src/interface.c:10414
+#: ../src/interface.c:10417
 msgid "Quit"
 msgstr "Sair"
 
-#: ../src/interface.c:10416
+#: ../src/interface.c:10419
 msgid "Close iok application"
 msgstr "Fechar a aplicação iok"
 
-#: ../src/interface.c:10449
+#: ../src/interface.c:10452
 msgid "Reassign key value of some key to some other key"
 msgstr "Re-atribuir o valor da uma tecla para uma outra tecla"
 
-#: ../src/interface.c:10451
+#: ../src/interface.c:10454
 msgid "Swap"
 msgstr "Trocar"
 
-#: ../src/interface.c:10453
+#: ../src/interface.c:10456
 msgid "Swap key values between any 2 keys in loaded keymap"
 msgstr ""
 "Trocar os valores entre duas quaisquer teclas no mapa de teclado carrregado"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:10473
+#: ../src/interface.c:10476
 msgid "About"
 msgstr "Sobre"
 
-#: ../src/interface.c:10475
+#: ../src/interface.c:10478
 msgid "About iok application"
 msgstr "Sobre a aplicação iok"
 
-#: ../src/interface.c:10491
+#: ../src/interface.c:10494
 msgid "Keymap"
 msgstr "Mapa de teclado"
 
-#: ../src/interface.c:10494
+#: ../src/interface.c:10497
 msgid "Keys"
 msgstr "Teclas"
 
-#: ../src/interface.c:10497
+#: ../src/interface.c:10500
 msgid "Help"
 msgstr "Ajuda"
 
-#: ../src/interface.c:10682
+#: ../src/interface.c:10685
 msgid "Backspace"
 msgstr "Backspace"
 
-#: ../src/interface.c:10699
+#: ../src/interface.c:10702
 msgid "Tab"
 msgstr "Tabulação"
 
-#: ../src/interface.c:10792
+#: ../src/interface.c:10795
 msgid "Caps"
 msgstr "Maiúsculas"
 
-#: ../src/interface.c:10863
+#: ../src/interface.c:10866
 msgid "Enter"
 msgstr "Enter"
 
-#: ../src/interface.c:10879 ../src/interface.c:10944
+#: ../src/interface.c:10882 ../src/interface.c:10947
 msgid "Shift"
 msgstr "Shift"
 
-#: ../src/interface.c:10958
+#: ../src/interface.c:10961
 msgid "Space"
 msgstr "Espaço"
 
-#: ../src/interface.c:10965
+#: ../src/interface.c:10968
 #, fuzzy
 msgid "Change to Extended layer Keyboard"
 msgstr "Alterar para teclado Inglês"
 
-#: ../src/interface.c:10971
+#: ../src/interface.c:10974
 msgid ""
 "Select the language in which you want to write. This list contains keymaps "
 "in order as inscript then user defined then xkb and then any keymaps opened "
@@ -186,18 +186,18 @@ msgstr ""
 "e depois qualquer mapa de teclado aberto que não apareça listado por omissão"
 
 #. TRANSLATORS: Replace this string with your names, one name per line.
-#: ../src/interface.c:12541
+#: ../src/interface.c:12544
 msgid "translator-credits"
 msgstr ""
 "Duarte Loreto <happyguy_pt@hotmail.com>\n"
 "Paulo Pereira <paumonic@gmail.com>\n"
 "Rui Gouveia <rui.gouveia@gmail.com>"
 
-#: ../src/interface.c:12547
+#: ../src/interface.c:12550
 msgid "iok"
 msgstr "iok"
 
-#: ../src/interface.c:12548
+#: ../src/interface.c:12551
 msgid "GPLv2 or later\n"
 msgstr "GPLv2 ou posterior\n"
 

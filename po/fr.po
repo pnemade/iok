@@ -1,20 +1,20 @@
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
-# 
+#
 # Sebastien Natroll <sebastien@fedoraproject.org>, 2010.
 # Sam Friedmann <sfriedma@redhat.com>, 2013. #zanata
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-06-29 14:48+0530\n"
+"POT-Creation-Date: 2014-01-14 12:08+0530\n"
 "PO-Revision-Date: 2013-10-07 11:53-0400\n"
 "Last-Translator: Sam Friedmann <sfriedma@redhat.com>\n"
 "Language-Team: French <trans-fr.lists.fedoraproject.org>\n"
+"Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Zanata 3.1.2\n"
 
@@ -39,8 +39,7 @@ msgstr ""
 msgid "Select the language in which you want to write"
 msgstr "Sélectionnez la langue dans laquelle vous voulez écrire"
 
-#: ../src/interface.c:3182
-#: ../src/interface.c:10958
+#: ../src/interface.c:3182 ../src/interface.c:10958
 msgid "Change to English Keyboard"
 msgstr "Basculer en clavier anglais"
 
@@ -58,8 +57,7 @@ msgstr "à une autre touche"
 
 #. Don't need to show menus
 #. Create the menu items
-#: ../src/interface.c:3291
-#: ../src/interface.c:10450
+#: ../src/interface.c:3291 ../src/interface.c:10450
 msgid "Reassign"
 msgstr "Réassigner"
 
@@ -77,9 +75,10 @@ msgstr "Enregistrer dans le fichier d'agencement"
 
 # translation auto-copied from project iok, version 6.4, document iok, author Sam Friedmann
 #: ../src/interface.c:3655
+#, fuzzy
 msgid ""
-"This application supports only for Inscript type keymaps therefore no custom "
-"xkb keymaps can be created."
+"This application provides support for only Inscript type keymaps and "
+"therefore no custom xkb keymaps can be created."
 msgstr ""
 "Cette application prend uniquement en charge les agencements de clavier de "
 "type Inscript, ainsi aucun agencement de clavier xkb personnalisé ne peut "
@@ -174,8 +173,7 @@ msgstr "Verr. Maj."
 msgid "Enter"
 msgstr "Entrée"
 
-#: ../src/interface.c:10882
-#: ../src/interface.c:10947
+#: ../src/interface.c:10882 ../src/interface.c:10947
 msgid "Shift"
 msgstr "Maj."
 
@@ -210,8 +208,7 @@ msgstr "iok"
 msgid "GPLv2 or later\n"
 msgstr "GPLv2 ou postérieur\n"
 
-#: ../src/support.c:90
-#: ../src/support.c:114
+#: ../src/support.c:90 ../src/support.c:114
 #, c-format
 msgid "Couldn't find pixmap file: %s"
 msgstr "Impossible de trouver le fichier pixmap : %s"
