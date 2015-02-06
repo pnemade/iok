@@ -3252,6 +3252,7 @@ static void on_bt_reakey_clicked( GtkWidget *widget,
 {
 
     Reassign_Key = gtk_window_new (GTK_WINDOW_TOPLEVEL);
+    /* TRANSLATORS: It's the title of the pop-up window used for temporarily assigning a key value of one key to another key */
     gtk_window_set_title (GTK_WINDOW (Reassign_Key), _("ReassignKey"));
 
     vbox1 = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
@@ -3262,6 +3263,7 @@ static void on_bt_reakey_clicked( GtkWidget *widget,
     gtk_widget_show (hbox2);
     gtk_box_pack_start (GTK_BOX (vbox1), hbox2, TRUE, TRUE, 0);
 
+    /* TRANSLATORS: It's the first part of the sentence “Reassign Keyvalue of Key ___ to another Key ___” */
     lbl_rk1 = gtk_label_new (_("Reassign Keyvalue of Key"));
     gtk_widget_show (lbl_rk1);
     gtk_box_pack_start (GTK_BOX (hbox2), lbl_rk1, FALSE, FALSE, 0);
@@ -3273,6 +3275,7 @@ static void on_bt_reakey_clicked( GtkWidget *widget,
     gtk_entry_set_invisible_char (GTK_ENTRY (reakeya_entry), 8226);
     gtk_entry_set_width_chars (GTK_ENTRY (reakeya_entry), 5);
 
+    /* TRANSLATORS: It's the second part of the sentence “Reassign Keyvalue of Key ___ to another Key ___” */
     lbl_rk2 = gtk_label_new (_("to another Key"));
     gtk_widget_show (lbl_rk2);
     gtk_box_pack_start (GTK_BOX (hbox2), lbl_rk2, FALSE, FALSE, 0);
@@ -10447,10 +10450,13 @@ create_IndicMapper (int argc, char **argv)
     keys_menu = gtk_menu_new ();    /* Don't need to show menus */
 
     /* Create the menu items */
+
+    /* TRANSLATORS: It's a menu item/GUI button used for temporarily assigning a key value of one key to another key*/
     reassign_item = gtk_menu_item_new_with_mnemonic (_("Reassign"));
 
     gtk_widget_set_tooltip_text (reassign_item, _("Reassign key value of some key to some other key"));
 
+    /* TRANSLATORS: It's a menu item used for swapping key values between any 2 keys in loaded keymap */
     swap_item = gtk_menu_item_new_with_mnemonic (_("Swap"));
 
     gtk_widget_set_tooltip_text (swap_item, _("Swap key values between any 2 keys in loaded keymap"));
