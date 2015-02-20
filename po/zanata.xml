@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <config xmlns="http://zanata.org/namespace/config/">
-  <url>https://translate.zanata.org/zanata/</url>
+  <url>https://fedora.zanata.org/</url>
   <project>iok</project>
   <project-version>master</project-version>
   <project-type>gettext</project-type>
@@ -13,7 +13,6 @@
     <locale>da</locale>
     <locale>uk</locale>
     <locale>nds</locale>
-    <locale>ta</locale>
     <locale>or</locale>
     <locale>as</locale>
     <locale>te</locale>
@@ -28,7 +27,7 @@
     <locale>de</locale>
     <locale>nl</locale>
     <locale>sv</locale>
-    <locale map-from="sr@latin">sr-Latn</locale>
+    <locale>sr@latin</locale>
     <locale>hu</locale>
     <locale>ar</locale>
     <locale>gu</locale>
@@ -38,20 +37,24 @@
     <locale>fa</locale>
     <locale>mr</locale>
     <locale>ko</locale>
-    <locale map-from="pt">pt-PT</locale>
-    <locale map-from="zh_CN">zh-Hans-CN</locale>
+    <locale>pt</locale>
+    <locale map-from="pt_BR">pt-BR</locale>
+    <locale map-from="zh_CN">zh-CN</locale>
     <locale map-from="bn_IN">bn-IN</locale>
-    <locale map-from="es">es-ES</locale>
-    <locale map-from="zh_TW">zh-Hant-TW</locale>
-    <locale map-from="de">de-DE</locale>
-    <locale map-from="sr">sr-Cyrl</locale>
-    <locale map-from="bn">bn-BD</locale>
+    <locale>es</locale>
+    <locale map-from="zh_TW">zh-TW</locale>
+    <locale>de</locale>
+    <locale map-from="de_CH">de-CH</locale>
+    <locale>sr</locale>
     <locale>brx</locale>
-    <locale>doi</locale>
-    <locale>sat</locale>
+    <!-- locale>doi</locale> -->
+    <!-- locale>sat</locale> -->
     <locale>sd</locale>
     <locale>mni</locale>
-    <locale>hne</locale>
+    <!-- <locale>hne</locale> -->
+    <!-- <locale>bho</locale> -->
+    <!-- locale>sa</locale> -->
+    <locale>ta</locale>
   </locales>
 
 </config>
