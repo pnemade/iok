@@ -2,5 +2,6 @@
 #
 SUBDIRS = \
 	icons \
+	images \
 	$(NULL)
 
